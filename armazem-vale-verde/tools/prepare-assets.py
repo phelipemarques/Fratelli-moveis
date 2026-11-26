@@ -10,6 +10,9 @@ Saída em assets/images/ (AVIF + WebP + JPG de reserva) e assets/video/ (MP4).
 Para trocar uma foto: substitua o arquivo em tools/source/ pelo original em
 alta resolução, com o mesmo nome, e rode o script de novo. As larguras de
 saída nunca passam da largura do original, exceto onde está anotado.
+
+Fotos novas (originais da padaria ou imagens geradas) entram pelos "espaços"
+(SLOTS, abaixo): basta salvar o arquivo em tools/source/ com o nome da lista.
 """
 import subprocess
 from pathlib import Path
@@ -32,8 +35,95 @@ PHOTOS = {
     "morangoff": {"widths": [364, 600], "up": 1.65},
     "fachada": {"widths": [520, 822]},
     "mercearia": {"widths": [420, 680]},
-    "frios": {"widths": [420, 680]},
 }
+
+
+# ---------------------------------------------------------------- espaços
+# Cada espaço (slot) do site tem proporção e larguras fixas e uma lista de
+# fontes em ordem de preferência. Vale a primeira que existir em
+# tools/source/. Assim, ao colocar ali a foto nova (original da padaria ou
+# imagem gerada), o site inteiro troca sem mexer no HTML.
+#
+# fonte: (arquivo, caixa de recorte em frações (x0, y0, x1, y1) ou None,
+#         ponto de foco (fx, fy) dentro da caixa)
+# Saída: assets/images/s-<espaço>-sm e -lg (.avif, .webp, .jpg)
+SLOTS = {
+    # hero: protagonista em arco
+    "hero": {"ratio": 4 / 5, "widths": (560, 1100), "sources": [
+        ("ia-pao-cesta.jpg", None, (0.5, 0.5)),
+        ("pao.png", None, (0.5, 0.5)),
+    ]},
+    # o círculo do hero: detalhe da mesma foto (miolo, crosta)
+    "hero-detalhe": {"ratio": 1, "widths": (320, 520), "sources": [
+        ("ia-pao-cesta.jpg", (0.0, 0.6, 0.55, 1.0), (0.4, 0.55)),
+        ("pao.png", (0.04, 0.33, 0.68, 0.96), (0.5, 0.5)),
+    ]},
+    # cena "Quentinho": pão partido, abre até a tela cheia
+    "fornada": {"ratio": 3 / 2, "widths": (960, 1800), "sources": [
+        ("ia-pao-partido.jpg", None, (0.5, 0.5)),
+        ("pao.png", None, (0.5, 0.45)),
+    ]},
+    # camadas da seção Detalhes
+    "detalhes": {"ratio": 1, "widths": (700, 1200), "sources": [
+        ("ia-mil-folhas.jpg", None, (0.5, 0.5)),
+        ("mil-folhas.png", None, (0.5, 0.5)),
+    ]},
+    # cartão Pães e diferencial Frescor
+    "paes": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
+        ("ia-paes.jpg", None, (0.5, 0.5)),
+        ("ia-pao-cesta.jpg", None, (0.5, 0.55)),
+        ("pao.png", None, (0.3, 0.6)),
+    ]},
+    # cartão Salgados e esfihas (sem fonte real: sem arquivo, o cartão fica tipográfico)
+    "esfihas": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
+        ("ia-esfihas.jpg", None, (0.5, 0.5)),
+    ]},
+    # diferencial Aconchego
+    "aconchego": {"ratio": 4 / 5.3, "widths": (440, 820), "sources": [
+        ("ia-cafe.jpg", None, (0.5, 0.5)),
+        ("cafe-quadro.png", None, (0.42, 0.6)),
+    ]},
+    # cartão Armazém e diferencial Perto de você: prateleiras reais
+    "armazem": {"ratio": 4 / 5, "widths": (440, 700), "sources": [
+        ("mercearia.png", (0.58, 0.0, 1.0, 1.0), (0.5, 0.5)),
+    ]},
+}
+
+
+def crop_to(im: Image.Image, box, focus, ratio: float) -> Image.Image:
+    W, H = im.size
+    if box:
+        im = im.crop((round(box[0] * W), round(box[1] * H), round(box[2] * W), round(box[3] * H)))
+        W, H = im.size
+    if W / H > ratio:
+        w, h = round(H * ratio), H
+    else:
+        w, h = W, round(W / ratio)
+    x = min(max(round(focus[0] * W - w / 2), 0), W - w)
+    y = min(max(round(focus[1] * H - h / 2), 0), H - h)
+    return im.crop((x, y, x + w, y + h))
+
+
+def slots() -> None:
+    for name, cfg in SLOTS.items():
+        found = next((s for s in cfg["sources"] if (SRC / s[0]).exists()), None)
+        if not found:
+            print(f"s-{name}: sem fonte em tools/source/ — espaço sem foto")
+            continue
+        fname, box, focus = found
+        im = crop_to(Image.open(SRC / fname).convert("RGB"), box, focus, cfg["ratio"])
+        sm, lg = cfg["widths"]
+        # só recorte muito pequeno (< 500 px) ganha ampliação, no máximo 2x,
+        # com nitidez leve; o resto nunca passa do tamanho de origem
+        lg = min(lg, im.width * (2 if im.width < 500 else 1))
+        sm = min(sm, lg)
+        if im.width < lg:
+            im = im.resize((lg, round(lg / cfg["ratio"])), Image.LANCZOS)
+            im = im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=55, threshold=2))
+        for tag, w in (("sm", sm), ("lg", lg)):
+            out = im.resize((w, round(w / cfg["ratio"])), Image.LANCZOS) if w != im.width else im
+            save_all(out, f"s-{name}-{tag}", jpg=(tag == "lg"))
+        print(f"s-{name}: {fname} -> {sm}/{lg}px")
 
 
 def save_all(im: Image.Image, stem: str, jpg: bool) -> None:
@@ -113,5 +203,6 @@ def videos() -> None:
 
 if __name__ == "__main__":
     photos()
+    slots()
     og_cover()
     videos()

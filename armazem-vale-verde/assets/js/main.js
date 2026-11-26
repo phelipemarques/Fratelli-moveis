@@ -322,7 +322,6 @@
     var lines = prepLines('.hero__title .line__in');
     var meta = $$('.hero__meta > *');
     var cue = $('.scroll-cue');
-    var back = $('.float--back');
     var front = $('.float--front');
     var items = $$('.craft__item');
     items.forEach(function (it) { prepLines(it.querySelectorAll('.line__in')); });
@@ -340,11 +339,10 @@
       .fromTo(archWin, { clipPath: 'inset(100% 0% 0% 0% round 999px 999px 0px 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 999px 999px 0px 0px)', duration: 1.6, ease: 'power4.inOut' }, 0)
       .fromTo(archImg, { scale: 1.35, yPercent: 6 }, { scale: 1, yPercent: 0, duration: 2.2 }, 0.1)
       .to(lines, { yPercent: 0, duration: 1.3, stagger: 0.12 }, 0.35)
-      .fromTo([back, front], { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 1.4, stagger: 0.15 }, 0.9)
+      .fromTo(front, { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 1.4 }, 1.0)
       .fromTo(meta, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, 1.05)
       .fromTo(cue, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 1.5);
     // flutuação lenta, fora de fase, dos dois doces (camada ambiente)
-    gsap.to($('picture', back), { y: -10, duration: 4.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
     gsap.to($('picture', front), { y: 9, rotation: 2, duration: 5.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.2 });
 
     var tl = gsap.timeline({
@@ -369,7 +367,6 @@
       .to(lines[2], { xPercent: -6, duration: 2.4 }, 0)
       .to('.hero__meta', { y: -60, autoAlpha: 0, duration: 1.1 }, 0)
       .to(cue, { autoAlpha: 0, duration: 0.4 }, 0)
-      .to(back, { y: function () { return -window.innerHeight * 0.5; }, duration: 2.4 }, 0)
       .to(front, { y: function () { return -window.innerHeight * 0.9; }, x: function () { return -window.innerWidth * 0.08; }, rotation: -12, duration: 2.4 }, 0)
       .to(arch, { x: dx, y: dy, scale: mob ? 1.06 : 1.12, duration: 2.4, ease: 'power2.inOut' }, 0)
       .fromTo(archImg, { scale: 1, yPercent: 0 }, { scale: 1.12, duration: 2.4, immediateRender: false }, 0)
@@ -478,8 +475,11 @@
     // aparece inteira e a imagem não é ampliada além do necessário
     function fitScale() {
       var a = archBox();
-      var cover = Math.max(a.W / 576, a.H / 318);
-      return clamp(Math.max(a.w / 576, a.h / 318) / cover * 1.25, 0.3, 1);
+      var img = $('img', m[0]);
+      var nw = img.naturalWidth || +img.getAttribute('width');
+      var nh = img.naturalHeight || +img.getAttribute('height');
+      var cover = Math.max(a.W / nw, a.H / nh);
+      return clamp(Math.max(a.w / nw, a.h / nh) / cover * 1.15, 0.3, 1);
     }
     function origin() { var a = archBox(); return a.cx + 'px ' + a.cy + 'px'; }
     var full = 'inset(0px 0px 0px 0px round 0px 0px 0px 0px)';
@@ -515,7 +515,7 @@
       // CADA PEDAÇO CONTA fica; o close troca por baixo
       .to(piece, { yPercent: 0, duration: 0.9, stagger: 0.14, ease: 'power3.out' }, 5.0);
 
-    var at = [5.4, 7.7, 10];
+    var at = [4.8, 7.3, 9.8];
     [1, 2, 3].forEach(function (k, i) {
       tl.fromTo(m[k], { autoAlpha: 0, scale: 1.18 }, { autoAlpha: 1, scale: 1.18, duration: 0.8, ease: 'power1.inOut' }, at[i])
         .to(m[k], { scale: 1, duration: 3, ease: 'none' }, at[i])
@@ -637,8 +637,13 @@
       scale: 1, yPercent: 6,
       scrollTrigger: { trigger: '.essence__film', start: 'top bottom', end: 'bottom top', scrub: true }
     });
-    gsap.fromTo('.essence__still', { y: 120 }, {
-      y: -60,
+    // o selo gira devagar com a rolagem e sobe num plano próprio
+    gsap.fromTo('.essence__stamp svg:first-child', { rotation: -40 }, {
+      rotation: 200,
+      scrollTrigger: { trigger: ess, start: 'top bottom', end: 'bottom top', scrub: true }
+    });
+    gsap.fromTo('.essence__stamp', { y: 90 }, {
+      y: -50,
       scrollTrigger: { trigger: ess, start: 'top bottom', end: 'bottom top', scrub: true }
     });
     gsap.fromTo('.essence__title', { y: 40 }, {
@@ -648,8 +653,8 @@
 
     var place = $('.place');
     revealOnEnter(place, { start: 'top 70%', extra: '.place__info > *' });
-    gsap.fromTo('.place__media img', { yPercent: -14 }, {
-      yPercent: 0,
+    gsap.fromTo('.place__media img', { yPercent: 0 }, {
+      yPercent: -5,
       scrollTrigger: { trigger: '.place__media', start: 'top bottom', end: 'bottom top', scrub: true }
     });
     gsap.fromTo('.place__media', { clipPath: 'inset(12% 8% 12% 8% round 22px)' }, {

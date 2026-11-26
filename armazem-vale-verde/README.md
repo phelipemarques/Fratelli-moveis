@@ -29,9 +29,9 @@ novo com `python3 tools/build-single-file.py`.
 | --- | --- | --- | --- |
 | 1 | **Um bom dia começa com sabor** | abertura "ORDER COFFEE" | a frase sobe por máscara; o pão entra pelo arco; dois doces flutuam em planos diferentes. Rolando, as linhas da frase se afastam e o pão vai para o centro |
 | 2 | **Feito com cuidado** | grãos caindo no moedor | o verde nasce do pão e cobre a tela; farinha cai sobre o arco (canvas); o pão fica e o texto troca três vezes |
-| 3 | **Padaria. Mercearia. Conveniência.** | — | três planos em velocidades diferentes: título, vídeo da fachada, foto dos frios |
+| 3 | **Padaria. Mercearia. Conveniência.** | — | três planos em velocidades diferentes: título, vídeo da fachada, selo tipográfico que gira |
 | 4 | **A diferença está nos detalhes** | "PRECISION BURRS", peças que se afastam | a foto do mil-folhas chega em 5 camadas separadas e se encaixa; o título entra pelas laterais; as notas aparecem depois |
-| 5 | **Quentinho. Do jeito que você gosta.** | "SLOW POUR" | o vídeo do café sobe dentro de um arco, mais devagar que o texto |
+| 5 | **Quentinho. Do jeito que você gosta.** | "SLOW POUR" | o pão sobe dentro de um arco, mais devagar que o texto |
 | 6 | **Cada pedaço conta** | "EVERY DROP" | o arco abre até a tela inteira; o texto fica parado enquanto três closes trocam por baixo |
 | 7 | **Qual vai ser o seu favorito?** | "PICK YOUR", cartões horizontais | no desktop, a faixa de cartões anda na horizontal com a rolagem vertical; no celular, arrasta com o dedo |
 | 8 | **Diferenciais** | — | uma palavra acende por vez, a foto do arco troca junto |
@@ -67,6 +67,16 @@ docs/capturas/              capturas de tela da prévia
 | Número do WhatsApp | `index.html`, todos os links `wa.me/5545998088050` |
 | Mensagem que abre no WhatsApp | parâmetro `text=` de cada link `wa.me` |
 | Horário e endereço | `index.html` em três lugares: seção Localização, rodapé e o JSON-LD no `<head>` |
+
+### Espaços de foto (trocar sem mexer no HTML)
+
+Hero, círculo do hero, cena Quentinho, camadas dos Detalhes, cartão Pães,
+cartão Armazém e o diferencial Aconchego usam arquivos `s-<espaço>-sm/lg`.
+Cada espaço tem uma lista de fontes em `tools/prepare-assets.py` (`SLOTS`):
+vale a primeira que existir em `tools/source/`. Salvar a foto nova com o nome
+da lista (por exemplo `ia-pao-cesta.jpg` ou uma foto real com esse nome) e
+rodar `python3 tools/prepare-assets.py` troca o site inteiro. Detalhes em
+`AUDITORIA-IMAGENS.md`.
 
 ### Trocar uma foto pela original
 

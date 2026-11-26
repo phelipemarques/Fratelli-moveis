@@ -26,7 +26,7 @@
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/big-shoulders-display-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/schibsted-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" type="image/avif" imagesrcset="assets/images/pao-420.avif 420w, assets/images/pao-712.avif 712w" imagesizes="(max-width: 760px) 50vw, 26vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="assets/images/s-hero-sm.avif 560w, assets/images/s-hero-lg.avif 1100w" imagesizes="(max-width: 760px) 50vw, 26vw" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/main.css">
 
 <script>
@@ -131,13 +131,6 @@
         <span class="line l3"><span class="line__in">sabor.</span></span>
       </h1>
 
-      <figure class="float float--back" aria-hidden="true">
-        <picture>
-          <source type="image/avif" srcset="assets/images/pao-de-mel-560.avif">
-          <source type="image/webp" srcset="assets/images/pao-de-mel-560.webp">
-          <img src="assets/images/pao-de-mel-866.jpg" width="560" height="559" alt="" decoding="async">
-        </picture>
-      </figure>
 
       <div class="hero__meta">
         <p class="hero__lede">Um lugar para encontrar aquele sabor especial do dia a dia.</p>
@@ -181,19 +174,19 @@
     <figure class="arch hero__arch">
       <div class="arch__window">
         <picture>
-          <source type="image/avif" srcset="assets/images/pao-420.avif 420w, assets/images/pao-712.avif 712w" sizes="(max-width: 760px) 50vw, 26vw">
-          <source type="image/webp" srcset="assets/images/pao-420.webp 420w, assets/images/pao-712.webp 712w" sizes="(max-width: 760px) 50vw, 26vw">
-          <img src="assets/images/pao-712.jpg" width="712" height="710" alt="Pães franceses dourados, com a casca aberta no corte" fetchpriority="high" decoding="async">
+          <source type="image/avif" srcset="assets/images/s-hero-sm.avif 560w, assets/images/s-hero-lg.avif 1100w" sizes="(max-width: 760px) 50vw, 26vw">
+          <source type="image/webp" srcset="assets/images/s-hero-sm.webp 560w, assets/images/s-hero-lg.webp 1100w" sizes="(max-width: 760px) 50vw, 26vw">
+          <img src="assets/images/s-hero-lg.jpg" width="1100" height="1375" alt="Pães recém-assados, dourados e de casca crocante" fetchpriority="high" decoding="async">
         </picture>
       </div>
     </figure>
 
     <figure class="float float--front" aria-hidden="true">
       <picture>
-        <source type="image/avif" srcset="assets/images/tortinha-560.avif">
-        <source type="image/webp" srcset="assets/images/tortinha-560.webp">
-        <img src="assets/images/tortinha-866.jpg" width="560" height="559" alt="" decoding="async">
-      </picture>
+          <source type="image/avif" srcset="assets/images/s-hero-detalhe-sm.avif 320w, assets/images/s-hero-detalhe-lg.avif 520w" sizes="(max-width: 760px) 26vw, 13vw">
+          <source type="image/webp" srcset="assets/images/s-hero-detalhe-sm.webp 320w, assets/images/s-hero-detalhe-lg.webp 520w" sizes="(max-width: 760px) 26vw, 13vw">
+          <img src="assets/images/s-hero-detalhe-lg.jpg" width="520" height="520" alt="" decoding="async">
+        </picture>
     </figure>
 
     <p class="scroll-cue" aria-hidden="true"><span>Role</span></p>
@@ -225,13 +218,17 @@
       <figcaption class="serif">A fachada na Av. Antônio Kucinski.</figcaption>
     </figure>
 
-    <figure class="essence__still">
-      <picture>
-        <source type="image/avif" srcset="assets/images/frios-420.avif 420w, assets/images/frios-680.avif 680w" sizes="(max-width: 700px) 70vw, 24vw">
-        <source type="image/webp" srcset="assets/images/frios-420.webp 420w, assets/images/frios-680.webp 680w" sizes="(max-width: 700px) 70vw, 24vw">
-        <img src="assets/images/frios-680.jpg" width="680" height="412" alt="Salames e linguiças pendurados em uma estante de madeira, no armazém" loading="lazy" decoding="async">
-      </picture>
-    </figure>
+    <div class="essence__stamp" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs><path id="stamp-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+        <text><textPath href="#stamp-circle" startOffset="0">Padaria ✦ Mercearia ✦ Conveniência ✦ Parque Verde ✦ Cascavel ✦</textPath></text>
+      </svg>
+      <svg class="essence__stamp-mark" viewBox="0 0 40 48">
+        <path d="M5 46V19a15 15 0 0 1 30 0v27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M20 43V17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        <g fill="currentColor"><ellipse cx="17.2" cy="23" rx="1.8" ry="3.6" transform="rotate(-28 17.2 23)"/><ellipse cx="22.8" cy="23" rx="1.8" ry="3.6" transform="rotate(28 22.8 23)"/><ellipse cx="17.2" cy="29.5" rx="1.8" ry="3.6" transform="rotate(-28 17.2 29.5)"/><ellipse cx="22.8" cy="29.5" rx="1.8" ry="3.6" transform="rotate(28 22.8 29.5)"/><ellipse cx="20" cy="16.5" rx="1.7" ry="3.3"/></g>
+      </svg>
+    </div>
   </div>
 </section>
 
@@ -275,15 +272,16 @@
       <span class="line w3"><span class="line__in">que você</span></span>
       <span class="line w4"><span class="line__in">gosta.</span></span>
     </h2>
-    <p class="warm__note">Pão quentinho todos os dias, e café para acompanhar.</p>
+    <p class="warm__note">Casca que estala, miolo macio. Pão quentinho todos os dias.</p>
 
     <div class="portal">
       <div class="portal__frame">
         <div class="portal__media m0">
-          <video class="lazy-video" muted loop playsinline preload="none" poster="assets/images/cafe-poster.webp" aria-label="Café sendo servido em uma xícara branca">
-            <source data-src="assets/video/cafe.mp4" type="video/mp4">
-          </video>
-        </div>
+          <picture>
+          <source type="image/avif" srcset="assets/images/s-fornada-sm.avif 960w, assets/images/s-fornada-lg.avif 1800w" sizes="100vw">
+          <source type="image/webp" srcset="assets/images/s-fornada-sm.webp 960w, assets/images/s-fornada-lg.webp 1800w" sizes="100vw">
+          <img src="assets/images/s-fornada-lg.jpg" width="1800" height="1200" alt="Pão recém-assado em close, com a casca dourada" loading="lazy" decoding="async">
+        </picture>
         <div class="portal__media m1">
           <picture>
             <source type="image/avif" srcset="assets/images/tortinha-866.avif">
@@ -341,10 +339,10 @@
           <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20saber%20dos%20p%C3%A3es%20de%20hoje." target="_blank" rel="noopener">
             <div class="card__img">
               <picture>
-                <source type="image/avif" srcset="assets/images/pao-420.avif 420w, assets/images/pao-712.avif 712w" sizes="(max-width: 700px) 78vw, 26vw">
-                <source type="image/webp" srcset="assets/images/pao-420.webp 420w, assets/images/pao-712.webp 712w" sizes="(max-width: 700px) 78vw, 26vw">
-                <img src="assets/images/pao-712.jpg" width="712" height="710" alt="Pães franceses" loading="lazy" decoding="async">
-              </picture>
+          <source type="image/avif" srcset="assets/images/s-paes-sm.avif 480w, assets/images/s-paes-lg.avif 820w" sizes="(max-width: 700px) 78vw, 30vw">
+          <source type="image/webp" srcset="assets/images/s-paes-sm.webp 480w, assets/images/s-paes-lg.webp 820w" sizes="(max-width: 700px) 78vw, 30vw">
+          <img src="assets/images/s-paes-lg.jpg" width="820" height="1025" alt="Pães recém-assados" loading="lazy" decoding="async">
+        </picture>
             </div>
             <h3 class="card__name">Pães</h3>
             <p class="card__text">Pão quentinho todos os dias, para o café da manhã e o lanche da tarde.</p>
@@ -354,9 +352,9 @@
           <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20saber%20dos%20bolos%20e%20doces%20de%20hoje." target="_blank" rel="noopener">
             <div class="card__img">
               <picture>
-                <source type="image/avif" srcset="assets/images/morangoff-364.avif 364w, assets/images/morangoff-600.avif 600w" sizes="(max-width: 700px) 78vw, 26vw">
-                <source type="image/webp" srcset="assets/images/morangoff-364.webp 364w, assets/images/morangoff-600.webp 600w" sizes="(max-width: 700px) 78vw, 26vw">
-                <img src="assets/images/morangoff-600.jpg" width="600" height="758" alt="Fatia da torta Morangoff, com morangos e suspiro" loading="lazy" decoding="async">
+                <source type="image/avif" srcset="assets/images/morangoff-364.avif 364w, assets/images/morangoff-600.avif 600w" sizes="(max-width: 700px) 78vw, 24vw">
+                <source type="image/webp" srcset="assets/images/morangoff-364.webp 364w, assets/images/morangoff-600.webp 600w" sizes="(max-width: 700px) 78vw, 24vw">
+                <img src="assets/images/morangoff-600.jpg" width="600" height="758" alt="Fatia da torta Morangoff, com morangos e suspiro" style="object-position: 50% 62%" loading="lazy" decoding="async">
               </picture>
             </div>
             <h3 class="card__name">Bolos e doces</h3>
@@ -367,9 +365,9 @@
           <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20saber%20das%20tortas%20de%20hoje." target="_blank" rel="noopener">
             <div class="card__img">
               <picture>
-                <source type="image/avif" srcset="assets/images/tortinha-560.avif 560w, assets/images/tortinha-866.avif 866w" sizes="(max-width: 700px) 78vw, 26vw">
-                <source type="image/webp" srcset="assets/images/tortinha-560.webp 560w, assets/images/tortinha-866.webp 866w" sizes="(max-width: 700px) 78vw, 26vw">
-                <img src="assets/images/tortinha-866.jpg" width="866" height="865" alt="Tortinha de pistache com morangos" loading="lazy" decoding="async">
+                <source type="image/avif" srcset="assets/images/tortinha-560.avif 560w, assets/images/tortinha-866.avif 866w" sizes="(max-width: 700px) 78vw, 24vw">
+                <source type="image/webp" srcset="assets/images/tortinha-560.webp 560w, assets/images/tortinha-866.webp 866w" sizes="(max-width: 700px) 78vw, 24vw">
+                <img src="assets/images/tortinha-866.jpg" width="866" height="865" alt="Tortinha de pistache com morangos e pistache picado" style="object-position: 62% 50%" loading="lazy" decoding="async">
               </picture>
             </div>
             <h3 class="card__name">Tortas</h3>
@@ -378,9 +376,11 @@
         </li>
         <li class="card card--type">
           <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Hoje%20tem%20esfiha%3F" target="_blank" rel="noopener">
+            <!-- ESPAÇO DE FOTO: quando existir assets/images/s-esfihas-*, trocar este bloco
+                 por um elemento picture igual ao do cartão Pães, com "s-esfihas" (ver README). -->
             <div class="card__img card__img--type" aria-hidden="true">
-              <span class="type-stack"><span>Esfi</span><span>has</span></span>
-              <span class="serif type-note">e salgados</span>
+              <span class="type-word">Esfihas</span>
+              <span class="serif type-note">e salgados assados</span>
             </div>
             <h3 class="card__name">Salgados e esfihas</h3>
             <p class="card__text">Clientes comentam as esfihas de quinta-feira. Os dias você confirma pelo WhatsApp.</p>
@@ -390,38 +390,37 @@
           <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20saber%20do%20p%C3%A3o%20de%20mel." target="_blank" rel="noopener">
             <div class="card__img">
               <picture>
-                <source type="image/avif" srcset="assets/images/pao-de-mel-560.avif 560w, assets/images/pao-de-mel-866.avif 866w" sizes="(max-width: 700px) 78vw, 26vw">
-                <source type="image/webp" srcset="assets/images/pao-de-mel-560.webp 560w, assets/images/pao-de-mel-866.webp 866w" sizes="(max-width: 700px) 78vw, 26vw">
-                <img src="assets/images/pao-de-mel-866.jpg" width="866" height="865" alt="Pães de mel cobertos de chocolate com fios de chocolate branco" loading="lazy" decoding="async">
+                <source type="image/avif" srcset="assets/images/pao-de-mel-560.avif 560w, assets/images/pao-de-mel-866.avif 866w" sizes="(max-width: 700px) 78vw, 24vw">
+                <source type="image/webp" srcset="assets/images/pao-de-mel-560.webp 560w, assets/images/pao-de-mel-866.webp 866w" sizes="(max-width: 700px) 78vw, 24vw">
+                <img src="assets/images/pao-de-mel-866.jpg" width="866" height="865" alt="Pão de mel coberto de chocolate, partido, com recheio de doce de leite à mostra" style="object-position: 30% 70%" loading="lazy" decoding="async">
               </picture>
             </div>
             <h3 class="card__name">Pão de mel</h3>
-            <p class="card__text">Coberto de chocolate e riscado de branco, do jeito que sai no Instagram da casa.</p>
+            <p class="card__text">Coberto de chocolate e riscado de branco. Partido, mostra o recheio.</p>
           </a>
         </li>
         <li class="card">
           <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20queria%20saber%20do%20caf%C3%A9." target="_blank" rel="noopener">
             <div class="card__img">
-              <picture>
-                <source type="image/webp" srcset="assets/images/cafe-poster.webp">
-                <img src="assets/images/cafe-poster.jpg" width="576" height="318" alt="Café sendo servido em uma xícara branca" loading="lazy" decoding="async">
-              </picture>
+              <video class="lazy-video" muted loop playsinline preload="none" poster="assets/images/cafe-poster.webp" aria-label="Café sendo servido em uma xícara branca" style="object-position: 38% 50%">
+                <source data-src="assets/video/cafe.mp4" type="video/mp4">
+              </video>
             </div>
             <h3 class="card__name">Café e bebidas</h3>
-            <p class="card__text">Café para acompanhar um bolo fresquinho, e bebidas geladas da conveniência.</p>
+            <p class="card__text">Café passado para acompanhar um bolo fresquinho, e bebidas geladas da conveniência.</p>
           </a>
         </li>
         <li class="card">
           <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Queria%20saber%20se%20tem%20um%20produto%20na%20mercearia." target="_blank" rel="noopener">
             <div class="card__img">
               <picture>
-                <source type="image/avif" srcset="assets/images/mercearia-420.avif 420w, assets/images/mercearia-680.avif 680w" sizes="(max-width: 700px) 78vw, 26vw">
-                <source type="image/webp" srcset="assets/images/mercearia-420.webp 420w, assets/images/mercearia-680.webp 680w" sizes="(max-width: 700px) 78vw, 26vw">
-                <img src="assets/images/mercearia-680.jpg" width="680" height="340" alt="Prateleiras da mercearia e geladeiras de bebidas" loading="lazy" decoding="async">
-              </picture>
+          <source type="image/avif" srcset="assets/images/s-armazem-sm.avif 440w, assets/images/s-armazem-lg.avif 700w" sizes="(max-width: 700px) 78vw, 24vw">
+          <source type="image/webp" srcset="assets/images/s-armazem-sm.webp 440w, assets/images/s-armazem-lg.webp 700w" sizes="(max-width: 700px) 78vw, 24vw">
+          <img src="assets/images/s-armazem-lg.jpg" width="700" height="875" alt="Prateleiras da mercearia do Armazém Vale Verde, com geleias, biscoitos e mantimentos" loading="lazy" decoding="async">
+        </picture>
             </div>
             <h3 class="card__name">Armazém</h3>
-            <p class="card__text">Mercearia e conveniência: frios, bebidas e aquele item que faltou em casa.</p>
+            <p class="card__text">Mercearia e conveniência: mantimentos, bebidas e aquele item que faltou em casa.</p>
           </a>
         </li>
       </ul>
@@ -462,11 +461,16 @@
       </li>
     </ol>
     <div class="values__media" aria-hidden="true">
-      <img class="vm v0" src="assets/images/pao-712.webp" width="712" height="710" alt="" loading="lazy" decoding="async">
-      <img class="vm v1" src="assets/images/mercearia-680.webp" width="680" height="340" alt="" loading="lazy" decoding="async">
-      <img class="vm v2" src="assets/images/fachada-822.webp" width="822" height="489" alt="" loading="lazy" decoding="async">
-      <img class="vm v3" src="assets/images/frios-680.webp" width="680" height="412" alt="" loading="lazy" decoding="async">
-      <img class="vm v4" src="assets/images/cafe-poster.webp" width="576" height="318" alt="" loading="lazy" decoding="async">
+      <img class="vm v0" src="assets/images/s-paes-lg.webp" width="820" height="1025" alt="" loading="lazy" decoding="async">
+      <div class="vm v1 vm--grid">
+        <img src="assets/images/tortinha-560.webp" width="560" height="559" alt="" loading="lazy" decoding="async">
+        <img src="assets/images/morangoff-364.webp" width="364" height="460" alt="" loading="lazy" decoding="async">
+        <img src="assets/images/pao-de-mel-560.webp" width="560" height="559" alt="" loading="lazy" decoding="async">
+        <img src="assets/images/mil-folhas-560.webp" width="560" height="559" alt="" loading="lazy" decoding="async">
+      </div>
+      <img class="vm v2" src="assets/images/fachada-822.webp" width="822" height="489" alt="" style="object-position: 62% 40%" loading="lazy" decoding="async">
+      <img class="vm v3" src="assets/images/s-armazem-lg.webp" width="700" height="875" alt="" loading="lazy" decoding="async">
+      <img class="vm v4" src="assets/images/s-aconchego-lg.webp" width="820" height="1083" alt="" loading="lazy" decoding="async">
     </div>
   </div>
 </section>
@@ -504,7 +508,7 @@
       <picture>
         <source type="image/avif" srcset="assets/images/fachada-520.avif 520w, assets/images/fachada-822.avif 822w" sizes="(max-width: 800px) 92vw, 46vw">
         <source type="image/webp" srcset="assets/images/fachada-520.webp 520w, assets/images/fachada-822.webp 822w" sizes="(max-width: 800px) 92vw, 46vw">
-        <img src="assets/images/fachada-822.jpg" width="822" height="489" alt="Prédio do Armazém Vale Verde, com letreiro de padaria, conveniência e mercearia" loading="lazy" decoding="async">
+        <img src="assets/images/fachada-822.jpg" width="822" height="489" alt="Prédio do Armazém Vale Verde, com letreiro de padaria, conveniência e mercearia" style="object-position: 60% 0%" loading="lazy" decoding="async">
       </picture>
     </figure>
   </div>
@@ -554,6 +558,8 @@
   </div>
   <div class="footer__base">
     <p>© 2026 Armazém Vale Verde Padaria. Todos os direitos reservados.</p>
+    <!-- IMAGENS GERADAS: ao usar qualquer arquivo tools/source/ia-*, descomente a linha abaixo.
+    <p>Algumas fotos são ilustrativas.</p> -->
     <button class="motion-toggle" type="button" aria-pressed="false">Reduzir animações</button>
   </div>
 </footer>

@@ -40,6 +40,9 @@ def largest(srcset: str) -> str:
 def build() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
 
+    # comentários saem antes: um <picture> citado em comentário seria lido como imagem
+    html = re.sub(r"<!--.*?-->\n?", "", html, flags=re.S)
+
     # pré-carregamento de imagem não faz sentido com tudo embutido
     html = re.sub(r'<link rel="preload" as="image"[^>]*>\n?', "", html)
     html = re.sub(r'<link rel="preload" href="assets/fonts/[^>]*>\n?', "", html)

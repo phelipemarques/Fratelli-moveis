@@ -78,3 +78,14 @@ confirmado/proposto/ausente, este QA e as pendências), `frontend-design` e
 `impeccable` (direção visual, escolha de fontes fora da lista de reflexo,
 contraste, anti-padrões), `motion-design` (personalidade de movimento,
 camadas primária/secundária/ambiente, curvas e durações).
+
+## Rodada 2 — direção de arte das fotos (26/11/2026)
+
+| Item | Como | Resultado |
+| --- | --- | --- |
+| Antes e depois | capturas das mesmas posições de rolagem em 1440×900 e 390×844 | `docs/antes-depois/` |
+| Linhas de título | script em 8 tamanhos (320 a 1920, incluindo 360×800) | nenhuma quebra ou corte (o único aviso é o estado escondido antes da entrada, fora da máscara) |
+| Rolagem horizontal e console | rolagem completa em 1440×900 e 360×800 | 0 px e sem erros |
+| Cenas | hero, círculo, selo, camadas, arco do pão, Cada pedaço, faixa de produtos, diferenciais | animações preservadas; nenhuma removida |
+| Problemas corrigidos | selo cobrindo a legenda da fachada no celular; letreiro cortado pelo parallax na Localização | corrigidos e reconferidos |
+| Não verificado | as imagens geradas no site | não puderam ser baixadas nesta rede (ver AUDITORIA-IMAGENS.md) |

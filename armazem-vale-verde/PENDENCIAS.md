@@ -35,14 +35,14 @@ impacto.
 
    | Arquivo a substituir em `tools/source/` | Foto | Onde aparece |
    | --- | --- | --- |
-   | `pao.png` | pães franceses (post "Pão quentinho") | hero, cena verde, cartão Pães, diferencial Frescor |
-   | `tortinha.png` | tortinha de pistache com frutas vermelhas | hero (círculo), "Cada pedaço conta", cartão Tortas |
-   | `pao-de-mel.png` | pão de mel partido | hero (círculo), "Cada pedaço conta", cartão Pão de mel |
-   | `mil-folhas.png` | mil-folhas de brigadeiro com frutas vermelhas | cena dos detalhes, "Cada pedaço conta", imagem de compartilhamento |
-   | `morangoff.png` | Morangoff | cartão Bolos e doces |
-   | `fachada.png` + `clip-fachada.mp4` | fachada | Nossa história, Localização |
-   | `mercearia.png`, `frios.png` | interior da loja | Nossa história, cartão Armazém, diferenciais |
-   | `clip-cafe.mp4` | café sendo servido | cena "Quentinho" |
+   | `pao.png` | pães franceses (post "Pão quentinho") | hero, círculo do hero, cena Quentinho, cartão Pães, Frescor (enquanto as geradas não entram) |
+   | `tortinha.png` | tortinha de pistache com frutas vermelhas | "Cada pedaço conta", cartão Tortas, mosaico Variedade |
+   | `pao-de-mel.png` | pão de mel partido | "Cada pedaço conta", cartão Pão de mel, mosaico Variedade |
+   | `mil-folhas.png` | mil-folhas de brigadeiro com frutas vermelhas | camadas da seção Detalhes, "Cada pedaço conta", mosaico, imagem de compartilhamento |
+   | `morangoff.png` | Morangoff | cartão Bolos e doces, mosaico Variedade |
+   | `fachada.png` + `clip-fachada.mp4` | fachada | Nossa história, Localização, Praticidade |
+   | `mercearia.png` | prateleiras da mercearia | cartão Armazém, Perto de você |
+   | `clip-cafe.mp4` | café sendo servido | cartão Café, Aconchego |
 
    Depois é rodar `python3 tools/prepare-assets.py` (ver README).
 
@@ -52,9 +52,18 @@ impacto.
 
 ## 🟡 Conteúdo que melhora muito a página
 
+5b. **Quatro imagens geradas esperando download.** Pães na cesta (hero), pão
+   partido (Quentinho), mil-folhas em vista lateral (Detalhes) e esfihas
+   (cartão) já foram geradas no Canva, em alta resolução, mas a rede deste
+   ambiente não alcança o Canva. Links, nomes de arquivo e passo a passo em
+   `AUDITORIA-IMAGENS.md`. Café com produto de padaria e pães para o cartão
+   não foram gerados (cota de IA do Canva esgotada). São **ilustrativas**:
+   ao usá-las, descomentar a nota do rodapé e, assim que possível, trocar por
+   fotos reais da padaria.
+
 6. **Foto de esfihas e salgados.** Não há nenhuma no Instagram. O cartão
-   "Salgados e esfihas" usa um tratamento só tipográfico. Com a foto, trocar
-   o bloco `card__img--type` por um `<picture>` como os outros cartões.
+   "Salgados e esfihas" usa, por enquanto, um bloco tipográfico em trigo.
+   Com a foto (real ou a gerada), trocar o bloco marcado `ESPAÇO DE FOTO`.
 
 7. **Bolo de pamonha e café com bolo.** Aparecem só como citação de
    comentários públicos (seção de produtos). Se a padaria confirmar que fazem
