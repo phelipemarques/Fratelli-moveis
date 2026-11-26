@@ -19,8 +19,9 @@ python3 -m http.server 8137
 # abra http://127.0.0.1:8137
 ```
 
-Abrir o `index.html` direto do disco também funciona, mas os vídeos podem não
-tocar em alguns navegadores; use um servidor local para avaliar.
+Para só olhar, sem servidor: abra **`armazem-vale-verde-visualizacao.html`**
+(arquivo único, ~2 MB, com tudo embutido). Depois de qualquer mudança, gere de
+novo com `python3 tools/build-single-file.py`.
 
 ## As cenas
 
