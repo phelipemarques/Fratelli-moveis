@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Armazém Vale Verde Padaria | Padaria no Parque Verde, Cascavel-PR</title>
+<meta name="description" content="Padaria, mercearia e conveniência no Parque Verde, em Cascavel-PR. Pão quentinho todos os dias, bolos, tortas, café e produtos de armazém na Av. Antônio Kucinski. Peça pelo WhatsApp.">
+<!-- PRÉVIA: apagar a linha abaixo ao publicar (ver PENDENCIAS.md, item 1) -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#173D2B">
+<meta name="format-detection" content="telephone=no">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Armazém Vale Verde Padaria">
+<meta property="og:title" content="Armazém Vale Verde Padaria — Parque Verde, Cascavel">
+<meta property="og:description" content="Pão quentinho todos os dias, bolos, tortas, café e mercearia no Parque Verde, em Cascavel-PR.">
+<!-- PRODUÇÃO: trocar pelo endereço absoluto, ex. https://SEU-DOMINIO/assets/images/og-cover.jpg -->
+<meta property="og:image" content="assets/images/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mil-folhas de brigadeiro com frutas vermelhas do Armazém Vale Verde">
+<meta name="twitter:card" content="summary_large_image">
+<!-- PRODUÇÃO: acrescentar <link rel="canonical" href="https://SEU-DOMINIO/"> e <meta property="og:url" ...> -->
+
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/big-shoulders-display-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/schibsted-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/avif" imagesrcset="assets/images/pao-420.avif 420w, assets/images/pao-712.avif 712w" imagesizes="(max-width: 760px) 50vw, 26vw" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/main.css">
+
+<script>
+  // Antes do primeiro desenho: marca o que o navegador permite, para que os
+  // estados iniciais das animações só existam quando elas vão rodar.
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    var pref = null;
+    try { pref = localStorage.getItem('avv-motion'); } catch (e) {}
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (pref === 'off' || (pref !== 'on' && reduce)) d.classList.add('reduce');
+    else d.classList.add('motion');
+  })();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Bakery",
+  "name": "Armazém Vale Verde Padaria",
+  "description": "Padaria, mercearia e conveniência no bairro Parque Verde, em Cascavel-PR.",
+  "image": "assets/images/og-cover.jpg",
+  "telephone": "+55-45-99808-8050",
+  "priceRange": "$",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Av. Antônio Kucinski, 216 - Sala 02",
+    "addressLocality": "Cascavel",
+    "addressRegion": "PR",
+    "postalCode": "85807-679",
+    "addressCountry": "BR"
+  },
+  "hasMap": "https://www.google.com/maps/search/?api=1&query=Armaz%C3%A9m%20Vale%20Verde%20Padaria%20Av.%20Ant%C3%B4nio%20Kucinski%20216%20Cascavel%20PR",
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "opens": "07:00",
+    "closes": "20:00"
+  }],
+  "sameAs": ["https://www.instagram.com/armazem.valeverde/"]
+}
+</script>
+</head>
+
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- ============================================================ CABEÇALHO -->
+<header class="header" data-theme="light">
+  <div class="header__bar">
+    <a class="brand" href="#inicio" aria-label="Armazém Vale Verde Padaria, voltar ao início">
+      <svg class="brand__mark" viewBox="0 0 40 48" aria-hidden="true">
+        <path d="M5 46V19a15 15 0 0 1 30 0v27" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M20 43V17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        <g fill="currentColor">
+          <ellipse cx="17.2" cy="23" rx="1.8" ry="3.6" transform="rotate(-28 17.2 23)"/>
+          <ellipse cx="22.8" cy="23" rx="1.8" ry="3.6" transform="rotate(28 22.8 23)"/>
+          <ellipse cx="17.2" cy="29.5" rx="1.8" ry="3.6" transform="rotate(-28 17.2 29.5)"/>
+          <ellipse cx="22.8" cy="29.5" rx="1.8" ry="3.6" transform="rotate(28 22.8 29.5)"/>
+          <ellipse cx="20" cy="16.5" rx="1.7" ry="3.3"/>
+        </g>
+      </svg>
+      <span class="brand__type">
+        <span class="brand__name">Armazém</span>
+        <span class="brand__sub">Vale Verde</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      <ul class="nav__list" id="menu">
+        <li><a href="#inicio">Início</a></li>
+        <li><a href="#historia">Nossa história</a></li>
+        <li><a href="#produtos">Produtos</a></li>
+        <li><a href="#diferenciais">Diferenciais</a></li>
+        <li><a href="#localizacao">Localização</a></li>
+        <li><a href="#contato">Contato</a></li>
+        <li class="nav__cta-mobile"><a class="btn btn--wheat" href="https://wa.me/5545998088050?text=Ol%C3%A1%2C%20Armaz%C3%A9m%20Vale%20Verde!%20Vim%20pelo%20site." target="_blank" rel="noopener">Fale pelo WhatsApp</a></li>
+      </ul>
+    </nav>
+
+    <a class="btn btn--solid header__cta" href="https://wa.me/5545998088050?text=Ol%C3%A1%2C%20Armaz%C3%A9m%20Vale%20Verde!%20Vim%20pelo%20site." target="_blank" rel="noopener">Fale pelo WhatsApp</a>
+
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="conteudo">
+
+<!-- ============================================================ CENA 1 + 2
+     Um palco fixo só: o pão abre a página, o fundo vira verde a partir
+     dele e a farinha começa a cair enquanto o texto troca. -->
+<section class="stage" id="inicio" aria-labelledby="hero-title" data-header="light">
+  <div class="stage__pin">
+
+    <div class="hero">
+      <h1 class="hero__title" id="hero-title">
+        <span class="line l1"><span class="line__in">Um bom dia</span></span>
+        <span class="line l2"><span class="line__in">começa com</span></span>
+        <span class="line l3"><span class="line__in">sabor.</span></span>
+      </h1>
+
+      <figure class="float float--back" aria-hidden="true">
+        <picture>
+          <source type="image/avif" srcset="assets/images/pao-de-mel-560.avif">
+          <source type="image/webp" srcset="assets/images/pao-de-mel-560.webp">
+          <img src="assets/images/pao-de-mel-866.jpg" width="560" height="559" alt="" decoding="async">
+        </picture>
+      </figure>
+
+      <div class="hero__meta">
+        <p class="hero__lede">Um lugar para encontrar aquele sabor especial do dia a dia.</p>
+        <p class="serif hero__where">Padaria, mercearia e conveniência no Parque Verde, Cascavel.</p>
+        <div class="btn-row">
+          <a class="btn btn--solid" href="#produtos">Conheça os produtos</a>
+          <a class="btn btn--line" href="#localizacao">Como chegar</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- camada verde que nasce do pão -->
+    <div class="craft" data-header="dark">
+      <canvas class="flour" aria-hidden="true"></canvas>
+      <div class="craft__copy">
+        <div class="craft__item is-1">
+          <h2 class="craft__title" id="craft-title">
+            <span class="line"><span class="line__in">Feito com</span></span>
+            <span class="line"><span class="line__in">cuidado.</span></span>
+          </h2>
+          <p class="craft__note">Pães, bolos e doces de produção própria.</p>
+        </div>
+        <div class="craft__item is-2">
+          <p class="craft__title">
+            <span class="line"><span class="line__in">Pão quentinho</span></span>
+            <span class="line"><span class="line__in">todos os dias.</span></span>
+          </p>
+          <p class="craft__note">É a promessa que a casa faz na própria vitrine.</p>
+        </div>
+        <div class="craft__item is-3">
+          <p class="craft__title">
+            <span class="line"><span class="line__in">Farinha, forno</span></span>
+            <span class="line"><span class="line__in">e paciência.</span></span>
+          </p>
+          <p class="craft__note">O resto você confere no balcão da Av. Antônio Kucinski.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- o protagonista: atravessa as duas cenas -->
+    <figure class="arch hero__arch">
+      <div class="arch__window">
+        <picture>
+          <source type="image/avif" srcset="assets/images/pao-420.avif 420w, assets/images/pao-712.avif 712w" sizes="(max-width: 760px) 50vw, 26vw">
+          <source type="image/webp" srcset="assets/images/pao-420.webp 420w, assets/images/pao-712.webp 712w" sizes="(max-width: 760px) 50vw, 26vw">
+          <img src="assets/images/pao-712.jpg" width="712" height="710" alt="Pães franceses dourados, com a casca aberta no corte" fetchpriority="high" decoding="async">
+        </picture>
+      </div>
+    </figure>
+
+    <figure class="float float--front" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="assets/images/tortinha-560.avif">
+        <source type="image/webp" srcset="assets/images/tortinha-560.webp">
+        <img src="assets/images/tortinha-866.jpg" width="560" height="559" alt="" decoding="async">
+      </picture>
+    </figure>
+
+    <p class="scroll-cue" aria-hidden="true"><span>Role</span></p>
+  </div>
+</section>
+
+<!-- ============================================================ ESSÊNCIA -->
+<section class="essence" id="historia" aria-labelledby="essence-title" data-header="light">
+  <div class="essence__grid">
+    <h2 class="essence__title" id="essence-title">
+      <span class="sr-only">Nossa essência: </span>
+      <span class="line"><span class="line__in">Padaria.</span></span>
+      <span class="line"><span class="line__in">Mercearia.</span></span>
+      <span class="line"><span class="line__in">Conveniência.</span></span>
+    </h2>
+
+    <div class="essence__text">
+      <p class="serif essence__kicker">Três palavras escritas na fachada, um endereço só.</p>
+      <p>O Armazém Vale Verde fica na Av. Antônio Kucinski, no Parque Verde. Debaixo do mesmo letreiro estão a padaria, a mercearia e a conveniência: o pão da manhã, o café, o doce da tarde e aquele item que faltou em casa.</p>
+      <p>A produção é própria, como a casa faz questão de dizer. O resto é o que se espera de um armazém de bairro: balcão cheio e porta aberta de segunda a sábado.</p>
+    </div>
+
+    <figure class="essence__film">
+      <div class="essence__film-in">
+        <video class="lazy-video" muted loop playsinline preload="none" poster="assets/images/fachada-poster.webp" aria-label="Fachada do Armazém Vale Verde, com o letreiro Padaria, Conveniência e Mercearia">
+          <source data-src="assets/video/fachada.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption class="serif">A fachada na Av. Antônio Kucinski.</figcaption>
+    </figure>
+
+    <figure class="essence__still">
+      <picture>
+        <source type="image/avif" srcset="assets/images/frios-420.avif 420w, assets/images/frios-680.avif 680w" sizes="(max-width: 700px) 70vw, 24vw">
+        <source type="image/webp" srcset="assets/images/frios-420.webp 420w, assets/images/frios-680.webp 680w" sizes="(max-width: 700px) 70vw, 24vw">
+        <img src="assets/images/frios-680.jpg" width="680" height="412" alt="Salames e linguiças pendurados em uma estante de madeira, no armazém" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ DETALHES
+     Referência: as peças do equipamento que se afastam e se alinham. Aqui
+     são as camadas da própria foto do mil-folhas. -->
+<section class="detail" id="detalhes" aria-labelledby="detail-title" data-header="light">
+  <div class="detail__pin">
+    <h2 class="detail__title" id="detail-title">
+      <span class="line d1"><span class="line__in">A diferença</span></span>
+      <span class="line d2"><span class="line__in">está nos</span></span>
+      <span class="line d3"><span class="line__in">detalhes.</span></span>
+    </h2>
+
+    <figure class="stack" aria-labelledby="stack-cap">
+      <div class="stack__layers" role="img" aria-label="Mil-folhas de brigadeiro coberto de morangos e frutas vermelhas, em camadas de massa folhada">
+        <span class="stack__slice" style="--i:0"></span>
+        <span class="stack__slice" style="--i:1"></span>
+        <span class="stack__slice" style="--i:2"></span>
+        <span class="stack__slice" style="--i:3"></span>
+        <span class="stack__slice" style="--i:4"></span>
+      </div>
+      <ul class="stack__notes">
+        <li class="note n1"><span class="note__line"></span>Frutas vermelhas por cima</li>
+        <li class="note n2"><span class="note__line"></span>Brigadeiro entre as folhas</li>
+        <li class="note n3"><span class="note__line"></span>Massa folhada em camadas</li>
+      </ul>
+      <figcaption id="stack-cap" class="serif stack__cap">Mil-folhas de brigadeiro com frutas vermelhas.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ FORNADA + CADA PEDAÇO
+     Um palco: a janela em arco com o café sobe, abre até a tela inteira e,
+     lá dentro, as fotos em close trocam enquanto o texto fica. -->
+<section class="cinema" id="fornada" aria-labelledby="warm-title" data-header="dark">
+  <div class="cinema__pin">
+    <h2 class="warm__title" id="warm-title">
+      <span class="line w1"><span class="line__in">Quentinho.</span></span>
+      <span class="line w2"><span class="line__in">Do jeito</span></span>
+      <span class="line w3"><span class="line__in">que você</span></span>
+      <span class="line w4"><span class="line__in">gosta.</span></span>
+    </h2>
+    <p class="warm__note">Pão quentinho todos os dias, e café para acompanhar.</p>
+
+    <div class="portal">
+      <div class="portal__frame">
+        <div class="portal__media m0">
+          <video class="lazy-video" muted loop playsinline preload="none" poster="assets/images/cafe-poster.webp" aria-label="Café sendo servido em uma xícara branca">
+            <source data-src="assets/video/cafe.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="portal__media m1">
+          <picture>
+            <source type="image/avif" srcset="assets/images/tortinha-866.avif">
+            <source type="image/webp" srcset="assets/images/tortinha-866.webp">
+            <img src="assets/images/tortinha-866.jpg" width="866" height="865" alt="Close da tortinha de pistache com morangos e pistache picado" loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <div class="portal__media m2">
+          <picture>
+            <source type="image/avif" srcset="assets/images/pao-de-mel-866.avif">
+            <source type="image/webp" srcset="assets/images/pao-de-mel-866.webp">
+            <img src="assets/images/pao-de-mel-866.jpg" width="866" height="865" alt="Pão de mel coberto de chocolate, partido ao meio, mostrando o recheio" loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <div class="portal__media m3">
+          <picture>
+            <source type="image/avif" srcset="assets/images/mil-folhas-866.avif">
+            <source type="image/webp" srcset="assets/images/mil-folhas-866.webp">
+            <img src="assets/images/mil-folhas-866.jpg" width="866" height="865" alt="Mil-folhas com morangos e brigadeiro" loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <div class="portal__shade" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <h2 class="piece__title" id="piece-title">
+      <span class="line p1"><span class="line__in">Cada</span></span>
+      <span class="line p2"><span class="line__in">pedaço</span></span>
+      <span class="line p3"><span class="line__in">conta.</span></span>
+    </h2>
+    <ol class="piece__caps serif" aria-label="Produtos mostrados em close">
+      <li class="c1">Tortinha de pistache com frutas vermelhas</li>
+      <li class="c2">Pão de mel</li>
+      <li class="c3">Mil-folhas de brigadeiro com frutas vermelhas</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================================================ PRODUTOS -->
+<section class="menu" id="produtos" aria-labelledby="menu-title" data-header="light">
+  <div class="menu__pin">
+    <div class="menu__head">
+      <h2 class="menu__title" id="menu-title">
+        <span class="line"><span class="line__in">Qual vai</span></span>
+        <span class="line"><span class="line__in">ser o seu</span></span>
+        <span class="line"><span class="line__in">favorito?</span></span>
+      </h2>
+      <p class="menu__lede">Do pão da manhã ao doce da tarde. O que tem no dia muda: pergunte pelo WhatsApp antes de sair de casa.</p>
+      <div class="menu__progress" aria-hidden="true"><span></span></div>
+    </div>
+
+    <div class="menu__viewport" tabindex="-1">
+      <ul class="menu__track">
+        <li class="card">
+          <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20saber%20dos%20p%C3%A3es%20de%20hoje." target="_blank" rel="noopener">
+            <div class="card__img">
+              <picture>
+                <source type="image/avif" srcset="assets/images/pao-420.avif 420w, assets/images/pao-712.avif 712w" sizes="(max-width: 700px) 78vw, 26vw">
+                <source type="image/webp" srcset="assets/images/pao-420.webp 420w, assets/images/pao-712.webp 712w" sizes="(max-width: 700px) 78vw, 26vw">
+                <img src="assets/images/pao-712.jpg" width="712" height="710" alt="Pães franceses" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <h3 class="card__name">Pães</h3>
+            <p class="card__text">Pão quentinho todos os dias, para o café da manhã e o lanche da tarde.</p>
+          </a>
+        </li>
+        <li class="card">
+          <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20saber%20dos%20bolos%20e%20doces%20de%20hoje." target="_blank" rel="noopener">
+            <div class="card__img">
+              <picture>
+                <source type="image/avif" srcset="assets/images/morangoff-364.avif 364w, assets/images/morangoff-600.avif 600w" sizes="(max-width: 700px) 78vw, 26vw">
+                <source type="image/webp" srcset="assets/images/morangoff-364.webp 364w, assets/images/morangoff-600.webp 600w" sizes="(max-width: 700px) 78vw, 26vw">
+                <img src="assets/images/morangoff-600.jpg" width="600" height="758" alt="Fatia da torta Morangoff, com morangos e suspiro" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <h3 class="card__name">Bolos e doces</h3>
+            <p class="card__text">Como a Morangoff: brigadeiro de leite ninho, morangos e muito suspiro.</p>
+          </a>
+        </li>
+        <li class="card">
+          <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20saber%20das%20tortas%20de%20hoje." target="_blank" rel="noopener">
+            <div class="card__img">
+              <picture>
+                <source type="image/avif" srcset="assets/images/tortinha-560.avif 560w, assets/images/tortinha-866.avif 866w" sizes="(max-width: 700px) 78vw, 26vw">
+                <source type="image/webp" srcset="assets/images/tortinha-560.webp 560w, assets/images/tortinha-866.webp 866w" sizes="(max-width: 700px) 78vw, 26vw">
+                <img src="assets/images/tortinha-866.jpg" width="866" height="865" alt="Tortinha de pistache com morangos" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <h3 class="card__name">Tortas</h3>
+            <p class="card__text">A tortinha de pistache com frutas vermelhas é uma das que aparecem na vitrine.</p>
+          </a>
+        </li>
+        <li class="card card--type">
+          <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Hoje%20tem%20esfiha%3F" target="_blank" rel="noopener">
+            <div class="card__img card__img--type" aria-hidden="true">
+              <span class="type-stack"><span>Esfi</span><span>has</span></span>
+              <span class="serif type-note">e salgados</span>
+            </div>
+            <h3 class="card__name">Salgados e esfihas</h3>
+            <p class="card__text">Clientes comentam as esfihas de quinta-feira. Os dias você confirma pelo WhatsApp.</p>
+          </a>
+        </li>
+        <li class="card">
+          <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20saber%20do%20p%C3%A3o%20de%20mel." target="_blank" rel="noopener">
+            <div class="card__img">
+              <picture>
+                <source type="image/avif" srcset="assets/images/pao-de-mel-560.avif 560w, assets/images/pao-de-mel-866.avif 866w" sizes="(max-width: 700px) 78vw, 26vw">
+                <source type="image/webp" srcset="assets/images/pao-de-mel-560.webp 560w, assets/images/pao-de-mel-866.webp 866w" sizes="(max-width: 700px) 78vw, 26vw">
+                <img src="assets/images/pao-de-mel-866.jpg" width="866" height="865" alt="Pães de mel cobertos de chocolate com fios de chocolate branco" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <h3 class="card__name">Pão de mel</h3>
+            <p class="card__text">Coberto de chocolate e riscado de branco, do jeito que sai no Instagram da casa.</p>
+          </a>
+        </li>
+        <li class="card">
+          <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20queria%20saber%20do%20caf%C3%A9." target="_blank" rel="noopener">
+            <div class="card__img">
+              <picture>
+                <source type="image/webp" srcset="assets/images/cafe-poster.webp">
+                <img src="assets/images/cafe-poster.jpg" width="576" height="318" alt="Café sendo servido em uma xícara branca" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <h3 class="card__name">Café e bebidas</h3>
+            <p class="card__text">Café para acompanhar um bolo fresquinho, e bebidas geladas da conveniência.</p>
+          </a>
+        </li>
+        <li class="card">
+          <a class="card__link" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Queria%20saber%20se%20tem%20um%20produto%20na%20mercearia." target="_blank" rel="noopener">
+            <div class="card__img">
+              <picture>
+                <source type="image/avif" srcset="assets/images/mercearia-420.avif 420w, assets/images/mercearia-680.avif 680w" sizes="(max-width: 700px) 78vw, 26vw">
+                <source type="image/webp" srcset="assets/images/mercearia-420.webp 420w, assets/images/mercearia-680.webp 680w" sizes="(max-width: 700px) 78vw, 26vw">
+                <img src="assets/images/mercearia-680.jpg" width="680" height="340" alt="Prateleiras da mercearia e geladeiras de bebidas" loading="lazy" decoding="async">
+              </picture>
+            </div>
+            <h3 class="card__name">Armazém</h3>
+            <p class="card__text">Mercearia e conveniência: frios, bebidas e aquele item que faltou em casa.</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="voices">
+    <p class="voices__text">Nos comentários públicos, os clientes lembram do <em>café com bolo fresquinho</em>, do <em>bolo de pamonha</em> e das <em>esfihas de quinta-feira</em>.</p>
+    <a class="btn btn--solid" href="https://wa.me/5545998088050?text=Ol%C3%A1!%20Quero%20fazer%20um%20pedido." target="_blank" rel="noopener">Faça seu pedido</a>
+  </div>
+</section>
+
+<!-- ============================================================ DIFERENCIAIS -->
+<section class="values" id="diferenciais" aria-labelledby="values-title" data-header="light">
+  <div class="values__pin">
+    <h2 class="sr-only" id="values-title">Diferenciais</h2>
+    <p class="serif values__kicker" aria-hidden="true">Por que passar aqui</p>
+    <ol class="values__list">
+      <li class="value" data-i="0">
+        <span class="value__word">Frescor</span>
+        <span class="value__text">Pão quentinho todos os dias, e bolos e tortas de produção própria.</span>
+      </li>
+      <li class="value" data-i="1">
+        <span class="value__word">Variedade</span>
+        <span class="value__text">Padaria, confeitaria, mercearia e conveniência no mesmo endereço.</span>
+      </li>
+      <li class="value" data-i="2">
+        <span class="value__word">Praticidade</span>
+        <span class="value__text">De segunda a sábado, das 7h às 20h, na Av. Antônio Kucinski.</span>
+      </li>
+      <li class="value" data-i="3">
+        <span class="value__word">Perto de você</span>
+        <span class="value__text">Um armazém de bairro no Parque Verde. Pedido e dúvida, é só chamar no WhatsApp.</span>
+      </li>
+      <li class="value" data-i="4">
+        <span class="value__word">Aconchego</span>
+        <span class="value__text">Café com bolo fresquinho, do jeito que os clientes comentam.</span>
+      </li>
+    </ol>
+    <div class="values__media" aria-hidden="true">
+      <img class="vm v0" src="assets/images/pao-712.webp" width="712" height="710" alt="" loading="lazy" decoding="async">
+      <img class="vm v1" src="assets/images/mercearia-680.webp" width="680" height="340" alt="" loading="lazy" decoding="async">
+      <img class="vm v2" src="assets/images/fachada-822.webp" width="822" height="489" alt="" loading="lazy" decoding="async">
+      <img class="vm v3" src="assets/images/frios-680.webp" width="680" height="412" alt="" loading="lazy" decoding="async">
+      <img class="vm v4" src="assets/images/cafe-poster.webp" width="576" height="318" alt="" loading="lazy" decoding="async">
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ LOCALIZAÇÃO -->
+<section class="place" id="localizacao" aria-labelledby="place-title" data-header="dark">
+  <div class="place__grid">
+    <h2 class="place__title" id="place-title">
+      <span class="line"><span class="line__in">Parque Verde,</span></span>
+      <span class="line"><span class="line__in">Cascavel.</span></span>
+    </h2>
+
+    <div class="place__info">
+      <address class="place__addr">
+        <strong>Armazém Vale Verde Padaria</strong><br>
+        Av. Antônio Kucinski, 216 — Sala 02<br>
+        Parque Verde — Cascavel/PR<br>
+        CEP 85807-679
+      </address>
+
+      <dl class="hours">
+        <div><dt>Segunda a sábado</dt><dd>07h às 20h</dd></div>
+        <div><dt>Domingo</dt><dd>Fechado</dd></div>
+      </dl>
+
+      <p class="place__phone"><a href="tel:+5545998088050">(45) 99808-8050</a></p>
+
+      <div class="btn-row">
+        <a class="btn btn--wheat" href="https://www.google.com/maps/search/?api=1&amp;query=Armaz%C3%A9m%20Vale%20Verde%20Padaria%20Av.%20Ant%C3%B4nio%20Kucinski%20216%20Cascavel%20PR" target="_blank" rel="noopener">Como chegar</a>
+        <a class="btn btn--line-light" href="https://wa.me/5545998088050?text=Ol%C3%A1%2C%20Armaz%C3%A9m%20Vale%20Verde!%20Vim%20pelo%20site." target="_blank" rel="noopener">Fale pelo WhatsApp</a>
+      </div>
+    </div>
+
+    <figure class="place__media">
+      <picture>
+        <source type="image/avif" srcset="assets/images/fachada-520.avif 520w, assets/images/fachada-822.avif 822w" sizes="(max-width: 800px) 92vw, 46vw">
+        <source type="image/webp" srcset="assets/images/fachada-520.webp 520w, assets/images/fachada-822.webp 822w" sizes="(max-width: 800px) 92vw, 46vw">
+        <img src="assets/images/fachada-822.jpg" width="822" height="489" alt="Prédio do Armazém Vale Verde, com letreiro de padaria, conveniência e mercearia" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================ CONTATO + RODAPÉ -->
+<section class="contact" id="contato" aria-labelledby="contact-title" data-header="light">
+  <h2 class="contact__title" id="contact-title">
+    <span class="line"><span class="line__in">Fale com</span></span>
+    <span class="line"><span class="line__in">a gente.</span></span>
+  </h2>
+  <p class="contact__lede">Encomenda, pergunta sobre o que tem hoje ou só o caminho até aqui: o jeito mais rápido é o WhatsApp.</p>
+  <div class="btn-row">
+    <a class="btn btn--solid btn--lg" href="https://wa.me/5545998088050?text=Ol%C3%A1%2C%20Armaz%C3%A9m%20Vale%20Verde!%20Vim%20pelo%20site." target="_blank" rel="noopener">Fale com a gente</a>
+    <a class="btn btn--line btn--lg" href="https://www.google.com/maps/search/?api=1&amp;query=Armaz%C3%A9m%20Vale%20Verde%20Padaria%20Av.%20Ant%C3%B4nio%20Kucinski%20216%20Cascavel%20PR" target="_blank" rel="noopener">Como chegar</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer" data-header="dark">
+  <div class="footer__grid">
+    <div class="footer__brand">
+      <p class="footer__logo">Armazém <span>Vale Verde</span></p>
+      <p class="serif">Padaria, mercearia e conveniência.</p>
+    </div>
+    <div>
+      <h2 class="footer__h">Endereço</h2>
+      <p>Av. Antônio Kucinski, 216 — Sala 02<br>Parque Verde — Cascavel/PR<br>CEP 85807-679</p>
+    </div>
+    <div>
+      <h2 class="footer__h">Horário</h2>
+      <p>Segunda a sábado, 07h às 20h<br>Domingo, fechado</p>
+      <p><a href="tel:+5545998088050">(45) 99808-8050</a></p>
+    </div>
+    <nav aria-label="Rodapé">
+      <h2 class="footer__h">Navegação</h2>
+      <ul class="footer__nav">
+        <li><a href="#inicio">Início</a></li>
+        <li><a href="#historia">Nossa história</a></li>
+        <li><a href="#produtos">Produtos</a></li>
+        <li><a href="#diferenciais">Diferenciais</a></li>
+        <li><a href="#localizacao">Localização</a></li>
+        <li><a href="https://www.instagram.com/armazem.valeverde/" target="_blank" rel="noopener">Instagram</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="footer__base">
+    <p>© 2026 Armazém Vale Verde Padaria. Todos os direitos reservados.</p>
+    <button class="motion-toggle" type="button" aria-pressed="false">Reduzir animações</button>
+  </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/5545998088050?text=Ol%C3%A1%2C%20Armaz%C3%A9m%20Vale%20Verde!%20Vim%20pelo%20site." target="_blank" rel="noopener" aria-label="Conversar pelo WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3.2A12.7 12.7 0 0 0 5.1 22.4L3.4 28.6l6.4-1.7A12.7 12.7 0 1 0 16 3.2zm0 23.2a10.5 10.5 0 0 1-5.4-1.5l-.4-.2-3.8 1 1-3.7-.2-.4A10.5 10.5 0 1 1 16 26.4zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.6 8.6 0 0 1-4.3-3.7c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+
+<script src="assets/js/gsap.min.js" defer></script>
+<script src="assets/js/ScrollTrigger.min.js" defer></script>
+<script src="assets/js/lenis.min.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
