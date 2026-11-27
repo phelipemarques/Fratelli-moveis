@@ -68,3 +68,29 @@ foram geradas porque a cota de créditos de IA do Canva acabou.
 cartão Pães trocam sozinhos. O cartão Esfihas precisa trocar um bloco no
 `index.html` (comentário `ESPAÇO DE FOTO`). Ao usar qualquer imagem gerada,
 descomentar a nota "Algumas fotos são ilustrativas." no rodapé.
+
+## Rodada 3 — fotos de referência autorizadas (27/11/2026)
+
+O cliente autorizou usar como **provisórias** quatro das cinco fotos de
+referência que enviou. Ficam em `tools/source/ref-*.jpg` e entram pelos
+espaços (`SLOTS`). O site agora mostra a nota "Algumas fotos são
+ilustrativas." no rodapé.
+
+| Foto enviada | Onde entrou |
+| --- | --- |
+| cesta de pães franceses | hero (arco), círculo do hero (close de um pão), cena Quentinho (crosta em close), cartão Pães, diferencial Frescor |
+| vitrine com fatias de bolo e torta | cartão Bolos e doces (substitui o recorte de 364 px da Morangoff) |
+| café sendo servido com croissant | cartão Café e bebidas |
+| esfihas partidas com recheio | cartão Salgados e esfihas (antes só tipográfico) e primeiro close de "Cada pedaço conta" |
+| interior de padaria com balcão verde | **não usada**: representaria a loja sem ser dela (o briefing proíbe) |
+
+O vídeo real do café saiu do cartão e foi para o diferencial Aconchego.
+Fotos reais mantidas: fachada (foto e vídeo), prateleiras, pão de mel,
+tortinha, mil-folhas e o mosaico de Variedade.
+
+Também corrigido nesta rodada: o bloco do pão na cena Quentinho estava sem
+o `</div>` de fechamento (os closes seguintes ficavam dentro dele).
+
+Para trocar qualquer uma por foto da padaria: salvar com o nome `ia-*` ou
+substituir o `ref-*` correspondente e rodar `python3 tools/prepare-assets.py`
+e `python3 tools/build-single-file.py`.

@@ -48,19 +48,24 @@ PHOTOS = {
 #         ponto de foco (fx, fy) dentro da caixa)
 # Saída: assets/images/s-<espaço>-sm e -lg (.avif, .webp, .jpg)
 SLOTS = {
+    # ref-*.jpg: fotos de referência enviadas pelo cliente e autorizadas por
+    # ele como provisórias (27/11/2026). Ilustrativas, não são da loja.
     # hero: protagonista em arco
     "hero": {"ratio": 4 / 5, "widths": (560, 1100), "sources": [
         ("ia-pao-cesta.jpg", None, (0.5, 0.5)),
+        ("ref-cesta-paes.jpg", None, (0.4, 0.5)),
         ("pao.png", None, (0.5, 0.5)),
     ]},
-    # o círculo do hero: detalhe da mesma foto (miolo, crosta)
+    # o círculo do hero: detalhe da mesma foto (crosta, pestana)
     "hero-detalhe": {"ratio": 1, "widths": (320, 520), "sources": [
         ("ia-pao-cesta.jpg", (0.0, 0.6, 0.55, 1.0), (0.4, 0.55)),
+        ("ref-cesta-paes.jpg", (0.31, 0.33, 0.6, 0.6), (0.5, 0.5)),
         ("pao.png", (0.04, 0.33, 0.68, 0.96), (0.5, 0.5)),
     ]},
-    # cena "Quentinho": pão partido, abre até a tela cheia
+    # cena "Quentinho": crosta dourada em close, abre até a tela cheia
     "fornada": {"ratio": 3 / 2, "widths": (960, 1800), "sources": [
         ("ia-pao-partido.jpg", None, (0.5, 0.5)),
+        ("ref-cesta-paes.jpg", (0.06, 0.2, 0.8, 0.6), (0.5, 0.5)),
         ("pao.png", None, (0.5, 0.45)),
     ]},
     # camadas da seção Detalhes
@@ -71,17 +76,27 @@ SLOTS = {
     # cartão Pães e diferencial Frescor
     "paes": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
         ("ia-paes.jpg", None, (0.5, 0.5)),
-        ("ia-pao-cesta.jpg", None, (0.5, 0.55)),
+        ("ref-cesta-paes.jpg", (0.0, 0.12, 0.84, 0.86), (0.5, 0.5)),
         ("pao.png", None, (0.3, 0.6)),
     ]},
-    # cartão Salgados e esfihas (sem fonte real: sem arquivo, o cartão fica tipográfico)
+    # cartão Bolos e doces: fatias da vitrine
+    "bolos": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
+        ("ref-vitrine.jpg", (0.06, 0.34, 1.0, 1.0), (0.5, 0.5)),
+        ("morangoff.png", None, (0.5, 0.5)),
+    ]},
+    # cartão Salgados e esfihas
     "esfihas": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
         ("ia-esfihas.jpg", None, (0.5, 0.5)),
+        ("ref-esfihas.jpg", None, (0.42, 0.5)),
     ]},
-    # diferencial Aconchego
-    "aconchego": {"ratio": 4 / 5.3, "widths": (440, 820), "sources": [
+    # "Cada pedaço conta": primeiro close em tela cheia
+    "pedaco-esfiha": {"ratio": 3 / 2, "widths": (1200, 2000), "sources": [
+        ("ref-esfihas.jpg", None, (0.5, 0.5)),
+    ]},
+    # cartão Café e bebidas
+    "cafe": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
         ("ia-cafe.jpg", None, (0.5, 0.5)),
-        ("cafe-quadro.png", None, (0.42, 0.6)),
+        ("ref-cafe.jpg", None, (0.5, 0.5)),
     ]},
     # cartão Armazém e diferencial Perto de você: prateleiras reais
     "armazem": {"ratio": 4 / 5, "widths": (440, 700), "sources": [

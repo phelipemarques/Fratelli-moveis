@@ -52,6 +52,12 @@ impacto.
 
 ## 🟡 Conteúdo que melhora muito a página
 
+5a. **Fotos ilustrativas no ar.** Pães na cesta, vitrine de bolos, café e
+   esfihas são fotos de referência autorizadas como provisórias (ver
+   `AUDITORIA-IMAGENS.md`, rodada 3). Confirmar a licença de uso antes de
+   publicar, ou trocar por fotos da padaria. Enquanto houver alguma, manter a
+   nota "Algumas fotos são ilustrativas." no rodapé.
+
 5b. **Quatro imagens geradas esperando download.** Pães na cesta (hero), pão
    partido (Quentinho), mil-folhas em vista lateral (Detalhes) e esfihas
    (cartão) já foram geradas no Canva, em alta resolução, mas a rede deste
