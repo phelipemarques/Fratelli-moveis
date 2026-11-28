@@ -40,6 +40,12 @@ def largest(srcset: str) -> str:
 def build() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
 
+    # a imagem de compartilhamento não pode ir embutida (o WhatsApp não lê
+    # data:); o caminho continua relativo e precisa existir ao lado do HTML
+    og = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+    if og and not og.group(1).startswith("http") and not (ROOT / og.group(1)).exists():
+        raise SystemExit(f"og:image aponta para {og.group(1)}, que não existe")
+
     # comentários saem antes: um <picture> citado em comentário seria lido como imagem
     html = re.sub(r"<!--.*?-->\n?", "", html, flags=re.S)
 

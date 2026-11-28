@@ -517,7 +517,8 @@
 
     var at = [4.8, 7.3, 9.8];
     [1, 2, 3].forEach(function (k, i) {
-      tl.fromTo(m[k], { autoAlpha: 0, scale: 1.18 }, { autoAlpha: 1, scale: 1.18, duration: 0.8, ease: 'power1.inOut' }, at[i])
+      var z = parseFloat(m[k].getAttribute('data-zoom')) || 1.12;
+      tl.fromTo(m[k], { autoAlpha: 0, scale: z }, { autoAlpha: 1, scale: z, duration: 0.8, ease: 'power1.inOut' }, at[i])
         .to(m[k], { scale: 1, duration: 3, ease: 'none' }, at[i])
         .fromTo(caps[i], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5 }, at[i] + 0.4);
       if (i > 0) tl.to(caps[i - 1], { autoAlpha: 0, y: -10, duration: 0.4 }, at[i]);
@@ -621,6 +622,13 @@
         opacity: 1, x: 0,
         scrollTrigger: { trigger: v, start: 'top 88%', end: 'top 58%', scrub: true }
       });
+      var thumb = $('.value__thumb', v);
+      if (thumb) {
+        gsap.fromTo(thumb, { clipPath: 'inset(40% 0% 0% 0% round 999px 999px 12px 12px)', scale: 1.12 }, {
+          clipPath: 'inset(0% 0% 0% 0% round 999px 999px 12px 12px)', scale: 1, ease: 'power2.out',
+          scrollTrigger: { trigger: v, start: 'top 92%', end: 'top 55%', scrub: true }
+        });
+      }
     });
   }
 
@@ -629,12 +637,12 @@
     var ess = $('.essence');
     revealOnEnter(ess, { start: 'top 70%', extra: '.essence__text > *' });
     // três planos em velocidades diferentes
-    gsap.fromTo('.essence__film-in', { clipPath: 'inset(30% 0% 0% 0% round 999px 999px 18px 18px)' }, {
-      clipPath: 'inset(0% 0% 0% 0% round 999px 999px 18px 18px)', ease: 'power2.out',
-      scrollTrigger: { trigger: '.essence__film', start: 'top 95%', end: 'top 45%', scrub: true }
+    gsap.fromTo('.essence__film-in', { clipPath: 'inset(34% 16% 0% 16% round 999px 999px 22px 22px)' }, {
+      clipPath: 'inset(0% 0% 0% 0% round 999px 999px 22px 22px)', ease: 'power2.out',
+      scrollTrigger: { trigger: '.essence__film', start: 'top 92%', end: 'top 30%', scrub: true }
     });
-    gsap.fromTo('.essence__film video', { scale: 1.25, yPercent: -6 }, {
-      scale: 1, yPercent: 6,
+    gsap.fromTo('.essence__film video', { scale: 1.35, yPercent: -4 }, {
+      scale: 1.02, yPercent: 4,
       scrollTrigger: { trigger: '.essence__film', start: 'top bottom', end: 'bottom top', scrub: true }
     });
     // o selo gira devagar com a rolagem e sobe num plano próprio

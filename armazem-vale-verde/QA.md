@@ -89,3 +89,16 @@ camadas primária/secundária/ambiente, curvas e durações).
 | Cenas | hero, círculo, selo, camadas, arco do pão, Cada pedaço, faixa de produtos, diferenciais | animações preservadas; nenhuma removida |
 | Problemas corrigidos | selo cobrindo a legenda da fachada no celular; letreiro cortado pelo parallax na Localização | corrigidos e reconferidos |
 | Não verificado | as imagens geradas no site | não puderam ser baixadas nesta rede (ver AUDITORIA-IMAGENS.md) |
+
+## Rodada 4 — refinamento profissional (28/11/2026)
+
+| Item | Como | Resultado |
+| --- | --- | --- |
+| Antes e depois | mesmas posições de rolagem, 1440×900 e 390×844 | `docs/antes-depois/rodada-4-*.jpg` |
+| Tamanhos | capturas em 1440×900, 1280×720, 1024×768, 768×1024, 390×844, 360×800 | conferidas uma a uma |
+| Linhas de título | script em 8 tamanhos (320 a 1920) | nenhuma quebra ou corte |
+| Rolagem horizontal e console | rolagem completa em 1280, 768, 390 e 360 | 0 px; sem erros (o único aviso é o ERR_ABORTED normal do vídeo ao trocar para requisição parcial) |
+| Cena "Cada pedaço conta" | opacidade de cada close medida de 35% a 95% do trecho fixo | esfiha → tortinha → pão de mel, na ordem e sem sobreposição |
+| Arquivo único | aberto por file:// em 1440 e 390 | 2,9 MB, sem requisição externa, 0 imagens quebradas, dois vídeos carregando |
+| og:image | o build agora falha se o arquivo não existir | `assets/images/og-cover.jpg` existe |
+| Corrigido nesta rodada | arco do hero cobrindo o título (desktop, tablet e celular); selo sobre o texto da Nossa história; "GOSTA." encostando na frase em 1280×720; cartões de tamanhos diferentes | reconferido em captura |

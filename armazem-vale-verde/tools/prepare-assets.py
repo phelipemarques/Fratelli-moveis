@@ -17,7 +17,7 @@ Fotos novas (originais da padaria ou imagens geradas) entram pelos "espaços"
 import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "source"
@@ -65,7 +65,7 @@ SLOTS = {
     # cena "Quentinho": crosta dourada em close, abre até a tela cheia
     "fornada": {"ratio": 3 / 2, "widths": (960, 1800), "sources": [
         ("ia-pao-partido.jpg", None, (0.5, 0.5)),
-        ("ref-cesta-paes.jpg", (0.06, 0.2, 0.8, 0.6), (0.5, 0.5)),
+        ("ref-cesta-paes.jpg", (0.05, 0.18, 0.84, 0.66), (0.5, 0.5)),
         ("pao.png", None, (0.5, 0.45)),
     ]},
     # camadas da seção Detalhes
@@ -81,7 +81,7 @@ SLOTS = {
     ]},
     # cartão Bolos e doces: fatias da vitrine
     "bolos": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
-        ("ref-vitrine.jpg", (0.06, 0.34, 1.0, 1.0), (0.5, 0.5)),
+        ("ref-vitrine.jpg", (0.14, 0.32, 0.7, 0.8), (0.5, 0.5)),
         ("morangoff.png", None, (0.5, 0.5)),
     ]},
     # cartão Salgados e esfihas
@@ -96,12 +96,22 @@ SLOTS = {
     # cartão Café e bebidas
     "cafe": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
         ("ia-cafe.jpg", None, (0.5, 0.5)),
-        ("ref-cafe.jpg", None, (0.5, 0.5)),
+        ("ref-cafe.jpg", None, (0.42, 0.5)),
+    ], "enhance": {"brightness": 1.07, "contrast": 1.02}},
+    # cartão Tortas: os dois morangos inteiros, textura do pistache
+    "tortas": {"ratio": 4 / 5, "widths": (480, 692), "sources": [
+        ("tortinha.png", None, (0.56, 0.5)),
+    ]},
+    # diferencial Frescor: enquadramento próprio da cesta (pães da direita,
+    # pano e trama), diferente do hero
+    "frescor": {"ratio": 4 / 5.3, "widths": (440, 640), "sources": [
+        ("ref-cesta-paes.jpg", (0.44, 0.18, 0.92, 0.86), (0.5, 0.5)),
+        ("pao.png", None, (0.5, 0.5)),
     ]},
     # cartão Armazém e diferencial Perto de você: prateleiras reais
     "armazem": {"ratio": 4 / 5, "widths": (440, 700), "sources": [
         ("mercearia.png", (0.58, 0.0, 1.0, 1.0), (0.5, 0.5)),
-    ]},
+    ], "enhance": {"contrast": 1.1, "color": 1.06, "brightness": 1.04, "sharpness": 1.3}},
 }
 
 
@@ -127,6 +137,11 @@ def slots() -> None:
             continue
         fname, box, focus = found
         im = crop_to(Image.open(SRC / fname).convert("RGB"), box, focus, cfg["ratio"])
+        for key, cls in (("brightness", ImageEnhance.Brightness), ("contrast", ImageEnhance.Contrast),
+                         ("color", ImageEnhance.Color), ("sharpness", ImageEnhance.Sharpness)):
+            amount = cfg.get("enhance", {}).get(key)
+            if amount:
+                im = cls(im).enhance(amount)
         sm, lg = cfg["widths"]
         # só recorte muito pequeno (< 500 px) ganha ampliação, no máximo 2x,
         # com nitidez leve; o resto nunca passa do tamanho de origem

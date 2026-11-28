@@ -94,3 +94,31 @@ o `</div>` de fechamento (os closes seguintes ficavam dentro dele).
 Para trocar qualquer uma por foto da padaria: salvar com o nome `ia-*` ou
 substituir o `ref-*` correspondente e rodar `python3 tools/prepare-assets.py`
 e `python3 tools/build-single-file.py`.
+
+## Rodada 4 — refinamento profissional (28/11/2026)
+
+Auditoria feita sobre o site no ar (capturas em `docs/antes-depois/rodada-4-*`).
+
+| Seção | Elemento | Imagem | Problema | Decisão |
+| --- | --- | --- | --- | --- |
+| Hero | arco | cesta de pães | arco cobria parte de "COMEÇA COM" | **ajustar**: arco maior (28vw), mais à direita; título recua; no celular o arco desce para depois do título |
+| Hero | círculo | close do pão (mesma foto) | grande, competindo com a cesta | **ajustar**: menor (9,5vw), preso ao canto inferior do arco |
+| Nossa história | vídeo | fachada real | pequeno, sem relação com o fundo | **manter e ampliar**: metade da largura, contorno de arco deslocado, revelação que abre o arco de baixo e dos lados, legenda com marcador |
+| Nossa história | selo | tipográfico | encostava no vídeo | **reposicionar** |
+| Detalhes | 5 camadas | mil-folhas (Instagram, 866 px) | vista 3/4, mas morango, brigadeiro e massa folhada são identificáveis nas faixas | **manter** (produto real); a versão lateral gerada segue pendente de download |
+| Quentinho | arco | crosta em close (cesta) | resolução baixa no recorte | **ajustar**: caixa maior da foto (778 px) |
+| Cada pedaço | close 1 | esfihas (2000 px) | — | **manter**, zoom de entrada 1,16 |
+| Cada pedaço | close 2 | tortinha (866 px) | ampliação forte em tela cheia | **ajustar**: zoom de entrada 1,06 |
+| Cada pedaço | close 3 | pão de mel (866 px) | dúvida se é pão de mel | **manter**: o post da padaria diz "Pão de mel do Armazém Vale Verde"; a foto mostra a cobertura e a massa partida com recheio. Enquadramento no pedaço aberto e legenda que explica |
+| Produtos | todos | — | 1º cartão maior que os outros | **padronizar**: todos 4:5, mesma largura |
+| Produtos | Bolos e doces | vitrine | bandejas dominando | **recortar** nas fatias de red velvet |
+| Produtos | Tortas | tortinha | morango cortado na borda | **novo recorte 4:5** com os dois morangos inteiros |
+| Produtos | Café | café com croissant | croissant quase fora; um pouco escuro | **recortar** com mais croissant e clarear 7% |
+| Produtos | Armazém | prateleiras reais | qualidade inferior | **manter** (é a loja real), com contraste, cor e nitidez leves |
+| Diferenciais | Frescor | mesma cesta do hero | repetição | **novo enquadramento**: pães da direita, pano e trama do cesto |
+| Diferenciais | Praticidade | fachada | não falava de padaria e mercearia | **trocar** pelas prateleiras reais |
+| Diferenciais | Perto de você | prateleiras | — | **trocar** pela fachada real |
+| Diferenciais | celular | — | imagens sumiam | **acrescentar** miniatura em arco por palavra, que abre com a rolagem |
+| Localização | foto | fachada real | — | **manter**; bloco trigo deslocado atrás e 4:3 no celular |
+
+Fotos mantidas sem mudança: fachada (foto e vídeo), pão de mel, esfihas, mil-folhas, mosaico de Variedade, vídeo do café (Aconchego).
