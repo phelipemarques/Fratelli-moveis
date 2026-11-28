@@ -78,6 +78,18 @@ da lista (por exemplo `ia-pao-cesta.jpg` ou uma foto real com esse nome) e
 rodar `python3 tools/prepare-assets.py` troca o site inteiro. Detalhes em
 `AUDITORIA-IMAGENS.md`.
 
+### Imagens HD (super-resolução)
+
+As fotos de origem são pequenas (recortes de tela de ~866 px) e o vídeo da
+fachada tinha 822x489. Em 28/11/2026 todas foram ampliadas 4x com IA
+(`tools/superres.py`, modelo Real-ESRGAN "high-fidelity-4x" do projeto
+Upscayl) e guardadas em `tools/source/hd/`, no máximo 2400 px. O
+`prepare-assets.py` usa a versão HD quando ela existe. O vídeo da fachada
+sai em 1920x1080, com os quadros intermediários da câmera lenta
+interpolados. É uma ampliação, não uma foto nova: a nitidez melhora, mas
+detalhe que a foto não tinha não aparece. Com os originais da padaria em
+alta, apague o arquivo correspondente em `tools/source/hd/`.
+
 ### Trocar uma foto pela original
 
 1. Coloque a foto em alta em `tools/source/` com o mesmo nome (`pao.png`,

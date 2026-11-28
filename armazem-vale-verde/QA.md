@@ -107,3 +107,13 @@ camadas primária/secundária/ambiente, curvas e durações).
 
 Mudanças verificadas em captura (1440×900 e 390×844; checagens em 1280×720, 768×1024 e 360×800):
 botões com preenchimento que entra da esquerda; etiqueta no WhatsApp flutuante; menu do celular com entrada em cascata; cartões com sombra, elevação, véu e sublinhado que cresce no hover, e ritmo alternado na faixa do desktop; contorno do arco no hero; diferenciais com crossfade (a nova sobe e cresce, a anterior recua); mil-folhas com profundidade por camada e notas só depois do encaixe; arco maior na cena Quentinho e deriva lenta em cada close; saída da Nossa história com o vídeo crescendo; ScrollTrigger recalcula quando uma imagem ou vídeo termina de carregar, só com a rolagem parada.
+
+## Rodada 6 — HD (28/11/2026)
+
+| Item | Resultado |
+| --- | --- |
+| Arquivos HD servidos | em 1440@2x e 390@3x o navegador baixa as versões grandes (1200–1920 px); 0 imagens quebradas, 0 respostas de erro, sem erros de console |
+| Vídeo da fachada | 1920x1080, 1,6 MB (antes 820x486, 230 KB); carrega só perto da seção |
+| Peso inicial | desktop 1,1 MB (antes 674 KB); celular em rede lenta simulada 651 KB, LCP 3,6 s (antes 568 KB, 3,3 s) |
+| Arquivo único | 5,6 MB (antes 2,9 MB), sem requisição externa, abre por file:// |
+| Layout | sem rolagem horizontal; capturas em 1440, 1280, 768 e 360 conferidas |

@@ -151,3 +151,15 @@ O vídeo do café da padaria saiu da página (ele aparecia pequeno, escuro e
 duplicava o café). Continua em `tools/source/clip-cafe.mp4`.
 A vitrine ganhou um leve ajuste de balanço de branco quente (+4%) para
 conversar com as outras fotos; nenhuma foto recebeu filtro verde.
+
+## Rodada 6 — imagens e vídeo em HD (28/11/2026)
+
+Super-resolução 4x (Real-ESRGAN "high-fidelity-4x", via ncnn na CPU) em
+tortinha, pão de mel, mil-folhas, fachada, mercearia, cesta de pães, café e
+vitrine; resultado em `tools/source/hd/` (até 2400 px). As esfihas já
+tinham 2000 px e não passaram pelo processo. Vídeo da fachada: 23 quadros
+únicos ampliados para 3288x1952, remontados em 1920x1080 e com interpolação
+de movimento na câmera lenta. Comparação em recorte ampliado:
+`docs/antes-depois/rodada-6-hd-detalhe.jpg`. Onde a IA aparece: o creme
+liso da tortinha fica levemente "pintado" em zoom de 100%; no tamanho de
+tela não se nota.
