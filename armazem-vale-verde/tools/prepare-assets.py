@@ -83,7 +83,16 @@ SLOTS = {
     "bolos": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
         ("ref-vitrine.jpg", (0.14, 0.32, 0.7, 0.8), (0.5, 0.5)),
         ("morangoff.png", None, (0.5, 0.5)),
-    ]},
+    ], "enhance": {"warm": 1.04, "contrast": 1.03}},
+    # diferencial Variedade: uma foto só, com vários produtos (a vitrine inteira)
+    "variedade": {"ratio": 4 / 5.3, "widths": (440, 900), "sources": [
+        ("ref-vitrine.jpg", (0.0, 0.02, 1.0, 1.0), (0.5, 0.52)),
+    ], "enhance": {"warm": 1.04, "contrast": 1.03}},
+    # diferencial Aconchego: o café com o croissant, mais aberto que o cartão
+    "aconchego": {"ratio": 4 / 5.3, "widths": (440, 773), "sources": [
+        ("ia-cafe.jpg", None, (0.5, 0.5)),
+        ("ref-cafe.jpg", (0.0, 0.0, 0.72, 1.0), (0.42, 0.5)),
+    ], "enhance": {"brightness": 1.06}},
     # cartão Salgados e esfihas
     "esfihas": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
         ("ia-esfihas.jpg", None, (0.5, 0.5)),
@@ -96,7 +105,7 @@ SLOTS = {
     # cartão Café e bebidas
     "cafe": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
         ("ia-cafe.jpg", None, (0.5, 0.5)),
-        ("ref-cafe.jpg", None, (0.42, 0.5)),
+        ("ref-cafe.jpg", (0.4, 0.12, 0.82, 0.96), (0.5, 0.5)),
     ], "enhance": {"brightness": 1.07, "contrast": 1.02}},
     # cartão Tortas: os dois morangos inteiros, textura do pistache
     "tortas": {"ratio": 4 / 5, "widths": (480, 692), "sources": [
@@ -142,6 +151,12 @@ def slots() -> None:
             amount = cfg.get("enhance", {}).get(key)
             if amount:
                 im = cls(im).enhance(amount)
+        warm = cfg.get("enhance", {}).get("warm")
+        if warm:
+            r, g, b = im.split()
+            r = r.point(lambda v: min(255, round(v * warm)))
+            b = b.point(lambda v: round(v * (2 - warm)))
+            im = Image.merge("RGB", (r, g, b))
         sm, lg = cfg["widths"]
         # só recorte muito pequeno (< 500 px) ganha ampliação, no máximo 2x,
         # com nitidez leve; o resto nunca passa do tamanho de origem

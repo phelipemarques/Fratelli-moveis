@@ -70,7 +70,9 @@
     return theme;
   }
   var ticking = false;
+  var lastScrollAt = 0;
   function onScroll() {
+    lastScrollAt = Date.now();
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
@@ -319,6 +321,7 @@
     var arch = $('.hero__arch');
     var archImg = $('img', arch);
     var archWin = $('.arch__window', arch);
+    var archLine = $('.hero__arch-line');
     var lines = prepLines('.hero__title .line__in');
     var meta = $$('.hero__meta > *');
     var cue = $('.scroll-cue');
@@ -340,6 +343,7 @@
       .fromTo(archImg, { scale: 1.35, yPercent: 6 }, { scale: 1, yPercent: 0, duration: 2.2 }, 0.1)
       .to(lines, { yPercent: 0, duration: 1.3, stagger: 0.12 }, 0.35)
       .fromTo(front, { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 1.4 }, 1.0)
+      .fromTo(archLine, { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 0.45, scale: 1, duration: 1.6 }, 0.6)
       .fromTo(meta, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.08 }, 1.05)
       .fromTo(cue, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 1.5);
     // flutuação lenta, fora de fase, dos dois doces (camada ambiente)
@@ -368,6 +372,7 @@
       .to('.hero__meta', { y: -60, autoAlpha: 0, duration: 1.1 }, 0)
       .to(cue, { autoAlpha: 0, duration: 0.4 }, 0)
       .to(front, { y: function () { return -window.innerHeight * 0.9; }, x: function () { return -window.innerWidth * 0.08; }, rotation: -12, duration: 2.4 }, 0)
+      .to(archLine, { y: function () { return -window.innerHeight * 0.25; }, autoAlpha: 0, duration: 1.2 }, 0)
       .to(arch, { x: dx, y: dy, scale: mob ? 1.06 : 1.12, duration: 2.4, ease: 'power2.inOut' }, 0)
       .fromTo(archImg, { scale: 1, yPercent: 0 }, { scale: 1.12, duration: 2.4, immediateRender: false }, 0)
       // 1.3 → 3.2: o verde nasce do pão e cobre a tela
@@ -416,8 +421,9 @@
     var cap = $('.stack__cap');
     var layers = $('.stack__layers');
     var spread = function () { return layers.offsetHeight * (mob ? 0.2 : 0.3); };
-    var offX = [-0.16, 0.1, -0.06, 0.14, -0.1];
-    var rot = [-5, 3, -2, 4, -3];
+    var offX = [-0.14, 0.09, -0.05, 0.12, -0.08];
+    var rot = [-3.5, 2.2, -1.4, 2.8, -2];
+    var depth = [0.94, 1.05, 0.97, 1.06, 0.95]; // umas mais perto, outras mais longe
 
     gsap.set(lines, { y: 0, yPercent: 0 });
     var tl = gsap.timeline({
@@ -429,18 +435,20 @@
     // as camadas chegam separadas (já na entrada da seção) e se encaixam
     slices.forEach(function (s, i) {
       tl.fromTo(s,
-        { y: function () { return (i - 2) * spread(); }, x: function () { return offX[i] * layers.offsetWidth; }, rotation: rot[i] },
-        { y: 0, x: 0, rotation: 0, duration: 6, ease: 'power3.inOut' }, 0);
+        { y: function () { return (i - 2) * spread(); }, x: function () { return offX[i] * layers.offsetWidth; }, rotation: rot[i], scale: depth[i] },
+        { y: 0, x: 0, rotation: 0, scale: 1, duration: 5, ease: 'power3.inOut' }, i * 0.12);
     });
     tl.fromTo(lines[0], { xPercent: -120 }, { xPercent: 0, duration: 3, ease: 'power3.out' }, 0)
       .fromTo(lines[1], { xPercent: 120 }, { xPercent: 0, duration: 3, ease: 'power3.out' }, 0.5)
       .fromTo(lines[2], { xPercent: -120 }, { xPercent: 0, duration: 3, ease: 'power3.out' }, 1)
-      .fromTo(notes, { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 1, stagger: 0.6 }, 4.4)
-      .fromTo(cap, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 1 }, 5.4)
+      // depois do encaixe: a foto inteira respira um pouco e as notas entram
+      .fromTo(layers, { scale: 1 }, { scale: 1.03, duration: 1.2, ease: 'power2.out' }, 5.5)
+      .fromTo(notes, { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 0.8, stagger: 0.5 }, 5.7)
+      .fromTo(cap, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8 }, 6.9)
       .to({}, { duration: 1.2 });
 
     // antes do pino, as fatias já se movem um pouco com a rolagem (profundidade)
-    gsap.fromTo(layers, { y: 80 }, {
+    gsap.fromTo($('.stack'), { y: 80 }, {
       y: 0, scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: true }
     });
   }
@@ -461,7 +469,7 @@
     // a janela em arco, em pixels, para o clip-path poder abrir até a tela
     function archBox() {
       var W = window.innerWidth, H = window.innerHeight;
-      var w = mob ? Math.min(W * 0.62, H * 0.3) : clamp(W * 0.27, 240, 440);
+      var w = mob ? Math.min(W * 0.64, H * 0.32) : clamp(W * 0.3, 260, 500);
       var h = w * 1.3;
       var cx = mob ? W / 2 : W * 0.68;
       var cy = mob ? H * 0.5 : H * 0.55;
@@ -520,6 +528,7 @@
       var z = parseFloat(m[k].getAttribute('data-zoom')) || 1.12;
       tl.fromTo(m[k], { autoAlpha: 0, scale: z }, { autoAlpha: 1, scale: z, duration: 0.8, ease: 'power1.inOut' }, at[i])
         .to(m[k], { scale: 1, duration: 3, ease: 'none' }, at[i])
+        .fromTo($('img', m[k]), { xPercent: i % 2 ? 2 : -2 }, { xPercent: 0, duration: 3, ease: 'none' }, at[i])
         .fromTo(caps[i], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5 }, at[i] + 0.4);
       if (i > 0) tl.to(caps[i - 1], { autoAlpha: 0, y: -10, duration: 0.4 }, at[i]);
     });
@@ -604,7 +613,10 @@
         .fromTo(word, { x: 0 }, { x: '0.12em', duration: 0.6, ease: 'power2.out' }, at)
         .fromTo(text, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6 }, at + 0.2);
       if (i > 0) {
-        tl.fromTo(media[i], { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: 1, ease: 'power2.out' }, at);
+        // a nova entra de baixo, crescendo para o lugar; a anterior recua e some
+        tl.fromTo(media[i], { autoAlpha: 0, scale: 1.12, yPercent: 5 },
+          { autoAlpha: 1, scale: 1, yPercent: 0, duration: 1.1, ease: 'power2.out' }, at - 0.2)
+          .to(media[i - 1], { autoAlpha: 0, scale: 1.04, yPercent: -3, duration: 0.9, ease: 'power2.in' }, at - 0.1);
       } else {
         tl.fromTo(media[0], { scale: 1.12 }, { scale: 1, duration: 1.4 }, 0);
       }
@@ -654,6 +666,10 @@
       y: -50,
       scrollTrigger: { trigger: ess, start: 'top bottom', end: 'bottom top', scrub: true }
     });
+    gsap.to('.essence__film-in', {
+      scale: 1.06, filter: 'brightness(0.86)', ease: 'none',
+      scrollTrigger: { trigger: ess, start: 'bottom 85%', end: 'bottom top', scrub: true }
+    });
     gsap.fromTo('.essence__title', { y: 40 }, {
       y: -40,
       scrollTrigger: { trigger: ess, start: 'top bottom', end: 'bottom top', scrub: true }
@@ -681,4 +697,16 @@
     onScroll();
   });
   window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+  var refreshTimer = null;
+  document.addEventListener('load', function (e) {
+    if (!e.target || (e.target.tagName !== 'IMG' && e.target.tagName !== 'VIDEO')) return;
+    clearTimeout(refreshTimer);
+    // só recalcula parado: recalcular no meio da rolagem pode dar um tranco
+    (function wait() {
+      refreshTimer = setTimeout(function () {
+        if (Date.now() - lastScrollAt < 600) return wait();
+        ScrollTrigger.refresh();
+      }, 400);
+    })();
+  }, true);
 })();

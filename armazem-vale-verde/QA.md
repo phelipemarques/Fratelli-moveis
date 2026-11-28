@@ -102,3 +102,8 @@ camadas primária/secundária/ambiente, curvas e durações).
 | Arquivo único | aberto por file:// em 1440 e 390 | 2,9 MB, sem requisição externa, 0 imagens quebradas, dois vídeos carregando |
 | og:image | o build agora falha se o arquivo não existir | `assets/images/og-cover.jpg` existe |
 | Corrigido nesta rodada | arco do hero cobrindo o título (desktop, tablet e celular); selo sobre o texto da Nossa história; "GOSTA." encostando na frase em 1280×720; cartões de tamanhos diferentes | reconferido em captura |
+
+## Rodada 5 — refinamento visual avançado (28/11/2026)
+
+Mudanças verificadas em captura (1440×900 e 390×844; checagens em 1280×720, 768×1024 e 360×800):
+botões com preenchimento que entra da esquerda; etiqueta no WhatsApp flutuante; menu do celular com entrada em cascata; cartões com sombra, elevação, véu e sublinhado que cresce no hover, e ritmo alternado na faixa do desktop; contorno do arco no hero; diferenciais com crossfade (a nova sobe e cresce, a anterior recua); mil-folhas com profundidade por camada e notas só depois do encaixe; arco maior na cena Quentinho e deriva lenta em cada close; saída da Nossa história com o vídeo crescendo; ScrollTrigger recalcula quando uma imagem ou vídeo termina de carregar, só com a rolagem parada.

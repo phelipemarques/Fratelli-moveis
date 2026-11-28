@@ -122,3 +122,32 @@ Auditoria feita sobre o site no ar (capturas em `docs/antes-depois/rodada-4-*`).
 | Localização | foto | fachada real | — | **manter**; bloco trigo deslocado atrás e 4:3 no celular |
 
 Fotos mantidas sem mudança: fachada (foto e vídeo), pão de mel, esfihas, mil-folhas, mosaico de Variedade, vídeo do café (Aconchego).
+
+## Rodada 5 — refinamento visual avançado (28/11/2026)
+
+Conferência de produto × foto:
+
+| Produto | O que a foto mostra | Situação |
+| --- | --- | --- |
+| Tortinha de pistache | pistache picado em volta dos morangos, creme claro | identificável; legenda mantida |
+| Mil-folhas de brigadeiro com frutas vermelhas | morangos por cima, brigadeiro e massa folhada em camadas | confere; legenda mantida |
+| Pão de mel | cobertura de chocolate com fios brancos e um pedaço partido com massa e recheio | confere com a legenda do post da padaria ("Pão de mel do Armazém Vale Verde") |
+| Bolos e doces (vitrine, ilustrativa) | fatias de red velvet com morango e torta de chocolate | o texto do cartão descrevia a Morangoff, que não aparece; **texto ajustado**: "Fatias de bolo e tortas para levar. Entre os da casa, a Morangoff…" |
+| Esfihas (ilustrativa) | esfihas fechadas, duas partidas com recheio de carne | confere |
+| Café (ilustrativa) | café sendo servido, com croissant | cartão agora fecha no fio de café; o Aconchego mostra a cena aberta, com o croissant |
+| Armazém | prateleiras reais | mantida |
+
+Diferenciais — uma imagem principal por palavra, sem mosaico e sem vídeo:
+
+| Palavra | Imagem |
+| --- | --- |
+| Frescor | pães da cesta, recorte próprio |
+| Variedade | a vitrine inteira (vários produtos numa foto só) |
+| Praticidade | prateleiras reais |
+| Perto de você | fachada real |
+| Aconchego | café com croissant |
+
+O vídeo do café da padaria saiu da página (ele aparecia pequeno, escuro e
+duplicava o café). Continua em `tools/source/clip-cafe.mp4`.
+A vitrine ganhou um leve ajuste de balanço de branco quente (+4%) para
+conversar com as outras fotos; nenhuma foto recebeu filtro verde.
