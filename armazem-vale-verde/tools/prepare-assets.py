@@ -13,6 +13,10 @@ saída nunca passam da largura do original, exceto onde está anotado.
 
 Fotos novas (originais da padaria ou imagens geradas) entram pelos "espaços"
 (SLOTS, abaixo): basta salvar o arquivo em tools/source/ com o nome da lista.
+
+Versões ampliadas por super-resolução ficam em tools/source/hd/<nome>.jpg e
+têm preferência sobre o original do mesmo nome (ver README, "Imagens HD").
+O vídeo da fachada usa tools/source/hd/clip-fachada-hd.mp4 quando existe.
 """
 import subprocess
 from pathlib import Path
@@ -23,18 +27,21 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "source"
 IMG = ROOT / "assets" / "images"
 VID = ROOT / "assets" / "video"
+HD = SRC / "hd"
+
+
+def source(fname: str) -> Path:
+    """O arquivo a usar: a versão HD (super-resolução), se existir."""
+    hd = HD / (Path(fname).stem + ".jpg")
+    return hd if hd.exists() else SRC / fname
 
 # nome: larguras. "up" = o recorte é pequeno e ganha uma ampliação de 2x
 # com nitidez leve. Isso só existe porque não há original; com a foto em
 # alta, apague o "up".
 PHOTOS = {
-    "pao": {"widths": [420, 712], "up": 2.0},
-    "tortinha": {"widths": [560, 866]},
-    "pao-de-mel": {"widths": [560, 866]},
-    "mil-folhas": {"widths": [560, 866]},
-    "morangoff": {"widths": [364, 600], "up": 1.65},
-    "fachada": {"widths": [520, 822]},
-    "mercearia": {"widths": [420, 680]},
+    "tortinha": {"widths": [866, 1600]},
+    "pao-de-mel": {"widths": [560, 866, 1600]},
+    "fachada": {"widths": [520, 822, 1600]},
 }
 
 
@@ -51,7 +58,7 @@ SLOTS = {
     # ref-*.jpg: fotos de referência enviadas pelo cliente e autorizadas por
     # ele como provisórias (27/11/2026). Ilustrativas, não são da loja.
     # hero: protagonista em arco
-    "hero": {"ratio": 4 / 5, "widths": (560, 1100), "sources": [
+    "hero": {"ratio": 4 / 5, "widths": (560, 1200), "sources": [
         ("ia-pao-cesta.jpg", None, (0.5, 0.5)),
         ("ref-cesta-paes.jpg", None, (0.4, 0.5)),
         ("pao.png", None, (0.5, 0.5)),
@@ -63,7 +70,7 @@ SLOTS = {
         ("pao.png", (0.04, 0.33, 0.68, 0.96), (0.5, 0.5)),
     ]},
     # cena "Quentinho": crosta dourada em close, abre até a tela cheia
-    "fornada": {"ratio": 3 / 2, "widths": (960, 1800), "sources": [
+    "fornada": {"ratio": 3 / 2, "widths": (960, 1920), "sources": [
         ("ia-pao-partido.jpg", None, (0.5, 0.5)),
         ("ref-cesta-paes.jpg", (0.05, 0.18, 0.84, 0.66), (0.5, 0.5)),
         ("pao.png", None, (0.5, 0.45)),
@@ -74,13 +81,13 @@ SLOTS = {
         ("mil-folhas.png", None, (0.5, 0.5)),
     ]},
     # cartão Pães e diferencial Frescor
-    "paes": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
+    "paes": {"ratio": 4 / 5, "widths": (480, 900), "sources": [
         ("ia-paes.jpg", None, (0.5, 0.5)),
         ("ref-cesta-paes.jpg", (0.0, 0.12, 0.84, 0.86), (0.5, 0.5)),
         ("pao.png", None, (0.3, 0.6)),
     ]},
     # cartão Bolos e doces: fatias da vitrine
-    "bolos": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
+    "bolos": {"ratio": 4 / 5, "widths": (480, 900), "sources": [
         ("ref-vitrine.jpg", (0.14, 0.32, 0.7, 0.8), (0.5, 0.5)),
         ("morangoff.png", None, (0.5, 0.5)),
     ], "enhance": {"warm": 1.04, "contrast": 1.03}},
@@ -89,36 +96,36 @@ SLOTS = {
         ("ref-vitrine.jpg", (0.0, 0.02, 1.0, 1.0), (0.5, 0.52)),
     ], "enhance": {"warm": 1.04, "contrast": 1.03}},
     # diferencial Aconchego: o café com o croissant, mais aberto que o cartão
-    "aconchego": {"ratio": 4 / 5.3, "widths": (440, 773), "sources": [
+    "aconchego": {"ratio": 4 / 5.3, "widths": (440, 900), "sources": [
         ("ia-cafe.jpg", None, (0.5, 0.5)),
         ("ref-cafe.jpg", (0.0, 0.0, 0.72, 1.0), (0.42, 0.5)),
     ], "enhance": {"brightness": 1.06}},
     # cartão Salgados e esfihas
-    "esfihas": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
+    "esfihas": {"ratio": 4 / 5, "widths": (480, 900), "sources": [
         ("ia-esfihas.jpg", None, (0.5, 0.5)),
         ("ref-esfihas.jpg", None, (0.42, 0.5)),
     ]},
     # "Cada pedaço conta": primeiro close em tela cheia
-    "pedaco-esfiha": {"ratio": 3 / 2, "widths": (1200, 2000), "sources": [
+    "pedaco-esfiha": {"ratio": 3 / 2, "widths": (1200, 1920), "sources": [
         ("ref-esfihas.jpg", None, (0.5, 0.5)),
     ]},
     # cartão Café e bebidas
-    "cafe": {"ratio": 4 / 5, "widths": (480, 820), "sources": [
+    "cafe": {"ratio": 4 / 5, "widths": (480, 900), "sources": [
         ("ia-cafe.jpg", None, (0.5, 0.5)),
         ("ref-cafe.jpg", (0.4, 0.12, 0.82, 0.96), (0.5, 0.5)),
     ], "enhance": {"brightness": 1.07, "contrast": 1.02}},
     # cartão Tortas: os dois morangos inteiros, textura do pistache
-    "tortas": {"ratio": 4 / 5, "widths": (480, 692), "sources": [
+    "tortas": {"ratio": 4 / 5, "widths": (480, 900), "sources": [
         ("tortinha.png", None, (0.56, 0.5)),
     ]},
     # diferencial Frescor: enquadramento próprio da cesta (pães da direita,
     # pano e trama), diferente do hero
-    "frescor": {"ratio": 4 / 5.3, "widths": (440, 640), "sources": [
+    "frescor": {"ratio": 4 / 5.3, "widths": (440, 900), "sources": [
         ("ref-cesta-paes.jpg", (0.44, 0.18, 0.92, 0.86), (0.5, 0.5)),
         ("pao.png", None, (0.5, 0.5)),
     ]},
     # cartão Armazém e diferencial Perto de você: prateleiras reais
-    "armazem": {"ratio": 4 / 5, "widths": (440, 700), "sources": [
+    "armazem": {"ratio": 4 / 5, "widths": (440, 800), "sources": [
         ("mercearia.png", (0.58, 0.0, 1.0, 1.0), (0.5, 0.5)),
     ], "enhance": {"contrast": 1.1, "color": 1.06, "brightness": 1.04, "sharpness": 1.3}},
 }
@@ -145,7 +152,7 @@ def slots() -> None:
             print(f"s-{name}: sem fonte em tools/source/ — espaço sem foto")
             continue
         fname, box, focus = found
-        im = crop_to(Image.open(SRC / fname).convert("RGB"), box, focus, cfg["ratio"])
+        im = crop_to(Image.open(source(fname)).convert("RGB"), box, focus, cfg["ratio"])
         for key, cls in (("brightness", ImageEnhance.Brightness), ("contrast", ImageEnhance.Contrast),
                          ("color", ImageEnhance.Color), ("sharpness", ImageEnhance.Sharpness)):
             amount = cfg.get("enhance", {}).get(key)
@@ -181,8 +188,9 @@ def save_all(im: Image.Image, stem: str, jpg: bool) -> None:
 def photos() -> None:
     IMG.mkdir(parents=True, exist_ok=True)
     for name, cfg in PHOTOS.items():
-        src = Image.open(SRC / f"{name}.png").convert("RGB")
-        if "up" in cfg:
+        path = source(f"{name}.png")
+        src = Image.open(path).convert("RGB")
+        if "up" in cfg and path.parent != HD:
             w, h = src.size
             f = cfg["up"]
             src = src.resize((round(w * f), round(h * f)), Image.LANCZOS)
@@ -199,7 +207,7 @@ def photos() -> None:
 
 def og_cover() -> None:
     """1200x630 para o compartilhamento no WhatsApp: o mil-folhas, recortado."""
-    src = Image.open(SRC / "mil-folhas.png").convert("RGB")
+    src = Image.open(source("mil-folhas.png")).convert("RGB")
     w = src.width
     h = round(w * 630 / 1200)
     top = round((src.height - h) * 0.45)
@@ -217,26 +225,26 @@ def videos() -> None:
     enc = ["-an", "-c:v", "libx264", "-crf", "25", "-preset", "slow",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 
-    # Café: câmera lenta de 1,5x e laço sem emenda — o último 0,6 s se funde
-    # no começo, então o fim do arquivo é igual ao primeiro quadro.
-    slow, d = 1.5, 0.6
-    length = 2.5 * slow
-    ff("-i", str(SRC / "clip-cafe.mp4"), "-filter_complex",
-       f"[0]setpts={slow}*PTS,fps=30,scale=576:-2,split[a][b];"
-       f"[a]trim={d}:{length},setpts=PTS-STARTPTS[main];"
-       f"[b]trim=0:{d},setpts=PTS-STARTPTS[head];"
-       f"[main][head]xfade=transition=fade:duration={d}:offset={length - 2 * d}[v]",
-       "-map", "[v]", *enc, str(VID / "cafe.mp4"))
+    # Fachada: o travelling vai e volta, em câmera lenta de 2,5x. A versão HD
+    # (quadros ampliados por super-resolução) sai em 1920x1080.
+    hd = HD / "clip-fachada-hd.mp4"
+    if hd.exists():
+        ff("-i", str(hd), "-filter_complex",
+           # minterpolate cria os quadros intermediários da câmera lenta
+           # (o original tem ~25 quadros por segundo de conteúdo)
+           "[0]setpts=2.5*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,"
+           "split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1[v]",
+           "-map", "[v]", "-an", "-c:v", "libx264", "-crf", "23", "-preset", "slow",
+           "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(VID / "fachada.mp4"))
+    else:
+        ff("-i", str(SRC / "clip-fachada.mp4"), "-filter_complex",
+           "[0]setpts=2.5*PTS,fps=30,scale=820:-2,split[a][b];[b]reverse[r];"
+           "[a][r]concat=n=2:v=1[v]",
+           "-map", "[v]", *enc, str(VID / "fachada.mp4"))
 
-    # Fachada: o travelling vai e volta, em câmera lenta de 2,5x.
-    ff("-i", str(SRC / "clip-fachada.mp4"), "-filter_complex",
-       "[0]setpts=2.5*PTS,fps=30,scale=820:-2,split[a][b];[b]reverse[r];"
-       "[a][r]concat=n=2:v=1[v]",
-       "-map", "[v]", *enc, str(VID / "fachada.mp4"))
-
-    # Pôsteres: o primeiro quadro, que aparece antes do vídeo carregar e
-    # fica no lugar dele com movimento reduzido.
-    for name in ("cafe", "fachada"):
+    # Pôster: o primeiro quadro, que aparece antes do vídeo carregar e fica
+    # no lugar dele com movimento reduzido.
+    for name in ("fachada",):
         tmp = IMG / f"{name}-poster.png"
         ff("-i", str(VID / f"{name}.mp4"), "-frames:v", "1", str(tmp))
         im = Image.open(tmp).convert("RGB")
