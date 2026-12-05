@@ -234,14 +234,93 @@ Capturas em `screenshots/v3/`, feitas depois da hidratação e de percorrer a p�
 | JSON-LD podia quebrar com `<` num texto | revisão de segurança | `<` escapado como `<` |
 
 
+## Rodada V4 — Performance, responsividade e entrega em arquivo único (05/12/2026)
+
+Base: V3 (commit `0d02a8a`, backup na tag local `backup/bonellos-v3`). Layout, cores, tipografia, seções e textos aprovados continuam iguais.
+
+**Metodologia** (a mesma da V3, para a comparação valer):
+- Build de produção (`next build` + `next start -p 3200`) num contêiner Linux, Chromium headless.
+- Lighthouse 13 pela linha de comando, no perfil padrão de celular (Moto G emulado, CPU 4× mais lenta, 4G lento simulado) e no `--preset=desktop`.
+- Servidor local sem CDN: são **dados de laboratório**. Os dados de campo (CrUX, percentil 75) só existem com o site publicado e com visitas suficientes.
+- Para achar os gargalos: traces do Chromium com CPU 4× mais lenta (tarefas longas, recálculo de estilo e invalidações).
+
+### Diagnóstico (V3)
+
+| Gargalo medido | Efeito |
+|---|---|
+| No celular, o texto do hero só aparecia depois da intro animada do símbolo, revelada por JavaScript | LCP 3,1–3,2 s |
+| A hidratação do React acontecia numa única tarefa longa | 200–460 ms de bloqueio |
+| As animações de todas as seções eram montadas logo após a carga, inclusive as que o visitante ainda não alcançou | várias tarefas de 50–130 ms |
+| A barra da comanda gravava uma variável CSS no `<html>`. Variáveis CSS são herdadas, então o navegador recalculava o estilo dos ~1.300 elementos | tarefa de ~110 ms |
+| O Lenis (scroll suave) rodava também em telas de toque, onde a rolagem já é nativa | laço por quadro e recálculo de estilo da página inteira |
+
+### O que mudou
+
+| Mudança | Arquivos |
+|---|---|
+| **Hero abaixo de 1024 px:**<br>• textos e menu visíveis desde a primeira pintura;<br>• a palavra "BONELLOS", a cadeira e a luz entram com animação CSS (só `transform`/`opacity`, sem JavaScript);<br>• a intro do símbolo continua no desktop | `components/sections/Hero.tsx`, `app/globals.css` |
+| **Efeitos de rolagem e de ponteiro do hero** são montados depois da carga, num momento ocioso | `components/sections/Hero.tsx` |
+| **Montagem das animações das seções sob demanda:** cada seção monta quando chega a uma tela de distância da área visível (IntersectionObserver + fila ociosa). A linha do tempo fixada do desktop monta logo após a carga, porque altera a altura da página | `hooks/useIdleReady.ts` e as 11 seções |
+| **Hidratação em partes:** cada seção num `<Suspense>` próprio. O HTML é o mesmo, mas o React devolve a vez ao navegador entre as seções | `app/page.tsx` |
+| **Lenis só no desktop com mouse**; atributo `data-motion` (sem uso no CSS) removido | `components/SmoothScroll.tsx` |
+| **Espaço da barra da comanda:** `padding-bottom` do body e `scroll-padding-bottom` do html gravados diretamente, sem variável herdada, e só quando o valor muda | `components/sections/Booking.tsx`, `app/globals.css` |
+| **WhatsApp a um toque no celular:** ícone no header, ao lado da comanda e do menu, sem botão flutuante sobre o conteúdo | `components/sections/Navbar.tsx` |
+| **HTML em arquivo único** para enviar por mensagem: `standalone/barbearia-bonellos.html` e `…-trabalhe-conosco.html`, com CSS, JS, fontes e fotos embutidos. A pasta com `srcset` continua sendo a prévia de referência | `scripts/build-html.mjs`, `scripts/standalone/next-image.tsx` |
+| **Testes:**<br>• larguras 375×667 e 1280×800 adicionadas (10 no total);<br>• nova verificação "texto do hero e menu visíveis sem JavaScript";<br>• e2e também no arquivo único | `tests/e2e.mjs` |
+
+### Problemas encontrados na inspeção das capturas (e corrigidos)
+
+| Problema | Como apareceu | Correção | Teste novo |
+|---|---|---|---|
+| Em 320 px, com o ícone novo do WhatsApp, o botão do menu passava 14 px da borda da tela. O teste de rolagem horizontal não pega elementos fixos | capturas em 10 larguras | abaixo de 360 px: margem lateral 16 px, espaçamentos menores e botões de 40 px (acima do mínimo de 24 px da WCAG 2.5.8) | "Header: logo e botões dentro da tela" em todas as larguras |
+| No painel da comanda (celular), o botão "×" ficava em cima do "B" do cabeçalho. Já existia na V3 | capturas 390 e 320 | a faixa superior do painel passou a conter o botão inteiro (56 px) | "Painel: botão fechar não se sobrepõe ao cabeçalho da comanda" |
+
+### Resultado
+
+| Verificação | Resultado |
+|---|---|
+| `tsc --noEmit` | ✓ sem erros |
+| `npm run build` | ✓ sem erros. Aviso proposital: `NEXT_PUBLIC_SITE_URL não definido` (domínio pendente) |
+| `npm run build:html` | ✓ pasta: index.html 144 KB, app.js 478 KB, fotos 1.110 KB, zip 1.451 KB. Arquivo único: home 1.268 KB, Trabalhe conosco 192 KB. O script confere links locais, ausência de `localhost` e, no arquivo único, ausência de referência a `./assets` ou `./images` |
+| `tests/e2e.mjs` no servidor de produção | ✓ **154/154** |
+| `tests/e2e.mjs` na prévia em pasta (`file://`) | ✓ **154/154** |
+| `tests/e2e.mjs` no arquivo único (`file://…/barbearia-bonellos.html`) | ✓ **154/154** |
+| axe-core (WCAG 2.0/2.1/2.2 A e AA + boas práticas) | ✓ **0 violações** em home desktop, home celular, menu celular, painel da comanda, lightbox e Trabalhe conosco. "A revisar": `color-contrast` em textos sobre foto ou gradiente, que o axe não calcula sozinho |
+| Capturas (`screenshots/v4/`, 109 imagens) | 320, 360, 375, 390, 430, 768, 1024, 1280, 1440 e 1920 px, mais lightbox, barra e painel da comanda e menu. Conferidos em especial o header em 320 px e o painel em 390 e 320 px |
+
+### Lighthouse 13 — V3 × V4 (mesmo método)
+
+| Página / perfil | V3 desempenho | **V4 desempenho (rodada final)** | V3 → V4 LCP | V3 → V4 TBT | CLS |
+|---|---|---|---|---|---|
+| `/` celular (V3: 3 execuções, V4: 5) | 81 · 83 · 84 | **93 · 95 · 96 · 95 · 95** | 3,1–3,2 s → **0,9 s** | 390–480 ms → **210–310 ms** | 0 → 0 |
+| `/` desktop (2 execuções) | 100 · 100 | **100 · 100** | 0,7 s → 0,7 s | 20 ms → 10 ms | 0 → 0 |
+| `/trabalhe-conosco` celular | 95 | **98** | 0,8 s → 0,8 s | 250 ms → 180 ms | 0 → 0 |
+| `/trabalhe-conosco` desktop | 100 | **100** | 0,2 s → 0,2 s | 10 ms → 0 ms | 0 → 0 |
+
+Todas as execuções da V4, sem descarte (mesmo código, celular `/`):
+- rodada 1: 95 · 94 · 97 · 96;
+- rodada 2, com a máquina ocupada por outro processo: 96 · 89 · 93 · 91 (TBT 210–450 ms);
+- rodada final, máquina ociosa: 93 · 95 · 96 · 95 · 95.
+
+A nota de desempenho no celular varia entre execuções por causa do TBT. O LCP (0,9 s) e o CLS (0) ficaram iguais em todas.
+
+- **Acessibilidade, Boas práticas, SEO e Navegação por agentes:** 100 em todas as execuções da V4.
+- **Metas do pedido:**
+  - LCP ≤ 2,5 s e CLS ≤ 0,1: **atingidos em laboratório**.
+  - Desempenho 95–100: atingido no desktop e na página Trabalhe conosco. Na home, no celular, a rodada final ficou entre 93 e 96 (mediana 95); considerando todas as rodadas, de 89 a 97. Não está garantido em toda execução.
+  - INP ≤ 200 ms: só pode ser medido com o site publicado. O TBT de laboratório (210–310 ms na rodada final, celular emulado com CPU 4× mais lenta) é o indicador mais próximo.
+- **O que ainda pesa no celular:** a avaliação dos scripts do Next.js e do React (≈ 130–170 ms numa tarefa, CPU 4× mais lenta) e o primeiro cálculo de estilo e layout da página (≈ 1.300 elementos). É o custo-base da plataforma. Reduzir mais exigiria trocar a stack ou cortar conteúdo, o que não foi feito.
+
 ## Limitações conhecidas / não verificado
 
 - **Fotos**: os 8 retratos recebidos são ilustrações por IA. No site aparecem como "Inspirações" com selo e aviso; o "antes e depois" foi retirado. Pendência 🔴 em `PENDENCIAS.md`.
 - **Fotos do espaço** (recepção, salão, fachada, mãos do barbeiro, prótese): continuam faltando. Aparecem como bloco escuro decorativo, sem texto técnico.
 - **Navegadores**: testado apenas em Chromium. Safari/iOS real e Firefox não foram testados.
 - **Core Web Vitals de campo**: não medidos (site não publicado). Lighthouse é medição de laboratório em servidor local.
-- **LCP no celular** (laboratório 3,1–3,2 s) acima da meta de 2,5 s, por causa da intro do hero. Decisão pendente da Bonellos (`PENDENCIAS.md` 12c).
-- **INP**: só existe em campo. O laboratório mede o TBT (390–480 ms no celular emulado).
+- **LCP no celular**: resolvido na V4 (laboratório 0,9 s; era 3,1–3,2 s na V3).
+- **INP**: só existe em campo, com o site publicado. O laboratório mede o TBT: 210–310 ms no celular emulado na rodada final da V4 (390–480 ms na V3).
+- **Nota de desempenho no celular**: varia entre execuções (93–96 na rodada final; 89–97 somando todas as rodadas da V4). A meta de 95–100 não está garantida em toda medição.
+- **Arquivo único** (`barbearia-bonellos.html`): usa uma só largura por foto (800 px), para caber num arquivo de ~1,3 MB. A prévia em pasta e o site de produção servem 3 larguras por foto (`srcset`).
 - **Leitor de tela real** (NVDA/VoiceOver): não testado; verificados papéis, rótulos, `aria-live` e foco via automação.
 - **WhatsApp**: verificado o link gerado e o texto; a abertura no app e a chegada da mensagem não foram testadas.
 - **Modo "lite"** (aparelhos modestos / economia de dados): lógica implementada em `lib/motion-env.ts`, não exercitada por teste automatizado.
