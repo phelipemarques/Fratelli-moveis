@@ -9,6 +9,7 @@ Data: 05/12/2026 · Build de produção (`next build` + `next start`) · Chromiu
 | `npm run typecheck` (tsc --noEmit) | ✓ sem erros |
 | `npm run build` | ✓ concluído; todas as rotas estáticas (`/`, `/_not-found`, `/icon.svg`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`) |
 | `npm run test:e2e` (`tests/e2e.mjs`) | ✓ **44/44 verificações** |
+| Mesmos testes sobre o HTML avulso (`file://…/standalone/barbearia-bonellos.html`) | ✓ **44/44 verificações** |
 
 ## O que o teste automatizado cobre (`tests/e2e.mjs`)
 
@@ -62,7 +63,7 @@ Data: 05/12/2026 · Build de produção (`next build` + `next start`) · Chromiu
 - HTML avulso: fotos embutidas reduzidas a 800px (WebP q72) — arquivo final ~1,7 MB.
 - Inspeção visual em 1440×900 e 390×844: serviços (hover), Experiência, linha do tempo (etapas 03 e 04), galeria. Console sem erros.
 - **Problema encontrado**: o título "PERSONALIZAÇÃO" invadia a foto na linha do tempo fixada (1440px). **Correção**: coluna de texto 3→4 colunas e título `clamp(2.2rem,3.4vw,3.6rem)`.
-- Testes automatizados: ver resultado da rodada no topo deste arquivo.
+- Testes automatizados após as fotos: 44/44 no servidor de produção e 44/44 no HTML avulso.
 
 ## Limitações conhecidas / não verificado
 
