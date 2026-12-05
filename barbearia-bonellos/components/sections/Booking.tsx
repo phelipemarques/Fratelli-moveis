@@ -22,7 +22,7 @@ export function Booking() {
   const active = services.find((s) => s.id === activeId) ?? services[0];
   const [inView, setInView] = useState(false);
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;
@@ -186,18 +186,23 @@ function MobileComanda({ visible }: { visible: boolean }) {
   // Reserva espaço no fim da página enquanto a barra estiver visível (< 1024px),
   // para ela nunca cobrir o rodapé nem elementos focados.
   const shown = visible && !open;
+  // Propriedades diretas (não herdadas) em <html> e <body>: uma variável CSS no
+  // <html> obrigaria o navegador a recalcular o estilo da página inteira.
   useEffect(() => {
     const root = document.documentElement;
     const mq = window.matchMedia("(max-width: 1023px)");
-    const apply = () => {
-      const h = shown && mq.matches ? (barRef.current?.parentElement?.offsetHeight ?? 80) : 0;
-      root.style.setProperty("--comanda-bar", `${h}px`);
+    const set = (h: number) => {
+      const v = h ? `${h}px` : "";
+      if (root.style.scrollPaddingBottom === v) return;
+      root.style.scrollPaddingBottom = v;
+      document.body.style.paddingBottom = v;
     };
+    const apply = () => set(shown && mq.matches ? (barRef.current?.parentElement?.offsetHeight ?? 80) : 0);
     apply();
     mq.addEventListener("change", apply);
     return () => {
       mq.removeEventListener("change", apply);
-      root.style.setProperty("--comanda-bar", "0px");
+      set(0);
     };
   }, [shown]);
 

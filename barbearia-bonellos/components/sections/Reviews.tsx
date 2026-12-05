@@ -20,7 +20,7 @@ export function Reviews() {
   const root = useRef<HTMLElement>(null);
   const g = googleRating;
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;

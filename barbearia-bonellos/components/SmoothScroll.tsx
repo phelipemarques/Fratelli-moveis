@@ -18,19 +18,17 @@ const NAV_OFFSET = -72;
 
 /**
  * Lenis integrado ao ScrollTrigger por um único loop (gsap.ticker), sem
- * requestAnimationFrame concorrente. Em "reduced" ou "lite" o scroll é nativo.
+ * requestAnimationFrame concorrente. Em "reduced", "lite" ou tela de toque o scroll é nativo.
  * Links de âncora (href="#id") são interceptados para usar o mesmo motor.
  */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    const profile = getMotionProfile();
-    if (profile !== "full") {
-      document.documentElement.dataset.motion = profile;
-      return;
-    }
-    document.documentElement.dataset.motion = "full";
+    // Lenis só no desktop com mouse/trackpad. Em tela de toque a rolagem já é
+    // nativa (o Lenis não a suaviza): ligá-lo ali só somaria um laço por quadro
+    // e um recálculo de estilo da página inteira logo após a carga.
+    if (getMotionProfile() !== "full" || !window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches) return;
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: false });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);

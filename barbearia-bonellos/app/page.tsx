@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Providers } from "@/components/Providers";
 import { Navbar } from "@/components/sections/Navbar";
 import { Hero } from "@/components/sections/Hero";
@@ -14,25 +15,57 @@ import { Location } from "@/components/sections/Location";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { Footer } from "@/components/sections/Footer";
 
+/*
+ * Cada seção abaixo da primeira tela fica no próprio limite <Suspense>. Nada
+ * aqui suspende — o HTML é o mesmo —, mas o React passa a hidratar a página
+ * em partes, devolvendo a vez ao navegador entre uma seção e outra, em vez de
+ * uma única tarefa longa (celular modesto: TBT/INP).
+ */
+const Part = ({ children }: { children: React.ReactNode }) => <Suspense fallback={null}>{children}</Suspense>;
+
 export default function Home() {
   return (
     <Providers>
       <Navbar />
       <main id="conteudo">
         <Hero />
-        <Marquee />
-        <Services />
-        <Booking />
-        <Experience />
-        <Differential />
-        <Timeline />
-        <Team />
-        <Gallery />
-        <Reviews />
-        <Location />
-        <FinalCTA />
+        <Part>
+          <Marquee />
+        </Part>
+        <Part>
+          <Services />
+        </Part>
+        <Part>
+          <Booking />
+        </Part>
+        <Part>
+          <Experience />
+        </Part>
+        <Part>
+          <Differential />
+        </Part>
+        <Part>
+          <Timeline />
+        </Part>
+        <Part>
+          <Team />
+        </Part>
+        <Part>
+          <Gallery />
+        </Part>
+        <Part>
+          <Reviews />
+        </Part>
+        <Part>
+          <Location />
+        </Part>
+        <Part>
+          <FinalCTA />
+        </Part>
       </main>
-      <Footer />
+      <Part>
+        <Footer />
+      </Part>
     </Providers>
   );
 }

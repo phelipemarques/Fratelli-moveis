@@ -154,6 +154,16 @@ export function Navbar() {
               Agendar horário
             </ButtonLink>
           </span>
+          {/* Celular: WhatsApp a um toque, no header — sem botão flutuante sobre o conteúdo ou a barra da comanda. */}
+          <a
+            href={`https://wa.me/${business.phone.whatsapp}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-bone transition-colors hover:border-gold hover:text-gold-light sm:hidden"
+            aria-label="Falar no WhatsApp (abre em nova aba)"
+          >
+            <WhatsAppIcon className="h-[18px] w-[18px]" />
+          </a>
           <a
             href="#agendar"
             className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-bone sm:hidden"

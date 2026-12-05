@@ -25,7 +25,7 @@ export function Timeline() {
     scrollToY(p.st.start + (p.st.end - p.st.start) * (t / p.duration) + 2);
   };
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root, "(min-width: 1024px) and (min-height: 640px)");
   useGSAP(
     () => {
       if (!ready) return;

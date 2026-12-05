@@ -15,7 +15,7 @@ export function Location() {
   const a = business.address;
   const confirmedHours = business.hours.filter((h) => h.value);
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;

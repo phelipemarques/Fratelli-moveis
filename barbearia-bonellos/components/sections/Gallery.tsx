@@ -23,7 +23,7 @@ export function Gallery() {
   const [index, setIndex] = useState<number | null>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;

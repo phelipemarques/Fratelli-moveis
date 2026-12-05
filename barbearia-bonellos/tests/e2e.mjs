@@ -16,8 +16,8 @@ const { chromium } = playwright;
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const IS_FILE = BASE.startsWith("file:");
-const CAREERS = IS_FILE ? BASE.replace(/index\.html$/, "trabalhe-conosco.html") : new URL("/trabalhe-conosco", BASE).href;
-const WIDTHS = [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
+const CAREERS = IS_FILE ? BASE.replace(/index\.html$/, "trabalhe-conosco.html").replace(/barbearia-bonellos\.html$/, "barbearia-bonellos-trabalhe-conosco.html") : new URL("/trabalhe-conosco", BASE).href;
+const WIDTHS = [[320, 568], [360, 740], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push({ name, ok, detail });
@@ -257,7 +257,20 @@ async function newPage(opts = {}) {
   await ctx.close();
 }
 
-// ── 8 larguras: overflow horizontal + cadeira x texto do hero ─────────────
+// ── Primeira tela no celular: texto do hero legível antes do JavaScript ────
+{
+  const { ctx, page } = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  // Bloqueia os scripts: o que aparece é só HTML + CSS (o que pinta primeiro).
+  await page.route(/\.js(\?|$)/, (r) => r.abort());
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  const early = await page.evaluate(() =>
+    [...document.querySelectorAll("#inicio [data-hero-line], #inicio [data-hero-fade], [data-site-header]")].map((el) => getComputedStyle(el).visibility),
+  );
+  check("Celular: texto do hero e menu visíveis sem esperar o JavaScript (LCP)", early.length >= 4 && early.every((v) => v === "visible"), early.join(","));
+  await ctx.close();
+}
+
+// ── Larguras: overflow horizontal + cadeira x texto do hero ─────────────────
 for (const [w, h] of WIDTHS) {
   const { ctx, page, errors } = await newPage({ viewport: { width: w, height: h } });
   await page.goto(BASE, { waitUntil: "networkidle" });

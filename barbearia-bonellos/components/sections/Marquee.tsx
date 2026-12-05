@@ -19,7 +19,7 @@ export function Marquee() {
   const pausedRef = useRef(false);
   pausedRef.current = paused;
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;

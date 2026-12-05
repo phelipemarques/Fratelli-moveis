@@ -14,7 +14,7 @@ const POINTS = differentials.filter((d) => d.confirmed);
 export function Differential() {
   const root = useRef<HTMLElement>(null);
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;

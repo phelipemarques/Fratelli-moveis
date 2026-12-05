@@ -28,7 +28,7 @@ export function Services() {
   const root = useRef<HTMLElement>(null);
   const { isSelected } = useBooking();
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;

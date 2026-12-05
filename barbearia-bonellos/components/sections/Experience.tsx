@@ -16,7 +16,7 @@ const WORDS = [
 export function Experience() {
   const root = useRef<HTMLElement>(null);
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;

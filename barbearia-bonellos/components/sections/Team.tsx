@@ -16,7 +16,7 @@ export function Team() {
   const root = useRef<HTMLElement>(null);
   const { setField } = useBooking();
 
-  const ready = useIdleReady();
+  const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;

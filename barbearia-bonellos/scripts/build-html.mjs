@@ -8,6 +8,12 @@
 //     images/<pasta>/<foto>-{480,800,1200}.webp   fotos em arquivos, com srcset
 //     images/social/og-bonellos.jpg
 //   standalone/barbearia-bonellos-previa.zip
+//   standalone/barbearia-bonellos.html                 ARQUIVO ÚNICO: abre sozinho, sem a pasta
+//   standalone/barbearia-bonellos-trabalhe-conosco.html (CSS, JS, fontes e fotos embutidos)
+//
+// O arquivo único existe para enviar a prévia por mensagem: tudo vai dentro do
+// HTML (fotos em WebP 800 px embutidas). Ele é maior e não tem srcset — a pasta
+// continua sendo a prévia de referência, e o site de verdade é o build do Next.
 //
 // Nenhuma foto vai dentro do JavaScript: o app recebe só um manifesto pequeno
 // (larguras e proporção) e o <img> usa srcset/sizes, lazy loading e decoding async.
@@ -140,3 +146,32 @@ execFileSync("zip", ["-qr", zip, "barbearia-bonellos"], { cwd: standalone });
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
 console.log(`Prévia: standalone/barbearia-bonellos/ — index.html ${kb(statSync(join(site, "index.html")).size)}, app.js ${kb(script.length)}, ${imgPaths.length} fotos × até ${WIDTHS.length} larguras (${kb(imgBytes)}), ${fonts.size} fontes`);
 console.log(`Pacote: standalone/barbearia-bonellos-previa.zip (${kb(statSync(zip).size)})`);
+
+// ── Arquivo único (envio por mensagem) ─────────────────────────────────────
+const SINGLE = { home: "barbearia-bonellos.html", careers: "barbearia-bonellos-trabalhe-conosco.html" };
+const b64 = (file, mime) => `data:${mime};base64,${readFileSync(file).toString("base64")}`;
+const inlineFonts = (css) => css.replace(/url\(\.\/fonts\/([^)]+)\)/g, (_, f) => `url(${b64(join(site, "assets/fonts", f), "font/woff2")})`);
+const iconTag = `<link rel="icon" type="image/svg+xml" href="${b64(join(site, "assets/icon.svg"), "image/svg+xml")}"/>`;
+const singleHead = (head, cssName) =>
+  head
+    .replace(/<link rel="icon"[^>]*\/?>/, iconTag)
+    .replace(`<link rel="stylesheet" href="./assets/${cssName}"/>`, `<style>${inlineFonts(readFileSync(join(site, "assets", cssName), "utf8"))}</style>`);
+const singleManifest = {};
+for (const [src, e] of Object.entries(manifest)) {
+  const w = e.widths.find((x) => x >= 800) ?? e.widths[e.widths.length - 1];
+  singleManifest[src] = { ...e, widths: [w], urls: { [w]: b64(join(site, `${e.base.slice(2)}-${w}.webp`), "image/webp") } };
+}
+const singleScript = script.replaceAll(JSON.stringify(`./${PAGES["/trabalhe-conosco"]}`), JSON.stringify(`./${SINGLE.careers}`)).replace(/<\/script/gi, "<\\/script");
+const homeBody = home.body.replaceAll(`href="./${PAGES["/"]}#`, 'href="#').replaceAll(`href="./${PAGES["/"]}"`, 'href="#inicio"').replaceAll(`href="./${PAGES["/trabalhe-conosco"]}"`, `href="./${SINGLE.careers}"`);
+writeFileSync(
+  join(standalone, SINGLE.home),
+  `<!DOCTYPE html>${home.htmlOpen}<head>${singleHead(home.head, "home.css")}</head><body><div id="root">${homeBody}</div><script>window.__BONELLOS_IMG=${JSON.stringify(singleManifest)}</script><script>${singleScript}</script></body></html>`,
+);
+const careersBody = careers.body.replaceAll(`href="./${PAGES["/"]}`, `href="./${SINGLE.home}`);
+writeFileSync(join(standalone, SINGLE.careers), `<!DOCTYPE html>${careers.htmlOpen}<head>${singleHead(careers.head, "careers.css")}</head><body>${careersBody}</body></html>`);
+for (const f of Object.values(SINGLE)) {
+  const html = readFileSync(join(standalone, f), "utf8");
+  if (/(?:href|src)="\.\/(?:assets|images)\//.test(html)) throw new Error(`${f}: ainda depende da pasta`);
+  if (html.includes("localhost")) throw new Error(`${f}: contém localhost`);
+  console.log(`Arquivo único: standalone/${f} (${kb(statSync(join(standalone, f)).size)})`);
+}

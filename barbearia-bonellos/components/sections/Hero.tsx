@@ -10,6 +10,7 @@ import { gsap, useGSAP, ScrollTrigger } from "@/animations/gsap";
 import { ease } from "@/animations/tokens";
 import { getMotionProfile } from "@/lib/motion-env";
 import { googleRating } from "@/lib/rating";
+import { useIdleReady } from "@/hooks/useIdleReady";
 import { Stars } from "@/components/ui/Stars";
 
 const WORD = "BONELLOS".split("");
@@ -17,9 +18,15 @@ const INTRO_KEY = "bonellos:intro-seen";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
+  const ready = useIdleReady();
 
   useGSAP(
     () => {
+      // Abaixo de 1024px a primeira tela pinta já legível (sem intro e sem
+      // esconder textos): o texto do hero é o LCP no celular. Só a palavra, a
+      // cadeira e a luz entram, com animação CSS (globals.css). Nenhum trabalho
+      // de JavaScript aqui durante a hidratação.
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
       const profile = getMotionProfile();
       const q = gsap.utils.selector(root);
       const header = document.querySelector("[data-site-header]");
@@ -69,7 +76,18 @@ export function Hero() {
       tl.from(q("[data-hero-line]"), { yPercent: 110, duration: 0.9, ease: ease.reveal, stagger: 0.08 }, "<0.45");
       tl.from(q("[data-hero-fade]"), { y: 18, autoAlpha: 0, duration: 0.8, ease: ease.ui, stagger: 0.08 }, "<0.2");
       if (header) tl.fromTo(header, { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: ease.ui, clearProps: "transform" }, "<0.1");
+    },
+    { scope: root },
+  );
 
+  // Efeitos de rolagem e de ponteiro: só depois do load, num momento ocioso.
+  // Nada disso aparece antes de o visitante rolar ou mover o mouse.
+  useGSAP(
+    () => {
+      if (!ready) return;
+      const profile = getMotionProfile();
+      if (profile === "reduced") return;
+      const q = gsap.utils.selector(root);
       // Ambiente: a luz "respira" devagar.
       const breathe = gsap.to(q("[data-glow]"), { opacity: 0.75, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 2.5 });
       // O laço infinito só roda enquanto o hero está na tela.
@@ -109,7 +127,7 @@ export function Hero() {
         return () => root.current?.removeEventListener("pointermove", onMove);
       }
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   return (
@@ -157,6 +175,7 @@ export function Hero() {
               <span
                 data-letter
                 data-intro-hide
+                style={{ "--i": i } as React.CSSProperties}
                 className="block font-display text-[24vw] font-black leading-[0.8] tracking-[-0.01em] text-bone md:text-[24.5vw]"
               >
                 {ch}

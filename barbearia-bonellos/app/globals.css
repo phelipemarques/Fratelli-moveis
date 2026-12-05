@@ -36,13 +36,11 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scrollbar-color: var(--color-gold-deep) var(--color-ink);
-    /* Barra fixa da comanda (mobile): o foco por teclado e as âncoras
-       nunca deixam um elemento escondido atrás dela. */
-    scroll-padding-bottom: var(--comanda-bar, 0px);
   }
   body {
-    /* Espaço reservado no fim da página enquanto a barra da comanda aparece. */
-    padding-bottom: var(--comanda-bar, 0px);
+    /* Barra fixa da comanda (mobile): Booking.tsx reserva o espaço no fim da
+       página (padding do body) e o scroll-padding do html, para o foco e as
+       âncoras nunca ficarem atrás dela. */
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.65;
@@ -157,8 +155,43 @@ html.lenis body {
 /* Estados iniciais só quando JS e movimento completo estão ativos — sem JS,
    ou com movimento reduzido, todo conteúdo aparece normalmente. */
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-intro-hide] {
-    visibility: hidden;
+  /* Desktop: a intro do símbolo revela a cena (Hero.tsx). */
+  @media (min-width: 1024px) {
+    .js [data-intro-hide] {
+      visibility: hidden;
+    }
+  }
+  /* Celular e tablet: textos visíveis desde a primeira pintura (LCP). Só a
+     palavra, a cadeira e a luz entram — animação CSS, sem esperar o JavaScript. */
+  @media (max-width: 1023.98px) {
+    .js [data-letter] {
+      animation: hero-letter 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(var(--i, 0) * 50ms);
+    }
+    .js [data-chair-intro] {
+      transform-origin: 50% 85%;
+      animation: hero-chair 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s backwards;
+    }
+    .js [data-glow] {
+      animation: hero-glow 1.4s ease-out 0.2s backwards;
+    }
+  }
+}
+
+@keyframes hero-letter {
+  from {
+    transform: translateY(112%);
+  }
+}
+@keyframes hero-chair {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(0.86) rotate(-4deg);
+  }
+}
+@keyframes hero-glow {
+  from {
+    opacity: 0;
   }
 }
 

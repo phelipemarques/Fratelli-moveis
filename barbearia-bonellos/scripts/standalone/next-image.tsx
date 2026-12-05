@@ -6,7 +6,8 @@
  */
 import type { CSSProperties, ImgHTMLAttributes } from "react";
 
-type Entry = { base: string; widths: number[]; width: number; height: number };
+/** `urls` (opcional): endereço de cada largura — usado no HTML de arquivo único, onde as fotos vão embutidas. */
+type Entry = { base: string; widths: number[]; width: number; height: number; urls?: Record<number, string> };
 declare global {
   interface Window {
     __BONELLOS_IMG?: Record<string, Entry>;
@@ -27,11 +28,12 @@ export default function Image({ src, fill, priority, quality, placeholder, blurD
   const entry = typeof window !== "undefined" ? window.__BONELLOS_IMG?.[key] : undefined;
   const s: CSSProperties = fill ? { position: "absolute", inset: 0, width: "100%", height: "100%", ...style } : { ...style };
   if (!entry) return <img src={key} width={width} height={height} loading={priority ? "eager" : "lazy"} decoding="async" style={s} {...rest} />;
+  const url = (w: number) => entry.urls?.[w] ?? `${entry.base}-${w}.webp`;
   const mid = entry.widths.find((w) => w >= 800) ?? entry.widths[entry.widths.length - 1];
   return (
     <img
-      src={`${entry.base}-${mid}.webp`}
-      srcSet={entry.widths.map((w) => `${entry.base}-${w}.webp ${w}w`).join(", ")}
+      src={url(mid)}
+      srcSet={entry.widths.length > 1 ? entry.widths.map((w) => `${url(w)} ${w}w`).join(", ") : undefined}
       sizes={sizes ?? (fill ? "100vw" : undefined)}
       width={width ?? entry.width}
       height={height ?? entry.height}
