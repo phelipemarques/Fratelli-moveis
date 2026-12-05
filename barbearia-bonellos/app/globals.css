@@ -36,8 +36,13 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scrollbar-color: var(--color-gold-deep) var(--color-ink);
+    /* Barra fixa da comanda (mobile): o foco por teclado e as âncoras
+       nunca deixam um elemento escondido atrás dela. */
+    scroll-padding-bottom: var(--comanda-bar, 0px);
   }
   body {
+    /* Espaço reservado no fim da página enquanto a barra da comanda aparece. */
+    padding-bottom: var(--comanda-bar, 0px);
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.65;

@@ -15,6 +15,8 @@ export function Marquee() {
   const root = useRef<HTMLElement>(null);
   const tween = useRef<gsap.core.Tween | null>(null);
   const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
 
   useGSAP(
     () => {
@@ -27,6 +29,8 @@ export function Marquee() {
         trigger: root.current,
         start: "top bottom",
         end: "bottom top",
+        // Fora da tela o laço para (economia de CPU/bateria); volta se não foi pausado pela pessoa.
+        onToggle: (self) => (self.isActive ? !pausedRef.current && t.resume() : t.pause()),
         onUpdate: (self) => {
           const v = self.getVelocity();
           if (Math.abs(v) < 40) return;

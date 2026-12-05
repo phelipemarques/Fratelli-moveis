@@ -1,19 +1,15 @@
 "use client";
 import { useRef } from "react";
-import { Check } from "lucide-react";
-import { recruitment, team } from "@/data/bonellos";
+import { team } from "@/data/bonellos";
 import { MediaSlot } from "@/components/ui/MediaSlot";
-import { ButtonLink } from "@/components/ui/Button";
-import { WhatsAppIcon } from "@/components/brand/Icons";
 import { useBooking } from "@/components/booking/BookingContext";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
-import { waLink } from "@/lib/whatsapp";
 
 /**
- * Equipe: exibe os profissionais cadastrados em data/bonellos.ts.
- * Nenhum nome foi confirmado no material recebido → enquanto `team` estiver
- * vazio, a seção mostra a seleção de barbeiros divulgada pela própria casa.
+ * Equipe: profissionais cadastrados em data/bonellos.ts. Enquanto `team`
+ * estiver vazio, a seção não aparece (a seleção de barbeiros fica na página
+ * /trabalhe-conosco, fora da jornada de agendamento).
  */
 export function Team() {
   const root = useRef<HTMLElement>(null);
@@ -29,7 +25,7 @@ export function Team() {
     { scope: root },
   );
 
-  if (team.length === 0 && !recruitment.active) return null;
+  if (team.length === 0) return null;
 
   return (
     <section ref={root} id="equipe" data-nav="experiencia" aria-labelledby="equipe-title" className="relative border-t border-line bg-ink-2 py-24 md:py-36">
@@ -66,56 +62,7 @@ export function Team() {
               ))}
             </ul>
           </>
-        ) : (
-          <div className="grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <p className="kicker">Equipe Bonellos</p>
-              <h2 id="equipe-title" className="mt-6 text-[clamp(3rem,6.5vw,6.5rem)] text-bone">
-                <span className="line-mask">
-                  <span data-title-line>Estamos</span>
-                </span>
-                <span className="line-mask">
-                  <span data-title-line>selecionando</span>
-                </span>
-                <span className="line-mask">
-                  <span data-title-line className="text-gold-light">
-                    barbeiros.
-                  </span>
-                </span>
-              </h2>
-              <p className="mt-8 max-w-[42ch] text-lg leading-relaxed text-bone-dim">{recruitment.lead}</p>
-              <div className="mt-8">
-                <ButtonLink
-                  href={waLink(recruitment.whatsapp, "Olá! Vi no site que a Bonellos está selecionando barbeiros e quero participar do processo seletivo. Segue meu portfólio:")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="ghost"
-                  icon={<WhatsAppIcon className="h-4 w-4" />}
-                >
-                  Enviar portfólio pelo WhatsApp
-                </ButtonLink>
-              </div>
-            </div>
-            <div className="grid gap-px self-end overflow-hidden border border-line bg-line sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
-              {[
-                { title: "Buscamos profissionais com", items: recruitment.seeking },
-                { title: "A Bonellos oferece", items: recruitment.offering },
-              ].map((col) => (
-                <div key={col.title} data-card className="bg-ink-2 p-7 md:p-9">
-                  <h3 className="text-[1.9rem] text-bone">{col.title}</h3>
-                  <ul className="mt-6 space-y-3">
-                    {col.items.map((it) => (
-                      <li key={it} className="flex gap-3 text-[15px] text-bone-dim">
-                        <Check className="mt-1 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        ) : null}
       </div>
     </section>
   );

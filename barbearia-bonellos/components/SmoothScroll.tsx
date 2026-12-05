@@ -6,10 +6,12 @@ import { getMotionProfile } from "@/lib/motion-env";
 
 type Ctx = {
   scrollTo: (target: string | HTMLElement, offset?: number) => void;
+  /** Rola até uma posição absoluta (px), respeitando Lenis e movimento reduzido. */
+  scrollToY: (y: number) => void;
   /** Trava/destrava a rolagem da página (menus, lightbox, painel da comanda). */
   setLocked: (locked: boolean) => void;
 };
-const ScrollCtx = createContext<Ctx>({ scrollTo: () => {}, setLocked: () => {} });
+const ScrollCtx = createContext<Ctx>({ scrollTo: () => {}, scrollToY: () => {}, setLocked: () => {} });
 export const useSmoothScroll = () => useContext(ScrollCtx);
 
 const NAV_OFFSET = -72;
@@ -40,6 +42,12 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
       lenis.destroy();
       lenisRef.current = null;
     };
+  }, []);
+
+  const scrollToY = useCallback((y: number) => {
+    const lenis = lenisRef.current;
+    if (lenis) lenis.scrollTo(y, { duration: 1.2, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    else window.scrollTo({ top: y, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, []);
 
   const scrollTo = useCallback((target: string | HTMLElement, offset = NAV_OFFSET) => {
@@ -92,5 +100,5 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   }, []);
 
-  return <ScrollCtx.Provider value={{ scrollTo, setLocked }}>{children}</ScrollCtx.Provider>;
+  return <ScrollCtx.Provider value={{ scrollTo, scrollToY, setLocked }}>{children}</ScrollCtx.Provider>;
 }

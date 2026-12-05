@@ -78,7 +78,7 @@ export function Booking() {
               <div className="sticky top-24">
                 <div data-media-frame className="relative">
                   <div ref={mediaRef}>
-                    <MediaSlot media={active.media} className="aspect-[4/5] w-full" sizes="(min-width:1024px) 33vw, 100vw" />
+                    <MediaSlot media={active.media} motif={<ServiceIcon kind={active.icon} />} className="aspect-[4/5] w-full" sizes="(min-width:1024px) 33vw, 100vw" />
                   </div>
                   <div className="pointer-events-none absolute left-0 top-0 bg-ink px-4 py-3">
                     <p className="font-display text-3xl font-extrabold uppercase leading-none text-bone">{active.name}</p>
@@ -180,6 +180,50 @@ function MobileComanda({ visible }: { visible: boolean }) {
   const count = selected.length;
   useFocusTrap(sheetRef, open);
 
+  // Reserva espaço no fim da página enquanto a barra estiver visível (< 1024px),
+  // para ela nunca cobrir o rodapé nem elementos focados.
+  const shown = visible && !open;
+  useEffect(() => {
+    const root = document.documentElement;
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const apply = () => {
+      const h = shown && mq.matches ? (barRef.current?.parentElement?.offsetHeight ?? 80) : 0;
+      root.style.setProperty("--comanda-bar", `${h}px`);
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => {
+      mq.removeEventListener("change", apply);
+      root.style.setProperty("--comanda-bar", "0px");
+    };
+  }, [shown]);
+
+  // Teclado virtual: o painel acompanha a área visível (visualViewport) e o
+  // campo em foco é centralizado, sem ficar atrás do teclado.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const sheet = sheetRef.current;
+    if (!open || !vv || !sheet) return;
+    const fit = () => {
+      const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      sheet.style.bottom = `${covered}px`;
+      sheet.style.maxHeight = `${Math.round(vv.height * 0.94)}px`;
+    };
+    const onFocus = (e: FocusEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.matches("input, textarea")) setTimeout(() => t.scrollIntoView({ block: "center", behavior: "smooth" }), 280);
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    sheet.addEventListener("focusin", onFocus);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+      sheet.removeEventListener("focusin", onFocus);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     setLocked(true);
@@ -204,13 +248,14 @@ function MobileComanda({ visible }: { visible: boolean }) {
       barRef.current?.focus({ preventScroll: true });
     };
     if (!sheet || getMotionProfile() === "reduced") return done();
+    gsap.to(sheet.previousElementSibling, { autoAlpha: 0, duration: 0.3 });
     gsap.to(sheet, { yPercent: 100, duration: 0.35, ease: "power2.in", onComplete: done });
   };
 
   return (
     <>
       <div
-        className={`fixed inset-x-0 bottom-0 z-40 p-3 transition-[transform,opacity] duration-500 ease-[var(--ease-signature)] lg:hidden ${visible && !open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"}`}
+        className={`fixed inset-x-0 bottom-0 z-40 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-500 ease-[var(--ease-signature)] lg:hidden ${visible && !open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"}`}
       >
         <button
           ref={barRef}
@@ -241,7 +286,7 @@ function MobileComanda({ visible }: { visible: boolean }) {
             role="dialog"
             aria-modal="true"
             aria-label="Sua comanda"
-            className="absolute inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto overscroll-contain rounded-t-2xl"
+            className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-paper pb-[env(safe-area-inset-bottom)] shadow-[0_-30px_60px_-20px_rgba(0,0,0,0.85)]"
             data-lenis-prevent
           >
             <div className="sticky top-0 z-10 flex justify-center bg-paper pt-2">

@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { services, type Service } from "@/data/bonellos";
 
 type BookingState = {
@@ -33,6 +33,8 @@ const STORAGE_KEY = "bonellos:comanda";
 
 export function BookingProvider({ children }: { children: ReactNode }) {
   const [ids, setIds] = useState<string[]>([]);
+  const idsRef = useRef(ids);
+  idsRef.current = ids;
   const [activeId, setActiveId] = useState(services[0].id);
   const [lastEvent, setLastEvent] = useState<BookingState["lastEvent"]>(null);
   const [form, setForm] = useState<BookingForm>(emptyForm);
@@ -44,7 +46,8 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-      if (Array.isArray(saved)) setIds(saved.filter((id) => services.some((s) => s.id === id)));
+      // Sem duplicados e só ids que ainda existem no catálogo.
+      if (Array.isArray(saved)) setIds([...new Set(saved)].filter((id): id is string => services.some((s) => s.id === id)));
     } catch {}
   }, []);
   useEffect(() => {
@@ -62,14 +65,15 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     setIds((cur) => cur.filter((x) => x !== id));
     setLastEvent({ type: "remove", id, at: Date.now() });
   }, []);
-  const toggle = useCallback((id: string) => {
-    setIds((cur) => {
-      const has = cur.includes(id);
-      setLastEvent({ type: has ? "remove" : "add", id, at: Date.now() });
-      return has ? cur.filter((x) => x !== id) : [...cur, id];
-    });
-    setActiveId(id);
-  }, []);
+  // Cada serviço entra no máximo uma vez: alternar = adicionar ou remover.
+  const toggle = useCallback(
+    (id: string) => {
+      if (idsRef.current.includes(id)) remove(id);
+      else add(id);
+      setActiveId(id);
+    },
+    [add, remove],
+  );
   const clear = useCallback(() => setIds([]), []);
 
   const value = useMemo<BookingState>(

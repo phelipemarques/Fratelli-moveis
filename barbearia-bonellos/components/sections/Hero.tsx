@@ -1,14 +1,16 @@
 "use client";
 import { useRef } from "react";
 import Image from "next/image";
-import { ArrowDown, Star } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { business, heroMedia } from "@/data/bonellos";
 import { BarberChair } from "@/components/brand/BarberChair";
 import { Monogram } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
-import { gsap, useGSAP } from "@/animations/gsap";
+import { gsap, useGSAP, ScrollTrigger } from "@/animations/gsap";
 import { ease } from "@/animations/tokens";
 import { getMotionProfile } from "@/lib/motion-env";
+import { googleRating } from "@/lib/rating";
+import { Stars } from "@/components/ui/Stars";
 
 const WORD = "BONELLOS".split("");
 const INTRO_KEY = "bonellos:intro-seen";
@@ -69,11 +71,13 @@ export function Hero() {
       if (header) tl.fromTo(header, { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: ease.ui, clearProps: "transform" }, "<0.1");
 
       // Ambiente: a luz "respira" devagar.
-      gsap.to(q("[data-glow]"), { opacity: 0.75, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 2.5 });
+      const breathe = gsap.to(q("[data-glow]"), { opacity: 0.75, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 2.5 });
+      // O laço infinito só roda enquanto o hero está na tela.
+      ScrollTrigger.create({ trigger: root.current, start: "top bottom", end: "bottom top", onToggle: (self) => (self.isActive ? breathe.resume() : breathe.pause()) });
 
       // Resposta ao scroll: a composição se abre e ganha profundidade.
       const mm = gsap.matchMedia();
-      mm.add({ desktop: "(min-width: 768px)", mobile: "(max-width: 767px)" }, (ctx) => {
+      mm.add({ desktop: "(min-width: 1024px)", mobile: "(max-width: 1023px)" }, (ctx) => {
         const { desktop } = ctx.conditions as { desktop: boolean };
         const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: profile === "lite" ? true : 0.6 };
         gsap.to(q("[data-word]"), { yPercent: desktop ? -22 : -12, ease: "none", scrollTrigger: st });
@@ -83,7 +87,8 @@ export function Hero() {
           });
         }
         gsap.to(q("[data-chair-scroll]"), { scale: desktop ? 1.14 : 1.06, yPercent: desktop ? -8 : -4, ease: "none", scrollTrigger: st });
-        gsap.to(q("[data-hero-copy]"), { y: -60, autoAlpha: 0, ease: "none", scrollTrigger: { ...st, end: "45% top" } });
+        // No layout empilhado o texto rola junto e precisa continuar legível.
+        if (desktop) gsap.to(q("[data-hero-copy]"), { y: -60, autoAlpha: 0, ease: "none", scrollTrigger: { ...st, end: "45% top" } });
         gsap.to(q("[data-shade]"), { opacity: 0.8, ease: "none", scrollTrigger: st });
       });
 
@@ -113,7 +118,10 @@ export function Hero() {
       id="inicio"
       data-nav="inicio"
       aria-labelledby="hero-title"
-      className="grain relative isolate h-[100svh] min-h-[640px] overflow-hidden bg-ink"
+      // Centro da cadeira no desktop: 57% da largura, mas nunca antes de a borda
+      // esquerda (meia largura ≈ 0,3 × altura de 82svh) passar da coluna de texto (~540px).
+      style={{ "--chair-x": "max(57%, calc(540px + 24.6svh))" } as React.CSSProperties}
+      className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink lg:block lg:h-[100svh] lg:min-h-[640px]"
     >
       {/* Intro: símbolo Bonellos (apenas na primeira visita da sessão) */}
       <div data-intro className="invisible fixed inset-0 z-[70] grid place-items-center bg-ink" aria-hidden="true">
@@ -130,7 +138,7 @@ export function Hero() {
       <div
         data-glow
         aria-hidden="true"
-        className="pointer-events-none absolute left-[58%] top-[38%] -z-10 h-[90vmin] w-[90vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(200,155,74,0.30)_0%,rgba(141,101,38,0.12)_38%,transparent_68%)] max-md:left-1/2"
+        className="pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[90vmin] w-[90vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(200,155,74,0.30)_0%,rgba(141,101,38,0.12)_38%,transparent_68%)] lg:left-[var(--chair-x)]"
       />
 
       <h1 id="hero-title" className="sr-only">
@@ -141,7 +149,7 @@ export function Hero() {
       <div
         data-word
         aria-hidden="true"
-        className="absolute inset-x-0 top-[17svh] z-0 flex justify-center px-[2vw] md:top-[15svh]"
+        className="relative z-0 flex justify-center px-[2vw] pt-[calc(84px+3svh)] lg:absolute lg:inset-x-0 lg:top-[15svh] lg:pt-0"
       >
         <div className="line-mask flex">
           {WORD.map((ch, i) => (
@@ -158,10 +166,13 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Elemento central: cadeira sobreposta à tipografia */}
+      {/* Elemento central: cadeira sobreposta à tipografia.
+          < 1024px: palco próprio entre a palavra e o texto (nunca cobre a leitura).
+          ≥ 1024px: centro em --chair-x, calculado para começar depois da coluna de texto. */}
+      <div className="relative z-10 -mt-[11vw] flex min-h-[clamp(210px,38svh,470px)] flex-1 lg:static lg:mt-0">
       <div
         data-chair-scroll
-        className="absolute bottom-[clamp(236px,33svh,300px)] left-1/2 z-10 h-[47svh] -translate-x-1/2 md:bottom-[-4svh] md:left-[57%] md:h-[82svh]"
+        className="absolute inset-y-0 left-1/2 -translate-x-1/2 lg:inset-y-auto lg:bottom-[-4svh] lg:left-[var(--chair-x)] lg:h-[82svh]"
       >
         <div data-chair-pointer className="h-full">
           <div data-chair-intro data-intro-hide className="h-full">
@@ -180,13 +191,14 @@ export function Hero() {
           </div>
         </div>
       </div>
+      </div>
 
       {/* Sombra que escurece a cena conforme a rolagem */}
       <div data-shade aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 bg-ink opacity-0" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[30svh] bg-gradient-to-t from-ink via-ink/60 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] hidden h-[30svh] bg-gradient-to-t from-ink via-ink/60 to-transparent lg:block" />
 
       {/* Texto institucional e ações */}
-      <div data-hero-copy className="absolute inset-x-0 bottom-0 z-30 mx-auto flex max-w-[1600px] flex-col gap-6 px-5 pb-8 md:flex-row md:items-end md:justify-between md:px-10 md:pb-12">
+      <div data-hero-copy className="relative z-30 mx-auto flex w-full max-w-[1600px] flex-col gap-6 px-5 pb-10 pt-4 md:px-10 lg:absolute lg:inset-x-0 lg:bottom-0 lg:flex-row lg:items-end lg:justify-between lg:pb-12 lg:pt-0">
         <div className="max-w-xl">
           <p className="font-display text-[clamp(2.4rem,4.6vw,4.4rem)] font-extrabold uppercase leading-[0.9] text-bone">
             <span className="line-mask">
@@ -211,27 +223,25 @@ export function Hero() {
           </div>
         </div>
 
+        {googleRating && (
         <a
           data-hero-fade
           data-intro-hide
           href={business.maps.shareUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group hidden items-center gap-4 text-left md:flex"
+          className="group hidden items-center gap-4 text-left xl:flex"
         >
           <Monogram className="h-10 w-auto opacity-80" title="" />
           <span className="flex flex-col">
-            <span className="flex items-center gap-1 text-gold-light" aria-hidden="true">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-3.5 w-3.5 fill-current" />
-              ))}
-            </span>
+            <Stars rating={googleRating.rating} className="h-3.5 w-3.5" />
             <span className="mt-1 text-sm text-bone">
-              {business.google.rating.toLocaleString("pt-BR")} no Google · {business.google.count} avaliações
+              {googleRating.rating.toLocaleString("pt-BR")} no Google · {googleRating.count} avaliações
             </span>
             <span className="text-xs text-mute underline-offset-4 group-hover:text-bone-dim group-hover:underline">Ver no Google Maps</span>
           </span>
         </a>
+        )}
       </div>
     </section>
   );

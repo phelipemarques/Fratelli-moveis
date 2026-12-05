@@ -1,8 +1,10 @@
-import { business, navLinks } from "@/data/bonellos";
+import { business, navLinks, recruitment } from "@/data/bonellos";
+import { routes } from "@/lib/routes";
 import { LogoFull } from "@/components/brand/Logo";
 import { InstagramIcon, WhatsAppIcon } from "@/components/brand/Icons";
 
-export function Footer() {
+/** `base` = "" na página inicial (âncoras locais) ou "/" nas demais páginas. */
+export function Footer({ base = "" }: { base?: string }) {
   const a = business.address;
   return (
     <footer className="border-t border-line bg-ink-2">
@@ -15,11 +17,18 @@ export function Footer() {
           <ul className="mt-4 space-y-1">
             {[...navLinks, { id: "agendar", label: "Agendar" }].map((l) => (
               <li key={l.id}>
-                <a href={`#${l.id}`} className="inline-flex min-h-10 items-center text-bone transition-colors hover:text-gold-light">
+                <a href={`${base}#${l.id}`} className="inline-flex min-h-10 items-center text-bone transition-colors hover:text-gold-light">
                   {l.label}
                 </a>
               </li>
             ))}
+            {recruitment.active && (
+              <li>
+                <a href={routes.careers} className="inline-flex min-h-10 items-center text-bone-dim transition-colors hover:text-gold-light">
+                  Trabalhe conosco
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
         <div className="md:col-span-5">

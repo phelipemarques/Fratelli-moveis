@@ -24,6 +24,12 @@ export type Media = {
   brief: string;
   /** Proporção usada no layout, ex.: "4/5". */
   ratio: string;
+  /**
+   * `true` para imagens ilustrativas (referência de estilo, geradas ou de banco):
+   * o site exibe o selo "Imagem ilustrativa" e nunca as apresenta como trabalho
+   * real da barbearia. Remova ao trocar por fotos originais autorizadas.
+   */
+  illustrative?: boolean;
 };
 
 export type Service = {
@@ -119,6 +125,20 @@ export const business = {
     { day: "Sábado", value: "Fecha às 16h" },
     { day: "Domingo", value: null },
   ] as { day: string; value: string | null }[],
+  /**
+   * Horários no formato do Schema.org (HH:MM). Só entram nos dados estruturados
+   * os dias com abertura E fechamento confirmados — hoje, nenhum (do sábado só
+   * se conhece o fechamento). Preencha quando a barbearia informar.
+   */
+  hoursSpec: [
+    { dayOfWeek: "Monday", opens: null, closes: null },
+    { dayOfWeek: "Tuesday", opens: null, closes: null },
+    { dayOfWeek: "Wednesday", opens: null, closes: null },
+    { dayOfWeek: "Thursday", opens: null, closes: null },
+    { dayOfWeek: "Friday", opens: null, closes: null },
+    { dayOfWeek: "Saturday", opens: null, closes: "16:00" },
+    { dayOfWeek: "Sunday", opens: null, closes: null },
+  ] as { dayOfWeek: string; opens: string | null; closes: string | null }[],
 
   booking: {
     /**
@@ -132,7 +152,6 @@ export const business = {
   },
 
   /** Domínio final do site (para SEO/Open Graph). ⚠️ PENDENTE. */
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 } as const;
 
 // ─── Serviços ───────────────────────────────────────────────────────────────
@@ -150,7 +169,8 @@ export const services: Service[] = [
     durationMin: null,
     icon: "corte",
     media: {
-      src: "/images/trabalhos/01-degrade-com-barba.webp",
+      src: "/images/inspiracoes/01-degrade-com-barba.webp",
+      illustrative: true,
       alt: "Homem de perfil com degradê baixo e barba aparada",
       brief: "Corte finalizado, perfil ou três-quartos, fundo do salão desfocado",
       ratio: "4/5",
@@ -167,7 +187,8 @@ export const services: Service[] = [
     durationMin: null,
     icon: "barba",
     media: {
-      src: "/images/trabalhos/04-corte-classico-barba.webp",
+      src: "/images/inspiracoes/04-corte-classico-barba.webp",
+      illustrative: true,
       alt: "Homem de frente com corte clássico e barba cheia desenhada",
       brief: "Barba com toalha quente, cliente reclinado na cadeira capitonê",
       ratio: "4/5",
@@ -184,7 +205,8 @@ export const services: Service[] = [
     durationMin: null,
     icon: "consultoria",
     media: {
-      src: "/images/trabalhos/08-corte-com-oculos-barba.webp",
+      src: "/images/inspiracoes/08-corte-com-oculos-barba.webp",
+      illustrative: true,
       alt: "Homem de óculos com corte curto nas laterais e barba alinhada",
       brief: "Momento de conversa da consultoria, profissional e cliente diante do espelho",
       ratio: "4/5",
@@ -237,6 +259,12 @@ export const recruitment = {
     "Boa comunicação e apresentação",
     "Vontade de aprender e evoluir",
   ],
+  /**
+   * Benefícios citados no post de vagas. Envolvem remuneração e promessas de
+   * carreira: só aparecem no site depois que a barbearia confirmar que seguem
+   * válidos (`offeringConfirmed: true`).
+   */
+  offeringConfirmed: false,
   offering: [
     "Estrutura de alto padrão",
     "Treinamentos contínuos",
@@ -251,9 +279,10 @@ export const recruitment = {
 // ─── Fotografias do site ────────────────────────────────────────────────────
 // `src: null` = foto ainda não recebida (o site mostra "Foto pendente").
 // `brief` descreve qual foto deve entrar.
-// Retratos em /images/trabalhos/: 8 arquivos enviados pelo responsável pelo
-// projeto em 05/12/2026 (bonellos-8-portraits-individuais.zip). Origem e
-// autorização de uso de imagem a confirmar — ver PENDENCIAS.md.
+// /images/inspiracoes/: retratos ILUSTRATIVOS gerados por IA (enviados em
+// 05/12/2026, bonellos-8-portraits-individuais.zip). Não são clientes nem
+// trabalhos da Bonellos: todos levam `illustrative: true`. O "antes e depois"
+// foi retirado para não sugerir um resultado real. Ver PENDENCIAS.md.
 
 export const heroMedia = {
   /** PNG com fundo transparente da cadeira real. Se `null`, usa a ilustração vetorial. */
@@ -262,7 +291,8 @@ export const heroMedia = {
 
 export const editorialMedia: Record<string, Media> = {
   experiencia: {
-    src: "/images/trabalhos/02-corte-texturizado-barba.webp",
+    src: "/images/inspiracoes/02-corte-texturizado-barba.webp",
+    illustrative: true,
     alt: "Homem com corte texturizado e barba marcada, olhando para a câmera",
     brief: "Corte real em destaque — nuca ou degradê em close, luz quente",
     ratio: "4/5",
@@ -303,7 +333,8 @@ export const timelineSteps = [
     title: "Personalização",
     text: "Cada detalhe é ajustado ao seu estilo: o comprimento, o acabamento, o caimento da barba. Nada sai de um molde.",
     media: {
-      src: "/images/trabalhos/07-cabelo-cacheado-barba.webp",
+      src: "/images/inspiracoes/07-cabelo-cacheado-barba.webp",
+      illustrative: true,
       alt: "Homem de óculos com cabelo cacheado, laterais baixas e barba aparada",
       brief: "Ajuste fino de barba ou acabamento com navalha",
       ratio: "4/5",
@@ -314,7 +345,8 @@ export const timelineSteps = [
     title: "Resultado",
     text: "Você se olha no espelho e reconhece a sua melhor versão. A imagem que você quer passar, pronta para a semana.",
     media: {
-      src: "/images/trabalhos/06-corte-com-barba-grisalha.webp",
+      src: "/images/inspiracoes/06-corte-com-barba-grisalha.webp",
+      illustrative: true,
       alt: "Homem grisalho de perfil com corte curto e barba cheia",
       brief: "Cliente finalizado, retrato com o painel 'Especialista em imagem masculina'",
       ratio: "4/5",
@@ -323,14 +355,13 @@ export const timelineSteps = [
 ];
 
 export const gallery: (Media & { id: string; caption: string; span: "tall" | "wide" | "square" })[] = [
-  { id: "degrade", caption: "Degradê com barba", span: "tall", src: "/images/trabalhos/01-degrade-com-barba.webp", alt: "Homem de perfil com degradê baixo e barba aparada", brief: "", ratio: "3/4" },
-  { id: "texturizado", caption: "Texturizado com barba", span: "tall", src: "/images/trabalhos/02-corte-texturizado-barba.webp", alt: "Homem com corte texturizado e barba marcada, olhando para a câmera", brief: "", ratio: "3/4" },
-  { id: "ondulado", caption: "Ondulado com barba", span: "tall", src: "/images/trabalhos/03-cabelo-ondulado-barba.webp", alt: "Homem em três-quartos com cabelo ondulado volumoso e barba curta", brief: "", ratio: "3/4" },
-  { id: "classico", caption: "Clássico com barba cheia", span: "tall", src: "/images/trabalhos/04-corte-classico-barba.webp", alt: "Homem de frente com corte clássico e barba cheia desenhada", brief: "", ratio: "3/4" },
-  { id: "antes-depois", caption: "Antes e depois", span: "tall", src: "/images/trabalhos/05-transformacao-antes-depois.webp", alt: "Comparativo lado a lado: cabelo cacheado e barba sem desenho à esquerda; corte curto e barba desenhada à direita", brief: "", ratio: "3/4" },
-  { id: "grisalho", caption: "Barba grisalha", span: "tall", src: "/images/trabalhos/06-corte-com-barba-grisalha.webp", alt: "Homem grisalho de perfil com corte curto e barba cheia", brief: "", ratio: "3/4" },
-  { id: "cacheado", caption: "Cacheado com barba", span: "tall", src: "/images/trabalhos/07-cabelo-cacheado-barba.webp", alt: "Homem de óculos com cabelo cacheado, laterais baixas e barba aparada", brief: "", ratio: "3/4" },
-  { id: "oculos", caption: "Curto com barba alinhada", span: "tall", src: "/images/trabalhos/08-corte-com-oculos-barba.webp", alt: "Homem de óculos com corte curto nas laterais e barba alinhada", brief: "", ratio: "3/4" },
+  { id: "degrade", caption: "Degradê com barba", span: "tall", src: "/images/inspiracoes/01-degrade-com-barba.webp", illustrative: true, alt: "Homem de perfil com degradê baixo e barba aparada", brief: "", ratio: "3/4" },
+  { id: "texturizado", caption: "Texturizado com barba", span: "tall", src: "/images/inspiracoes/02-corte-texturizado-barba.webp", illustrative: true, alt: "Homem com corte texturizado e barba marcada, olhando para a câmera", brief: "", ratio: "3/4" },
+  { id: "ondulado", caption: "Ondulado com barba", span: "tall", src: "/images/inspiracoes/03-cabelo-ondulado-barba.webp", illustrative: true, alt: "Homem em três-quartos com cabelo ondulado volumoso e barba curta", brief: "", ratio: "3/4" },
+  { id: "classico", caption: "Clássico com barba cheia", span: "tall", src: "/images/inspiracoes/04-corte-classico-barba.webp", illustrative: true, alt: "Homem de frente com corte clássico e barba cheia desenhada", brief: "", ratio: "3/4" },
+  { id: "grisalho", caption: "Barba grisalha", span: "tall", src: "/images/inspiracoes/06-corte-com-barba-grisalha.webp", illustrative: true, alt: "Homem grisalho de perfil com corte curto e barba cheia", brief: "", ratio: "3/4" },
+  { id: "cacheado", caption: "Cacheado com barba", span: "tall", src: "/images/inspiracoes/07-cabelo-cacheado-barba.webp", illustrative: true, alt: "Homem de óculos com cabelo cacheado, laterais baixas e barba aparada", brief: "", ratio: "3/4" },
+  { id: "oculos", caption: "Curto com barba alinhada", span: "tall", src: "/images/inspiracoes/08-corte-com-oculos-barba.webp", illustrative: true, alt: "Homem de óculos com corte curto nas laterais e barba alinhada", brief: "", ratio: "3/4" },
 ];
 
 /**

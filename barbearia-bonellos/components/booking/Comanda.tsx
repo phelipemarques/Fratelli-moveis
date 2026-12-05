@@ -6,7 +6,7 @@ import { useBooking } from "./BookingContext";
 import { Monogram } from "@/components/brand/Logo";
 import { WhatsAppIcon } from "@/components/brand/Icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { buildBookingMessage, waLink } from "@/lib/whatsapp";
+import { onlineBooking, whatsappBookingUrl } from "@/lib/booking/channels";
 import { brl, formatDuration } from "@/lib/format";
 import { gsap } from "@/animations/gsap";
 
@@ -92,15 +92,7 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
     setErrors(next);
     if (next.name) nameRef.current?.focus();
     if (Object.keys(next).length) return;
-    const message = buildBookingMessage({
-      name: form.name,
-      services: selected,
-      professional: form.professional,
-      period: form.period,
-      day: form.day,
-      notes: form.notes,
-    });
-    window.open(waLink(business.phone.whatsapp, message), "_blank", "noopener,noreferrer");
+    window.open(whatsappBookingUrl(selected, form), "_blank", "noopener,noreferrer");
     setSent(true);
   };
 
@@ -131,7 +123,7 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
         </header>
 
         {selected.length === 0 ? (
-          <p className={`py-6 text-sm ${errors.services ? "font-semibold text-[#8a2c1b]" : "text-paper-ink/75"}`} id={`${uid}-svc-err`}>
+          <p role={errors.services ? "alert" : undefined} className={`py-6 text-sm ${errors.services ? "font-semibold text-[#8a2c1b]" : "text-paper-ink/75"}`} id={`${uid}-svc-err`}>
             {errors.services ?? "Nenhum serviço ainda. Escolha no catálogo e toque em Adicionar."}
           </p>
         ) : (
@@ -161,9 +153,10 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
               aria-describedby={errors.name ? `${uid}-name-err` : undefined}
               className={`${field} ${errors.name ? "border-[#8a2c1b]" : ""}`}
               placeholder="Como devemos te chamar"
+              maxLength={60}
             />
             {errors.name && (
-              <p id={`${uid}-name-err`} className="mt-1.5 text-[12.5px] font-semibold text-[#8a2c1b]">
+              <p id={`${uid}-name-err`} role="alert" className="mt-1.5 text-[12.5px] font-semibold text-[#8a2c1b]">
                 {errors.name}
               </p>
             )}
@@ -205,14 +198,14 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
             <label htmlFor={`${uid}-day`} className={label}>
               Dia de preferência <span className="font-normal text-paper-ink/75">(opcional)</span>
             </label>
-            <input id={`${uid}-day`} value={form.day} onChange={(e) => setField("day", e.target.value)} className={field} placeholder="Ex.: sexta-feira" />
+            <input id={`${uid}-day`} value={form.day} onChange={(e) => setField("day", e.target.value)} className={field} placeholder="Ex.: sexta-feira" maxLength={40} />
           </div>
 
           <div>
             <label htmlFor={`${uid}-notes`} className={label}>
               Observações <span className="font-normal text-paper-ink/75">(opcional)</span>
             </label>
-            <textarea id={`${uid}-notes`} rows={2} value={form.notes} onChange={(e) => setField("notes", e.target.value)} className={`${field} resize-none`} placeholder="Algo que o barbeiro precisa saber" />
+            <textarea id={`${uid}-notes`} rows={2} value={form.notes} onChange={(e) => setField("notes", e.target.value)} className={`${field} resize-none`} placeholder="Algo que o barbeiro precisa saber" maxLength={300} />
           </div>
         </div>
 
@@ -234,9 +227,9 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
         </dl>
 
         <div className="mt-6 flex flex-col gap-2.5">
-          {business.booking.onlineUrl ? (
+          {onlineBooking ? (
             <>
-              <ButtonLink href={business.booking.onlineUrl} target="_blank" rel="noopener noreferrer" variant="paper" size="lg" icon={<CalendarCheck2 className="h-4 w-4" />}>
+              <ButtonLink href={onlineBooking.url(selected)} target="_blank" rel="noopener noreferrer" variant="paper" size="lg" icon={<CalendarCheck2 className="h-4 w-4" />}>
                 Agendar on-line
               </ButtonLink>
               <Button type="submit" variant="dark" size="md" icon={<WhatsAppIcon className="h-4 w-4" />} aria-describedby={`${uid}-note`}>

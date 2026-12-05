@@ -1,53 +1,53 @@
 # Pendências — o que falta pedir à Barbearia Bonellos
 
 Status do site: **prévia pronta — ainda não pronto para publicar.**
-Todos os dados abaixo são editados em um único arquivo: `data/bonellos.ts`.
+Os dados ficam todos em um único arquivo: `data/bonellos.ts`.
 
 ## 🔴 Bloqueiam a publicação
 
 | # | O que | Formato | Onde entra |
 |---|---|---|---|
-| 1 | **Fotos do espaço e do processo** (lista abaixo — os 8 retratos já recebidos não cobrem recepção, salão, fachada, mãos do barbeiro nem prótese) | JPG ou PNG, mínimo 1600px no lado maior, sem marca d'água | `public/images/...` + campo `src` em `data/bonellos.ts` |
-| 1b | **Origem e autorização dos 8 retratos recebidos** (`public/images/trabalhos/`). Confirmar: são clientes reais fotografados na Bonellos? Há autorização de uso de imagem de cada um? O "antes e depois" é do mesmo cliente, sem retoque? Se alguma foto for gerada por IA ou banco de imagens, ela **não** pode ir ao ar como trabalho da casa — principalmente o antes e depois. | Sim/Não por foto | `gallery` e demais campos `src` em `data/bonellos.ts` |
-| 2 | **Confirmar o WhatsApp de agendamento.** O site usa (45) 98809-1053, que é o telefone da ficha do Google e o mesmo número divulgado com ícone de WhatsApp nos posts. Precisa confirmar que esse número recebe agendamentos (e não só currículos). | Sim/Não ou outro número | `business.phone` |
-| 3 | **Logotipo oficial em vetor.** O site usa uma recriação vetorial feita a partir do avatar do Instagram. | SVG, AI ou PDF vetorial | `components/brand/Logo.tsx` |
-| 4 | **Domínio final do site** (para SEO, Open Graph e sitemap) | ex.: `https://barbeariabonellos.com.br` | variável `NEXT_PUBLIC_SITE_URL` no deploy |
+| 1 | **Fotografias reais da Bonellos.** Os 8 retratos recebidos são **ilustrações geradas por IA**. No site eles aparecem só como "Inspirações de corte e barba", com o selo "Imagem ilustrativa" e um aviso na galeria. Para mostrar trabalhos da casa, é preciso enviar fotos reais com autorização de uso de imagem (lista abaixo). | JPG ou PNG, mínimo 1600 px no lado maior, sem marca-d'água | `public/images/...` + campo `src` em `data/bonellos.ts` (remover `illustrative: true` quando a foto for real) |
+| 2 | **Domínio final do site** — sem ele o site não emite canonical, `og:url`, `og:image` absoluta, `twitter:image`, sitemap com URLs nem `url`/`image` no Schema.org. **Nenhum domínio foi inventado.** | ex.: `https://www.barbeariabonellos.com.br` | variável `NEXT_PUBLIC_SITE_URL` no ambiente de deploy |
+| 3 | **Confirmar o WhatsApp de agendamento.** O site usa (45) 98809-1053, telefone da ficha do Google e o mesmo número divulgado com ícone de WhatsApp nos posts. Confirmar que ele recebe agendamentos. | Sim/Não ou outro número | `business.phone` |
+| 4 | **Logotipo oficial em vetor.** O site usa uma recriação vetorial feita a partir do avatar do Instagram. | SVG, AI ou PDF vetorial | `components/brand/Logo.tsx` |
 
 ## 🟡 Recomendado antes de publicar
 
 | # | O que | Situação atual no site |
 |---|---|---|
-| 5 | **Link do agendamento on-line** (a ficha do Google tem o botão "Agendar on-line" — AppBarber, Trinks, Booksy…) | Sem link → finalização só pelo WhatsApp. Ao preencher `business.booking.onlineUrl`, o botão "Agendar on-line" aparece automaticamente na comanda. |
-| 6 | **Horário completo da semana** | Só o sábado ("fecha às 16h") foi confirmado. Demais dias remetem ao Google/WhatsApp. |
-| 7 | **Preços e durações** dos serviços | Exibido "Valor sob consulta"; nenhuma duração aparece. Ao preencher `price`/`durationMin`, a comanda passa a somar total e tempo. |
-| 8 | **Lista final de serviços** | 4 serviços confirmados por posts: Corte, Barba (toalha quente), Consultoria de imagem, Prótese capilar. Confirmar nomes e se há outros (combo, sobrancelha, pigmentação etc.). |
-| 9 | **Equipe**: nome, especialidade e retrato de cada profissional | Nenhum nome foi identificável → a seção mostra a seleção de barbeiros (post fixado). Ao preencher `team`, aparecem os cards e a escolha de profissional na comanda. |
-| 10 | **Seleção de barbeiros ainda ativa?** | `recruitment.active = true`. Trocar para `false` quando encerrar. |
-| 11 | **Recorte da cadeira real** (PNG com fundo transparente, ≥ 1800px de altura) para o hero | Ilustração vetorial da cadeira. Ao preencher `heroMedia.chairCutout`, a foto substitui a ilustração. |
-| 12 | **Avaliação do Google** — nota 4,9 / 174 avaliações consultadas em 05/12/2026 | Atualizar `business.google` periodicamente. |
+| 5 | **Link do agendamento on-line** (AppBarber ou outro sistema usado pela casa) | Sem link, a comanda é finalizada pelo WhatsApp. Basta preencher `business.booking.onlineUrl` e `onlineProvider` para aparecer o botão "Agendar on-line". A integração via API (disponibilidade em tempo real) só é possível com documentação e credenciais oficiais do sistema; o ponto de extensão é `lib/booking/channels.ts`, e as credenciais nunca devem ir para o navegador. |
+| 6 | **Horário completo da semana** | Só o sábado ("fecha às 16h") está confirmado. O Schema.org só publica dias com abertura **e** fechamento; hoje nenhum dia entra. Preencher `business.hoursSpec` e `business.hours`. |
+| 7 | **Preços e durações** dos serviços | Exibido "Valor sob consulta"; a comanda informa "Valores confirmados pela barbearia". Ao preencher `price`/`durationMin`, a comanda passa a somar total e tempo. |
+| 8 | **Lista final de serviços** | 4 serviços confirmados por posts: Corte, Barba (toalha quente), Consultoria de imagem e Prótese capilar. Confirmar nomes e se há outros. |
+| 9 | **Equipe**: nome, especialidade e retrato de cada profissional | Sem nomes confirmados, a seção Equipe não aparece e a comanda oferece "Sem preferência". |
+| 10 | **Seleção de barbeiros** | Página `/trabalhe-conosco` (link no rodapé) com requisitos e envio de portfólio pelo WhatsApp. **Benefícios e remuneração não aparecem** até a casa validar (`recruitment.offeringConfirmed`). Trocar `recruitment.active` para `false` quando encerrar. |
+| 11 | **Avaliação do Google** (4,9 / 174 avaliações, consultadas em 05/12/2026) | A nota só aparece por até 120 dias após `business.google.checkedAt`. Depois disso o site mostra apenas o link "Ler avaliações no Google". Atualizar nota, total e data periodicamente. |
+| 12 | **Recorte da cadeira real** (PNG com fundo transparente, altura ≥ 1800 px) | O hero usa uma ilustração vetorial da cadeira. Preencher `heroMedia.chairCutout`. |
 
 ## ⚪ Propostas minhas, sujeitas a aprovação
 
-- Textos institucionais das seções (Experiência, Diferencial, Linha do tempo) — escritos a partir da bio, legendas e do post de vagas; não afirmam prêmios, anos de casa nem números.
-- As 4 etapas da linha do tempo (Atendimento, Técnica, Personalização, Resultado) descrevem a experiência do cliente, não a história da empresa.
-- Paleta e tipografia (ver `docs/IDENTIDADE.md`).
+- Textos institucionais (Experiência, Diferencial, Linha do tempo), escritos a partir da bio, das legendas e do post de vagas. Não afirmam prêmios, anos de casa nem números.
+- As 4 etapas da linha do tempo (Atendimento, Técnica, Personalização, Resultado) descrevem a experiência do cliente.
+- Paleta, tipografia e animações (ver `docs/IDENTIDADE.md`).
 
 ## 📷 Fotografias
 
-### Recebidas (05/12/2026 — `bonellos-8-portraits-individuais.zip`)
+### Recebidas — ilustrações por IA (`public/images/inspiracoes/`)
 
 | Arquivo | Onde aparece |
 |---|---|
-| `images/trabalhos/01-degrade-com-barba.webp` | Serviço Corte · Galeria |
-| `images/trabalhos/02-corte-texturizado-barba.webp` | Seção Experiência · Galeria |
-| `images/trabalhos/03-cabelo-ondulado-barba.webp` | Galeria |
-| `images/trabalhos/04-corte-classico-barba.webp` | Serviço Barba · Galeria |
-| `images/trabalhos/05-transformacao-antes-depois.webp` | Galeria ("Antes e depois") |
-| `images/trabalhos/06-corte-com-barba-grisalha.webp` | Linha do tempo 04 · Galeria |
-| `images/trabalhos/07-cabelo-cacheado-barba.webp` | Linha do tempo 03 · Galeria |
-| `images/trabalhos/08-corte-com-oculos-barba.webp` | Serviço Consultoria de imagem · Galeria |
+| `01-degrade-com-barba.webp` | Serviço Corte · Galeria |
+| `02-corte-texturizado-barba.webp` | Seção Experiência · Galeria |
+| `03-cabelo-ondulado-barba.webp` | Galeria |
+| `04-corte-classico-barba.webp` | Serviço Barba · Galeria |
+| `06-corte-com-barba-grisalha.webp` | Linha do tempo 04 · Galeria |
+| `07-cabelo-cacheado-barba.webp` | Linha do tempo 03 · Galeria |
+| `08-corte-com-oculos-barba.webp` | Serviço Consultoria de imagem · Galeria |
 
-### Ainda faltam (10 arquivos)
+O arquivo `05-transformacao-antes-depois` foi **retirado do site**: um "antes e depois" gerado por IA seria uma promessa falsa de resultado.
+
+### Ainda faltam (fotos reais)
 
 | Arquivo sugerido | Conteúdo | Proporção |
 |---|---|---|
@@ -62,4 +62,4 @@ Todos os dados abaixo são editados em um único arquivo: `data/bonellos.ts`.
 | `images/galeria/salao.jpg` | Salão com fileira de cadeiras e luz hexagonal | 3:4 |
 | `images/galeria/fachada.jpg` | Fachada com letreiro iluminado | 16:10 |
 
-As fotos do espaço já estão descritas em `galleryPending` (`data/bonellos.ts`): ao chegar, preencha `src` e mova o item para `gallery`. Enquanto faltarem, os espaços aparecem identificados como "Foto pendente" e não devem ir ao ar.
+Enquanto faltarem, esses espaços aparecem como blocos escuros decorativos (ripas, brilho dourado e ícone do serviço), sem texto técnico. A identificação de cada foto faltante fica no atributo `data-missing-asset` e, só no modo de desenvolvimento, numa etiqueta "DEV · falta foto". As fotos do espaço já estão descritas em `galleryPending`: ao chegar, preencha `src` e mova o item para `gallery`.

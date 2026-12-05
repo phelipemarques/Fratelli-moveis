@@ -32,7 +32,7 @@ export function Monogram({ className, title = "Bonellos", solid }: { className?:
   const id = useId().replace(/:/g, "");
   const paint = solid ?? `url(#g${id})`;
   return (
-    <svg viewBox="0 0 104 122" className={className} role="img" aria-label={title}>
+    <svg viewBox="0 0 104 122" className={className} {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}>
       {!solid && <GoldDefs id={`g${id}`} />}
       <g stroke={paint} fill={paint}>
         {MONO_PATHS}
@@ -44,7 +44,7 @@ export function Monogram({ className, title = "Bonellos", solid }: { className?:
 /** Letreiro "BONELLOS" desenhado em traço único (sem depender de fonte). */
 export function Wordmark({ className, color = "currentColor", title = "Bonellos" }: { className?: string; color?: string; title?: string }) {
   return (
-    <svg viewBox="0 0 306 40" className={className} role="img" aria-label={title}>
+    <svg viewBox="0 0 306 40" className={className} {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}>
       <g fill="none" stroke={color} strokeWidth="6" strokeLinejoin="miter" strokeLinecap="butt">
         {/* B */}
         <path d="M4 4 H20 A7.75 7.75 0 0 1 20 19.5 H4 M4 19.5 H22 A8.25 8.25 0 0 1 22 36 H4 Z" />

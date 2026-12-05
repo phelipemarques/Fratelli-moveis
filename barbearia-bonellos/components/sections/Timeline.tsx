@@ -2,7 +2,8 @@
 import { useRef } from "react";
 import { timelineSteps } from "@/data/bonellos";
 import { MediaSlot } from "@/components/ui/MediaSlot";
-import { gsap, useGSAP } from "@/animations/gsap";
+import { gsap, useGSAP, ScrollTrigger } from "@/animations/gsap";
+import { useSmoothScroll } from "@/components/SmoothScroll";
 import { getMotionProfile } from "@/lib/motion-env";
 
 /**
@@ -12,6 +13,16 @@ import { getMotionProfile } from "@/lib/motion-env";
  */
 export function Timeline() {
   const root = useRef<HTMLElement>(null);
+  const pin = useRef<{ st: ScrollTrigger; duration: number } | null>(null);
+  const { scrollToY } = useSmoothScroll();
+
+  /** Atalho do indicador: leva a rolagem ao ponto em que a etapa i está completa. */
+  const goToStep = (i: number) => {
+    const p = pin.current;
+    if (!p) return;
+    const t = i === 0 ? 0 : Math.min(p.duration, i + 0.05);
+    scrollToY(p.st.start + (p.st.end - p.st.start) * (t / p.duration) + 2);
+  };
 
   useGSAP(
     () => {
@@ -52,7 +63,11 @@ export function Timeline() {
                 invalidateOnRefresh: true,
                 onUpdate: (self) => {
                   const idx = Math.min(n - 1, Math.floor(self.progress * n * 0.999));
-                  q("[data-tick]").forEach((t, j) => t.toggleAttribute("data-on", j <= idx));
+                  q("[data-tick]").forEach((t, j) => {
+                    t.toggleAttribute("data-on", j <= idx);
+                    if (j === idx) t.setAttribute("aria-current", "step");
+                    else t.removeAttribute("aria-current");
+                  });
                   const label = q("[data-current]")[0];
                   if (label) label.textContent = timelineSteps[idx].n;
                 },
@@ -75,9 +90,11 @@ export function Timeline() {
             }
             // Pausa curta na última etapa antes de soltar.
             tl.to({}, { duration: 0.4 });
+            pin.current = { st: tl.scrollTrigger!, duration: tl.duration() };
 
             return () => {
               delete section.dataset.pinned;
+              pin.current = null;
             };
           }
 
@@ -109,14 +126,24 @@ export function Timeline() {
 
         <div className="relative mt-12 flex-1 lg:mt-10 lg:min-h-0">
           {/* Indicador lateral de progresso (apenas no modo fixado) */}
-          <div aria-hidden="true" className="absolute -left-1 top-0 hidden h-full w-px bg-line group-data-[pinned]/tl:block md:-left-5">
-            <span data-progress className="absolute inset-0 origin-top bg-gold" />
+          <nav aria-label="Etapas da experiência" className="absolute -left-1 top-0 hidden h-full w-px bg-line group-data-[pinned]/tl:block md:-left-5">
+            <span data-progress aria-hidden="true" className="absolute inset-0 origin-top bg-gold" />
             <ul className="absolute inset-0 flex flex-col justify-between">
-              {timelineSteps.map((s) => (
-                <li key={s.n} data-tick className="h-2 w-2 -translate-x-[3.5px] rotate-45 border border-gold/60 bg-ink transition-colors duration-300 data-[on]:bg-gold" />
+              {timelineSteps.map((s, i) => (
+                <li key={s.n} className="relative h-2 w-px">
+                  <button
+                    type="button"
+                    data-tick
+                    onClick={() => goToStep(i)}
+                    className="group/tick absolute left-1/2 top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full"
+                  >
+                    <span className="sr-only">Ir para a etapa {s.n}: {s.title}</span>
+                    <span aria-hidden="true" className="h-2 w-2 rotate-45 border border-gold/60 bg-ink transition-[background-color,transform] duration-300 group-hover/tick:scale-150 group-data-[on]/tick:bg-gold group-aria-[current]/tick:scale-150 group-aria-[current]/tick:bg-gold-light" />
+                  </button>
+                </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           <ol className="flex flex-col gap-20 group-data-[pinned]/tl:grid group-data-[pinned]/tl:h-full group-data-[pinned]/tl:gap-0 lg:pl-6">
             {timelineSteps.map((s) => (

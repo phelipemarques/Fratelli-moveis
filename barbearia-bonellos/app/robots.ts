@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
-import { business } from "@/data/bonellos";
+import { absoluteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
+  const sitemap = absoluteUrl("/sitemap.xml");
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: `${business.siteUrl}/sitemap.xml`,
+    // Sem domínio definido não há URL absoluta válida para o sitemap.
+    ...(sitemap && { sitemap }),
   };
 }

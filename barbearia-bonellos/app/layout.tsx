@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { business } from "@/data/bonellos";
+import { barberShopJsonLd, pageMetadata } from "@/lib/seo";
 import "./globals.css";
 
 /* Duas famílias, auto-hospedadas (licença SIL OFL, via Fontsource):
@@ -25,21 +26,9 @@ const description =
   "Corte, barba com toalha quente, consultoria de imagem e prótese capilar na Vila Tolentino, em Cascavel-PR. Monte sua comanda e agende pelo WhatsApp.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(business.siteUrl),
-  title,
-  description,
-  applicationName: "Barbearia Bonellos",
+  ...pageMetadata({ path: "/", title, description }),
+  applicationName: business.name,
   keywords: ["barbearia Cascavel", "Barbearia Bonellos", "corte masculino Cascavel", "barba toalha quente", "consultoria de imagem masculina", "prótese capilar Cascavel"],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    siteName: "Barbearia Bonellos",
-    title,
-    description,
-    url: "/",
-  },
-  twitter: { card: "summary_large_image", title, description },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },
 };
@@ -49,29 +38,12 @@ export const viewport: Viewport = {
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
+  // Permite usar env(safe-area-inset-*) na barra fixa da comanda (iPhone).
+  viewportFit: "cover",
 };
 
-/** Dados estruturados apenas com informações verificadas (ver data/bonellos.ts). */
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BarberShop",
-  name: business.name,
-  slogan: business.tagline,
-  description: business.bio,
-  url: business.siteUrl,
-  telephone: business.phone.e164,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: business.address.street,
-    addressLocality: business.address.city,
-    addressRegion: business.address.state,
-    postalCode: business.address.zip,
-    addressCountry: "BR",
-  },
-  geo: { "@type": "GeoCoordinates", latitude: business.geo.lat, longitude: business.geo.lng },
-  hasMap: business.maps.shareUrl,
-  sameAs: [business.instagram.url],
-};
+/** Dados estruturados apenas com informações verificadas (ver lib/seo.ts). */
+const jsonLd = barberShopJsonLd();
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

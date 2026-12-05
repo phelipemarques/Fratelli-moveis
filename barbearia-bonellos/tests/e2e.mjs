@@ -15,6 +15,9 @@ try {
 const { chromium } = playwright;
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const IS_FILE = BASE.startsWith("file:");
+const CAREERS = IS_FILE ? BASE.replace(/barbearia-bonellos\.html$/, "barbearia-bonellos-trabalhe-conosco.html") : new URL("/trabalhe-conosco", BASE).href;
+const WIDTHS = [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push({ name, ok, detail });
@@ -50,11 +53,34 @@ async function newPage(opts = {}) {
   check("Título da página definido", (await page.title()).includes("Bonellos"));
   check("Dados estruturados BarberShop", (await page.locator('script[type="application/ld+json"]').textContent()).includes('"BarberShop"'));
 
+  const html = await page.content();
+  check("Sem 'localhost' no HTML", !html.includes("localhost"));
+  check("Sem texto técnico 'Foto pendente' visível", !(await page.locator("body").innerText()).includes("Foto pendente"));
+  check("Galeria avisa que as imagens são ilustrativas", (await page.getByText("Imagens ilustrativas: não retratam clientes").count()) === 1);
+  check("Galeria com 7 inspirações", (await page.locator("#galeria button[aria-label^=\"Ampliar\"]").count()) === 7);
+  check("Rodapé tem link Trabalhe conosco", (await page.locator("footer").getByRole("link", { name: "Trabalhe conosco" }).count()) === 1);
+  check("Seção de recrutamento fora da home", (await page.getByText("Estamos selecionando barbeiros").count()) === 0);
+
   // Âncoras internas apontam para seções existentes.
   const anchors = await page.$$eval('a[href^="#"]', (as) => [...new Set(as.map((a) => a.getAttribute("href")))]);
   const missing = [];
   for (const h of anchors) if (!(await page.locator(h).count())) missing.push(h);
   check("Todas as âncoras internas têm destino", missing.length === 0, missing.join(", "));
+
+  // CTA do hero leva ao agendamento.
+  await page.locator("#inicio").getByRole("link", { name: "Agendar horário" }).click();
+  await page.waitForTimeout(2200);
+  const agTop = await page.locator("#agendar").evaluate((el) => el.getBoundingClientRect().top);
+  check("CTA 'Agendar horário' do hero rola até o agendamento", Math.abs(agTop) < 140, `top=${Math.round(agTop)}px`);
+
+  // Comanda vazia não envia.
+  const comanda0 = page.locator('aside[aria-label="Sua comanda"]');
+  await comanda0.getByRole("button", { name: /Enviar pelo WhatsApp/ }).click();
+  await page.waitForTimeout(300);
+  check(
+    "Comanda vazia bloqueia envio com mensagem",
+    (await page.evaluate(() => window.__opened.length)) === 0 && (await comanda0.getByText("Adicione pelo menos um serviço").count()) === 1,
+  );
 
   // Navegação pela navbar.
   await page.locator('nav[aria-label="Principal"] a[data-link="galeria"]').click();
@@ -70,6 +96,10 @@ async function newPage(opts = {}) {
   await band.getByRole("button", { name: "Adicionar Corte à comanda" }).click();
   await band.getByRole("button", { name: "Adicionar Barba à comanda" }).click();
   await page.waitForTimeout(400);
+  await band.getByRole("button", { name: "Remover Barba da comanda" }).click();
+  await band.getByRole("button", { name: "Adicionar Barba à comanda" }).click();
+  await page.waitForTimeout(300);
+  check("Sem duplicidade ao alternar o mesmo serviço", (await page.locator('aside[aria-label="Sua comanda"] ul[aria-label="Serviços na comanda"] > li').count()) === 2);
   check("Botão muda de estado ao adicionar", (await band.getByRole("button", { name: "Remover Corte da comanda" }).getAttribute("aria-pressed")) === "true");
   const comanda = page.locator('aside[aria-label="Sua comanda"]');
   check("Comanda lista 2 serviços", (await comanda.locator('ul[aria-label="Serviços na comanda"] > li').count()) === 2);
@@ -110,7 +140,7 @@ async function newPage(opts = {}) {
   // Galeria + lightbox.
   await page.locator("#galeria").scrollIntoViewIfNeeded();
   await page.waitForTimeout(1200);
-  const firstTile = page.locator("#galeria button").first();
+  const firstTile = page.locator("#galeria button[aria-label^=\"Ampliar\"]").first();
   await firstTile.click();
   await page.waitForTimeout(500);
   const dlg = page.getByRole("dialog");
@@ -136,6 +166,12 @@ async function newPage(opts = {}) {
 
   // Timeline fixada no desktop.
   check("Linha do tempo fixada (pin) no desktop", (await page.locator(".pin-spacer").count()) >= 1);
+  const ticks = page.locator('nav[aria-label="Etapas da experiência"] button');
+  check("Linha do tempo com atalhos por etapa", (await ticks.count()) >= 4);
+  await ticks.nth(2).click({ force: true });
+  await page.waitForFunction(() => document.querySelectorAll('nav[aria-label="Etapas da experiência"] button')[2]?.getAttribute("aria-current") === "step", null, { timeout: 5000 }).catch(() => {});
+  const cur = await ticks.evaluateAll((els) => els.map((e) => e.getAttribute("aria-current") ?? "-").join(","));
+  check("Atalho da etapa 03 marca a etapa atual", (await ticks.nth(2).getAttribute("aria-current")) === "step", `${cur} y=${await page.evaluate(() => Math.round(scrollY))}`);
 
   // Teclado: primeiro Tab = "Pular para o conteúdo".
   await page.goto(BASE, { waitUntil: "networkidle" });
@@ -146,18 +182,45 @@ async function newPage(opts = {}) {
   await ctx.close();
 }
 
-// ── Overflow horizontal em várias larguras ─────────────────────────────────
-for (const [w, h] of [[1920, 1080], [1280, 800], [1024, 768], [768, 1024], [390, 844], [320, 568]]) {
-  const { ctx, page } = await newPage({ viewport: { width: w, height: h } });
+// ── 8 larguras: overflow horizontal + cadeira x texto do hero ─────────────
+for (const [w, h] of WIDTHS) {
+  const { ctx, page, errors } = await newPage({ viewport: { width: w, height: h } });
   await page.goto(BASE, { waitUntil: "networkidle" });
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(3800);
+  const overlap = await page.evaluate(() => {
+    const chair = document.querySelector("[data-chair-scroll] img, [data-chair-scroll] svg");
+    const copy = [...document.querySelectorAll("#inicio [data-hero-line], #inicio h1 ~ * p, #inicio a")].filter((e) => e.getBoundingClientRect().height > 0);
+    if (!chair) return "sem cadeira";
+    const c = chair.getBoundingClientRect();
+    // Considera a área central da cadeira (o recorte tem margens transparentes).
+    const box = { l: c.left + c.width * 0.2, r: c.right - c.width * 0.2, t: c.top + c.height * 0.15, b: c.bottom - c.height * 0.05 };
+    const hit = copy.find((e) => {
+      const r = e.getBoundingClientRect();
+      return r.left < box.r && r.right > box.l && r.top < box.b && r.bottom > box.t;
+    });
+    return hit ? (hit.textContent ?? "").trim().slice(0, 30) : "";
+  });
+  check(`Hero: cadeira não cobre o texto em ${w}×${h}`, overlap === "", overlap);
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total; y += h) {
     await page.evaluate((yy) => window.scrollTo(0, yy), y);
-    await page.waitForTimeout(60);
+    await page.waitForTimeout(50);
   }
   const ov = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  // Texto cortado: elemento com texto próprio que sai da largura da tela (fora a faixa animada e decorações).
+  const clipped = await page.evaluate(() => {
+    const W = document.documentElement.clientWidth;
+    return [...document.querySelectorAll("main h1, main h2, main h3, main p, main a, main button, main li, main blockquote, footer p, footer a")]
+      .filter((el) => !el.closest("[aria-hidden='true'], [data-track], [role='dialog']") && (el.textContent ?? "").trim())
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && (r.right > W + 1 || r.left < -1);
+      })
+      .map((el) => (el.textContent ?? "").trim().slice(0, 24));
+  });
+  check(`Nenhum texto cortado na lateral em ${w}×${h}`, clipped.length === 0, clipped.slice(0, 3).join(" | "));
   check(`Sem rolagem horizontal em ${w}×${h}`, ov <= 0, `excesso=${ov}px`);
+  check(`Console sem erros em ${w}×${h}`, errors.length === 0, errors.slice(0, 2).join(" | "));
   await ctx.close();
 }
 
@@ -185,6 +248,11 @@ for (const [w, h] of [[1920, 1080], [1280, 800], [1024, 768], [768, 1024], [390,
   await page.waitForTimeout(700);
   const bar = page.getByRole("button", { name: /Sua comanda/ });
   check("Barra da comanda aparece com item", await bar.isVisible());
+  const pad = await page.evaluate(() => {
+    const barH = document.querySelector("[data-comanda-bar]")?.getBoundingClientRect().height ?? -1;
+    return { pad: parseFloat(getComputedStyle(document.body).paddingBottom), barH };
+  });
+  check("Página reserva espaço para a barra (não cobre o rodapé)", pad.pad > 40, `padding-bottom=${pad.pad}px`);
   await bar.tap();
   await page.waitForTimeout(800);
   const sheet = page.getByRole("dialog", { name: "Sua comanda" });
@@ -195,6 +263,22 @@ for (const [w, h] of [[1920, 1080], [1280, 800], [1024, 768], [768, 1024], [390,
   await page.waitForTimeout(700);
   check("Painel inferior fecha", (await page.getByRole("dialog").count()) === 0);
   check("Console sem erros (mobile)", errors.length === 0, errors.slice(0, 3).join(" | "));
+  await ctx.close();
+}
+
+// ── Página Trabalhe conosco ────────────────────────────────────────────────
+{
+  const { ctx, page, errors } = await newPage();
+  await page.goto(CAREERS, { waitUntil: "networkidle" });
+  check("Trabalhe conosco: página carrega com H1", ((await page.locator("h1").textContent()) ?? "").includes("barbeiros"));
+  check("Trabalhe conosco: sem promessa de benefício não validada", (await page.getByText("A Bonellos oferece").count()) === 0);
+  const wa = await page.getByRole("link", { name: /WhatsApp/ }).first().getAttribute("href");
+  check("Trabalhe conosco: contato pelo WhatsApp oficial", (wa ?? "").startsWith("https://wa.me/5545988091053"));
+  check("Trabalhe conosco: sem 'localhost'", !(await page.content()).includes("localhost"));
+  await page.getByRole("link", { name: /Voltar ao site/ }).click();
+  await page.waitForLoadState("networkidle");
+  check("Trabalhe conosco: volta para a home", (await page.locator("#inicio").count()) === 1);
+  check("Console sem erros (Trabalhe conosco)", errors.length === 0, errors.slice(0, 3).join(" | "));
   await ctx.close();
 }
 
