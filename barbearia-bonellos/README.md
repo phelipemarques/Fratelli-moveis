@@ -8,7 +8,7 @@ Site institucional com agendamento por comanda para a **Barbearia Bonellos** (Ca
 
 - **Next.js 16** (App Router, páginas estáticas) · **React 19** · **TypeScript**
 - **Tailwind CSS 4** (tokens em `app/globals.css`)
-- **GSAP 3 + ScrollTrigger + @gsap/react** — animações; **Lenis** — scroll suave, sincronizado ao `gsap.ticker`
+- **GSAP 3 + ScrollTrigger + @gsap/react** — animações; **Lenis** — scroll suave só no desktop com mouse (no toque a rolagem é nativa), sincronizado ao `gsap.ticker`
 - **lucide-react** — ícones de interface
 - Fontes auto-hospedadas (SIL OFL): Big Shoulders Display + Schibsted Grotesk
 
@@ -35,6 +35,8 @@ images/   gallery/<foto>-480|800|1200.webp · social/og-bonellos.jpg
 ```
 
 Abra `index.html` com dois cliques; os links entre as páginas funcionam se a pasta for mantida inteira. As fotos são **arquivos** (nada em base64 dentro do JavaScript), com `srcset`/`sizes`, `width`/`height`, `loading="lazy"` e `decoding="async"`. O script falha se encontrar link local quebrado, imagem embutida ou `localhost`. Serve para enviar a prévia; para publicar, use o build do Next. Os testes também rodam nela: `BASE_URL=file://$PWD/standalone/barbearia-bonellos/index.html npm run test:e2e`.
+
+**Arquivo único (para mandar por mensagem):** o mesmo comando gera `standalone/barbearia-bonellos.html` e `standalone/barbearia-bonellos-trabalhe-conosco.html`. Cada um abre sozinho, sem a pasta: CSS, JavaScript, fontes e fotos (WebP 800 px) vão embutidos no HTML. São maiores e sem `srcset`; a pasta continua sendo a prévia de referência.
 
 ## Onde editar
 
@@ -93,7 +95,9 @@ scripts/build-html.mjs  gerador dos HTML avulsos
 - `prefers-reduced-motion`: sem intro, sem scroll suave, sem pin; todo conteúdo visível de imediato.
 - Aparelhos modestos / economia de dados: scroll nativo e scrubs simplificados (`lib/motion-env.ts`).
 - Todos os ScrollTriggers vivem dentro de `useGSAP` (limpeza automática ao desmontar).
-- As animações das seções abaixo da dobra são criadas depois da carga, quando o navegador fica ocioso (`hooks/useIdleReady.ts`), para não disputar a thread principal com a hidratação.
+- As animações das seções abaixo da dobra são criadas depois da carga, quando a seção chega a uma tela de distância e o navegador fica ocioso (`hooks/useIdleReady.ts`). A linha do tempo fixada (desktop) monta logo após a carga, porque muda a altura da página.
+- Cada seção fica num `<Suspense>` próprio em `app/page.tsx`: o React hidrata a página em partes, sem uma tarefa longa única.
+- Abaixo de 1024 px o hero não espera o JavaScript: textos visíveis na primeira pintura (LCP) e entrada da palavra, cadeira e luz em CSS (`globals.css`). A intro do símbolo é só do desktop.
 - Navegação por teclado, foco visível, "Pular para o conteúdo", diálogos com focus trap e ESC, faixa animada com botão de pausa.
 
 ## Publicação

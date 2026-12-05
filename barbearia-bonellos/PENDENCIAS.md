@@ -1,6 +1,8 @@
 # Pendências — o que falta pedir à Barbearia Bonellos
 
 Status do site: **prévia pronta — ainda não pronto para publicar.**
+
+Fotos pedidas na V4 e ainda não recebidas: resultado de prótese capilar, barbeiro trabalhando, recepção e mãos do barbeiro durante o corte (lista completa em "Ainda faltam"). Nenhuma foi substituída por imagem inventada.
 Os dados ficam todos em um único arquivo: `data/bonellos.ts`.
 
 ## 🔴 Bloqueiam a publicação
@@ -25,7 +27,8 @@ Os dados ficam todos em um único arquivo: `data/bonellos.ts`.
 | 11 | **Avaliação do Google** (4,9 / 174 avaliações, consultadas em 05/12/2026) | A nota só aparece por até 120 dias após `business.google.checkedAt`. Depois disso o site mostra apenas o link "Ler avaliações no Google". Atualizar nota, total e data periodicamente. |
 | 12a | **Estrutura e treinamento da equipe** | "Estrutura de alto padrão" e "Treinamentos contínuos" vieram do post de vagas (benefício anunciado a candidatos). Saíram do site até a casa confirmar: `differentials[].confirmed` em `data/bonellos.ts`. |
 | 12b | **Imagem de compartilhamento com foto real** | A atual (`public/images/social/og-bonellos.jpg`) usa logo, tipografia e a ilustração da cadeira. Com uma foto autorizada do salão, refazer em 1200×630. |
-| 12c | **Abertura do hero × velocidade no celular** | No celular, o texto principal aparece depois da intro animada do símbolo. Em laboratório isso dá LCP ≈ 3,2 s, acima da meta de 2,5 s (ver `QA.md`). Encurtar a intro não mudou a medição. Para atingir 2,5 s, o texto do hero precisa aparecer sem esperar a animação, o que muda a abertura aprovada. Decisão da casa: manter a abertura ou priorizar a métrica. |
+| 12c | ~~Abertura do hero × velocidade no celular~~ **Resolvido na V4** | Abaixo de 1024 px o texto do hero aparece na primeira pintura (LCP de laboratório 0,9 s); a palavra, a cadeira e a luz entram com animação CSS. A intro do símbolo continua no desktop. |
+| 12d | **Nome oficial: "Bonellos Barber Club"?** | O pedido da V4 usa "Bonellos Barber Club", mas a ficha do Google e o Instagram usam "Barbearia Bonellos". O site continua com o nome verificado. Se o nome mudou, confirmar e enviar o logotipo correspondente: troca em `business.name` (`data/bonellos.ts`). |
 | 12 | **Recorte da cadeira real** (PNG com fundo transparente, altura ≥ 1800 px) | O hero usa uma ilustração vetorial da cadeira. Preencher `heroMedia.chairCutout`. |
 
 ## ⚪ Propostas minhas, sujeitas a aprovação
