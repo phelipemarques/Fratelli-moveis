@@ -150,8 +150,8 @@ export const services: Service[] = [
     durationMin: null,
     icon: "corte",
     media: {
-      src: null,
-      alt: "Corte masculino finalizado na Barbearia Bonellos",
+      src: "/images/trabalhos/01-degrade-com-barba.webp",
+      alt: "Homem de perfil com degradê baixo e barba aparada",
       brief: "Corte finalizado, perfil ou três-quartos, fundo do salão desfocado",
       ratio: "4/5",
     },
@@ -167,8 +167,8 @@ export const services: Service[] = [
     durationMin: null,
     icon: "barba",
     media: {
-      src: null,
-      alt: "Cliente recebendo toalha quente antes da barba na Bonellos",
+      src: "/images/trabalhos/04-corte-classico-barba.webp",
+      alt: "Homem de frente com corte clássico e barba cheia desenhada",
       brief: "Barba com toalha quente, cliente reclinado na cadeira capitonê",
       ratio: "4/5",
     },
@@ -184,8 +184,8 @@ export const services: Service[] = [
     durationMin: null,
     icon: "consultoria",
     media: {
-      src: null,
-      alt: "Consultoria de imagem masculina na Barbearia Bonellos",
+      src: "/images/trabalhos/08-corte-com-oculos-barba.webp",
+      alt: "Homem de óculos com corte curto nas laterais e barba alinhada",
       brief: "Momento de conversa da consultoria, profissional e cliente diante do espelho",
       ratio: "4/5",
     },
@@ -249,8 +249,11 @@ export const recruitment = {
 };
 
 // ─── Fotografias do site ────────────────────────────────────────────────────
-// Todas com `src: null` até a barbearia enviar os arquivos originais.
-// `brief` descreve exatamente qual foto real (vista no Instagram) deve entrar.
+// `src: null` = foto ainda não recebida (o site mostra "Foto pendente").
+// `brief` descreve qual foto deve entrar.
+// Retratos em /images/trabalhos/: 8 arquivos enviados pelo responsável pelo
+// projeto em 05/12/2026 (bonellos-8-portraits-individuais.zip). Origem e
+// autorização de uso de imagem a confirmar — ver PENDENCIAS.md.
 
 export const heroMedia = {
   /** PNG com fundo transparente da cadeira real. Se `null`, usa a ilustração vetorial. */
@@ -259,8 +262,8 @@ export const heroMedia = {
 
 export const editorialMedia: Record<string, Media> = {
   experiencia: {
-    src: null,
-    alt: "Detalhe de corte finalizado na Bonellos",
+    src: "/images/trabalhos/02-corte-texturizado-barba.webp",
+    alt: "Homem com corte texturizado e barba marcada, olhando para a câmera",
     brief: "Corte real em destaque — nuca ou degradê em close, luz quente",
     ratio: "4/5",
   },
@@ -300,8 +303,8 @@ export const timelineSteps = [
     title: "Personalização",
     text: "Cada detalhe é ajustado ao seu estilo: o comprimento, o acabamento, o caimento da barba. Nada sai de um molde.",
     media: {
-      src: null,
-      alt: "Ajuste de acabamento de barba",
+      src: "/images/trabalhos/07-cabelo-cacheado-barba.webp",
+      alt: "Homem de óculos com cabelo cacheado, laterais baixas e barba aparada",
       brief: "Ajuste fino de barba ou acabamento com navalha",
       ratio: "4/5",
     } as Media,
@@ -311,8 +314,8 @@ export const timelineSteps = [
     title: "Resultado",
     text: "Você se olha no espelho e reconhece a sua melhor versão. A imagem que você quer passar, pronta para a semana.",
     media: {
-      src: null,
-      alt: "Cliente com visual finalizado na Bonellos",
+      src: "/images/trabalhos/06-corte-com-barba-grisalha.webp",
+      alt: "Homem grisalho de perfil com corte curto e barba cheia",
       brief: "Cliente finalizado, retrato com o painel 'Especialista em imagem masculina'",
       ratio: "4/5",
     } as Media,
@@ -320,12 +323,25 @@ export const timelineSteps = [
 ];
 
 export const gallery: (Media & { id: string; caption: string; span: "tall" | "wide" | "square" })[] = [
+  { id: "degrade", caption: "Degradê com barba", span: "tall", src: "/images/trabalhos/01-degrade-com-barba.webp", alt: "Homem de perfil com degradê baixo e barba aparada", brief: "", ratio: "3/4" },
+  { id: "texturizado", caption: "Texturizado com barba", span: "tall", src: "/images/trabalhos/02-corte-texturizado-barba.webp", alt: "Homem com corte texturizado e barba marcada, olhando para a câmera", brief: "", ratio: "3/4" },
+  { id: "ondulado", caption: "Ondulado com barba", span: "tall", src: "/images/trabalhos/03-cabelo-ondulado-barba.webp", alt: "Homem em três-quartos com cabelo ondulado volumoso e barba curta", brief: "", ratio: "3/4" },
+  { id: "classico", caption: "Clássico com barba cheia", span: "tall", src: "/images/trabalhos/04-corte-classico-barba.webp", alt: "Homem de frente com corte clássico e barba cheia desenhada", brief: "", ratio: "3/4" },
+  { id: "antes-depois", caption: "Antes e depois", span: "tall", src: "/images/trabalhos/05-transformacao-antes-depois.webp", alt: "Comparativo lado a lado: cabelo cacheado e barba sem desenho à esquerda; corte curto e barba desenhada à direita", brief: "", ratio: "3/4" },
+  { id: "grisalho", caption: "Barba grisalha", span: "tall", src: "/images/trabalhos/06-corte-com-barba-grisalha.webp", alt: "Homem grisalho de perfil com corte curto e barba cheia", brief: "", ratio: "3/4" },
+  { id: "cacheado", caption: "Cacheado com barba", span: "tall", src: "/images/trabalhos/07-cabelo-cacheado-barba.webp", alt: "Homem de óculos com cabelo cacheado, laterais baixas e barba aparada", brief: "", ratio: "3/4" },
+  { id: "oculos", caption: "Curto com barba alinhada", span: "tall", src: "/images/trabalhos/08-corte-com-oculos-barba.webp", alt: "Homem de óculos com corte curto nas laterais e barba alinhada", brief: "", ratio: "3/4" },
+];
+
+/**
+ * Fotos do espaço ainda não recebidas. Quando chegarem, basta preencher `src`
+ * e mover o item para `gallery` (o layout aceita "wide", "tall" e "square").
+ */
+export const galleryPending: (Media & { id: string; caption: string; span: "tall" | "wide" | "square" })[] = [
   { id: "recepcao", caption: "Recepção", span: "wide", src: null, alt: "Recepção com sofás capitonê e lustre", brief: "Recepção com sofás capitonê, lustre e balcão", ratio: "16/10" },
   { id: "cadeira", caption: "A cadeira", span: "tall", src: null, alt: "Cadeira de barbeiro em couro capitonê", brief: "Cadeira de barbeiro capitonê diante do painel amadeirado", ratio: "3/4" },
   { id: "painel", caption: "Especialista em imagem masculina", span: "wide", src: null, alt: "Painel com a frase Especialista em imagem masculina", brief: "Painel escuro com o letreiro 'Especialista em imagem masculina'", ratio: "16/10" },
   { id: "toalha", caption: "Barba com toalha quente", span: "square", src: null, alt: "Cliente com toalha quente antes da barba", brief: "Cliente reclinado com toalha quente", ratio: "1/1" },
-  { id: "antes-depois", caption: "Antes e depois", span: "square", src: null, alt: "Antes e depois de barba na Bonellos", brief: "Comparativo antes e depois de barba (com autorização)", ratio: "1/1" },
-  { id: "corte-perfil", caption: "Acabamento", span: "square", src: null, alt: "Corte masculino visto de perfil", brief: "Corte finalizado de perfil", ratio: "1/1" },
   { id: "salao", caption: "Salão", span: "tall", src: null, alt: "Salão com cadeiras e iluminação em hexágonos", brief: "Salão com fileira de cadeiras e teto de luz hexagonal", ratio: "3/4" },
   { id: "fachada", caption: "Fachada", span: "wide", src: null, alt: "Fachada da Barbearia Bonellos em Cascavel", brief: "Fachada com o letreiro iluminado ao entardecer", ratio: "16/10" },
 ];

@@ -125,15 +125,15 @@ export function Timeline() {
                 data-step
                 className="grid gap-6 group-data-[pinned]/tl:[grid-area:1/1] group-data-[pinned]/tl:h-full lg:grid-cols-12 lg:gap-8"
               >
-                <div className="lg:col-span-5 lg:self-end">
+                <div className="lg:col-span-4 lg:self-end">
                   <span className="line-mask">
                     <span data-num aria-hidden="true" className="block font-display text-[clamp(9rem,34vw,13rem)] font-black leading-[0.8] text-bone lg:text-[min(26vw,46svh)]">
                       {s.n}
                     </span>
                   </span>
                 </div>
-                <div className="lg:col-span-3 lg:self-end lg:pb-3">
-                  <h3 data-txt className="text-[clamp(2.4rem,4vw,3.6rem)] text-gold-light">
+                <div className="lg:col-span-4 lg:self-end lg:pb-3">
+                  <h3 data-txt className="text-[clamp(2.2rem,3.4vw,3.6rem)] text-gold-light">
                     <span className="sr-only">Etapa {s.n}: </span>
                     {s.title}
                   </h3>

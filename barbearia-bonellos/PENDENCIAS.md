@@ -7,7 +7,8 @@ Todos os dados abaixo são editados em um único arquivo: `data/bonellos.ts`.
 
 | # | O que | Formato | Onde entra |
 |---|---|---|---|
-| 1 | **Fotografias originais** (lista completa na seção abaixo) | JPG ou PNG, mínimo 1600px no lado maior, sem marca d'água, com autorização de uso de imagem dos clientes | `public/images/...` + campo `src` em `data/bonellos.ts` |
+| 1 | **Fotos do espaço e do processo** (lista abaixo — os 8 retratos já recebidos não cobrem recepção, salão, fachada, mãos do barbeiro nem prótese) | JPG ou PNG, mínimo 1600px no lado maior, sem marca d'água | `public/images/...` + campo `src` em `data/bonellos.ts` |
+| 1b | **Origem e autorização dos 8 retratos recebidos** (`public/images/trabalhos/`). Confirmar: são clientes reais fotografados na Bonellos? Há autorização de uso de imagem de cada um? O "antes e depois" é do mesmo cliente, sem retoque? Se alguma foto for gerada por IA ou banco de imagens, ela **não** pode ir ao ar como trabalho da casa — principalmente o antes e depois. | Sim/Não por foto | `gallery` e demais campos `src` em `data/bonellos.ts` |
 | 2 | **Confirmar o WhatsApp de agendamento.** O site usa (45) 98809-1053, que é o telefone da ficha do Google e o mesmo número divulgado com ícone de WhatsApp nos posts. Precisa confirmar que esse número recebe agendamentos (e não só currículos). | Sim/Não ou outro número | `business.phone` |
 | 3 | **Logotipo oficial em vetor.** O site usa uma recriação vetorial feita a partir do avatar do Instagram. | SVG, AI ou PDF vetorial | `components/brand/Logo.tsx` |
 | 4 | **Domínio final do site** (para SEO, Open Graph e sitemap) | ex.: `https://barbeariabonellos.com.br` | variável `NEXT_PUBLIC_SITE_URL` no deploy |
@@ -31,28 +32,34 @@ Todos os dados abaixo são editados em um único arquivo: `data/bonellos.ts`.
 - As 4 etapas da linha do tempo (Atendimento, Técnica, Personalização, Resultado) descrevem a experiência do cliente, não a história da empresa.
 - Paleta e tipografia (ver `docs/IDENTIDADE.md`).
 
-## 📷 Fotografias necessárias (17 arquivos)
+## 📷 Fotografias
 
-Sugestão de pasta e nome — basta salvar o arquivo e preencher `src` com o caminho.
+### Recebidas (05/12/2026 — `bonellos-8-portraits-individuais.zip`)
+
+| Arquivo | Onde aparece |
+|---|---|
+| `images/trabalhos/01-degrade-com-barba.webp` | Serviço Corte · Galeria |
+| `images/trabalhos/02-corte-texturizado-barba.webp` | Seção Experiência · Galeria |
+| `images/trabalhos/03-cabelo-ondulado-barba.webp` | Galeria |
+| `images/trabalhos/04-corte-classico-barba.webp` | Serviço Barba · Galeria |
+| `images/trabalhos/05-transformacao-antes-depois.webp` | Galeria ("Antes e depois") |
+| `images/trabalhos/06-corte-com-barba-grisalha.webp` | Linha do tempo 04 · Galeria |
+| `images/trabalhos/07-cabelo-cacheado-barba.webp` | Linha do tempo 03 · Galeria |
+| `images/trabalhos/08-corte-com-oculos-barba.webp` | Serviço Consultoria de imagem · Galeria |
+
+### Ainda faltam (10 arquivos)
 
 | Arquivo sugerido | Conteúdo | Proporção |
 |---|---|---|
 | `images/hero/cadeira.png` | Cadeira capitonê recortada, fundo transparente | livre (alta) |
-| `images/servicos/corte.jpg` | Corte finalizado, perfil ou três-quartos | 4:5 |
-| `images/servicos/barba.jpg` | Barba com toalha quente, cliente reclinado | 4:5 |
-| `images/servicos/consultoria.jpg` | Consultoria: profissional e cliente diante do espelho | 4:5 |
 | `images/servicos/protese.jpg` | Resultado de prótese capilar (com autorização) | 4:5 |
-| `images/editorial/experiencia.jpg` | Corte real em destaque — nuca/degradê em close, luz quente | 4:5 |
 | `images/editorial/diferencial.jpg` | Barbeiro em ação na cadeira capitonê, painel ripado ao fundo | 3:4 |
 | `images/etapas/01-atendimento.jpg` | Recepção com sofás capitonê e lustre | 4:5 |
 | `images/etapas/02-tecnica.jpg` | Mãos do barbeiro em close durante o corte | 4:5 |
-| `images/etapas/03-personalizacao.jpg` | Ajuste fino de barba ou acabamento com navalha | 4:5 |
-| `images/etapas/04-resultado.jpg` | Cliente finalizado diante do painel "Especialista em imagem masculina" | 4:5 |
 | `images/galeria/recepcao.jpg` | Recepção com sofás capitonê, lustre e balcão | 16:10 |
-| `images/galeria/cadeira.jpg` | Cadeira capitonê diante do painel amadeirado | 3:4 |
 | `images/galeria/painel.jpg` | Painel escuro com o letreiro | 16:10 |
-| `images/galeria/toalha.jpg` · `antes-depois.jpg` · `corte-perfil.jpg` | Barba com toalha · antes/depois · acabamento de perfil | 1:1 |
+| `images/galeria/toalha.jpg` | Barba com toalha quente | 1:1 |
 | `images/galeria/salao.jpg` | Salão com fileira de cadeiras e luz hexagonal | 3:4 |
 | `images/galeria/fachada.jpg` | Fachada com letreiro iluminado | 16:10 |
 
-Todas essas cenas existem no Instagram da barbearia; o ideal são os **arquivos originais** (não prints), em alta resolução. Enquanto faltarem, o site mostra espaços identificados como "Foto pendente" — eles não devem ir ao ar.
+As fotos do espaço já estão descritas em `galleryPending` (`data/bonellos.ts`): ao chegar, preencha `src` e mova o item para `gallery`. Enquanto faltarem, os espaços aparecem identificados como "Foto pendente" e não devem ir ao ar.

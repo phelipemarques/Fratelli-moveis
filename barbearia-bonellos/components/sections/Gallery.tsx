@@ -8,26 +8,12 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
 
-/** Proporção no mobile (2 colunas). */
-const MOBILE: Record<(typeof gallery)[number]["span"], string> = {
-  wide: "col-span-2 aspect-[16/10] md:aspect-auto",
-  tall: "col-span-1 aspect-[3/4] md:aspect-auto",
-  square: "col-span-1 aspect-square md:aspect-auto",
+/** Proporção de cada tile, conforme o formato da foto. */
+const RATIO: Record<(typeof gallery)[number]["span"], string> = {
+  tall: "aspect-[3/4]",
+  wide: "col-span-2 aspect-[16/10]",
+  square: "aspect-square",
 };
-/**
- * Composição editorial no desktop (grade de 12 colunas): três faixas
- * assimétricas. Itens extras adicionados no config entram automaticamente.
- */
-const DESKTOP = [
-  "md:col-[1/8] md:row-[1/4]",
-  "md:col-[8/13] md:row-[1/7]",
-  "md:col-[1/8] md:row-[4/7]",
-  "md:col-[1/5] md:row-[7/10]",
-  "md:col-[5/9] md:row-[7/10]",
-  "md:col-[9/13] md:row-[7/10]",
-  "md:col-[1/6] md:row-[10/16]",
-  "md:col-[6/13] md:row-[10/16]",
-];
 
 export function Gallery() {
   const root = useRef<HTMLElement>(null);
@@ -61,20 +47,21 @@ export function Gallery() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h2 id="galeria-title" className="text-[clamp(3.5rem,10vw,10rem)] text-bone">
             <span className="line-mask">
-              <span data-title-line>O espaço</span>
+              <span data-title-line>Cortes</span>
             </span>
             <span className="line-mask">
               <span data-title-line className="text-gold-light">
-                e o trabalho.
+                e barbas.
               </span>
             </span>
           </h2>
-          <p className="max-w-[38ch] pb-2 text-bone-dim">Do sofá da recepção ao acabamento na nuca. Toque em uma imagem para ampliar.</p>
+          <p className="max-w-[38ch] pb-2 text-bone-dim">Degradê, texturizado, cachos e barba desenhada. Toque em uma foto para ampliar.</p>
         </div>
 
-        <ul className="mt-14 grid grid-cols-2 gap-3 md:mt-20 md:auto-rows-[clamp(70px,8vw,124px)] md:grid-cols-12 md:gap-4">
+        {/* Colunas alternadas descem um pouco: ritmo de contato fotográfico. */}
+        <ul className="mt-14 grid grid-cols-2 gap-3 pb-10 md:mt-20 md:grid-cols-4 md:gap-5 md:pb-24">
           {gallery.map((g, i) => (
-            <li key={g.id} data-tile className={`relative ${MOBILE[g.span]} ${DESKTOP[i] ?? "md:col-span-4 md:row-span-3"}`}>
+            <li key={g.id} data-tile className={`relative ${RATIO[g.span]} even:translate-y-10 md:even:translate-y-24`}>
               <button
                 type="button"
                 onClick={(e) => open(i, e.currentTarget)}
@@ -86,7 +73,7 @@ export function Gallery() {
                   compact
                   className="h-full w-full"
                   innerClassName="transition-transform duration-[1200ms] ease-[var(--ease-signature)] group-hover:scale-[1.06] group-focus-visible:scale-[1.06]"
-                  sizes="(min-width:768px) 50vw, 50vw"
+                  sizes="(min-width:768px) 25vw, 50vw"
                 />
                 <span className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-end justify-between gap-3 bg-gradient-to-t from-ink/90 to-transparent p-4 pt-16 opacity-0 transition-[opacity,transform] duration-500 ease-[var(--ease-signature)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:hidden">
                   <span className="font-display text-2xl font-extrabold uppercase leading-none text-bone">{g.caption}</span>

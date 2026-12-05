@@ -1,6 +1,7 @@
 // Gera um único arquivo HTML autocontido (CSS, JS, fontes e ícone embutidos)
 // a partir do build de produção. Uso: npm run build && npm run build:html
 import { build } from "esbuild";
+import sharp from "sharp";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +34,8 @@ css = css.replace(/url\((?:"|')?(?:[./]|_next\/static\/)*media\/([^)"']+)(?:"|')
 const body = html
   .match(/<body[^>]*>([\s\S]*?)<\/body>/)[1]
   .replace(/<script[\s\S]*?<\/script>/g, "")
+  // Imagens do pré-render apontam para o otimizador do Next; o React as recria.
+  .replace(/<img[^>]*>/g, "")
   .replace(/<next-route-announcer[\s\S]*?<\/next-route-announcer>/g, "");
 
 // JS: a mesma página, empacotada para o navegador.
@@ -53,10 +56,17 @@ const js = await build({
   },
   loader: { ".css": "empty" },
 });
-const script = js.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+let script = js.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+
+// Fotos de public/images embutidas (reduzidas para 800px de largura).
+const imgPaths = [...new Set([...script.matchAll(/"(\/images\/[^"]+\.(?:webp|jpe?g|png|avif))"/g)].map((m) => m[1]))];
+for (const src of imgPaths) {
+  const buf = await sharp(join(root, "public", src)).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 72 }).toBuffer();
+  script = script.split(`"${src}"`).join(`"data:image/webp;base64,${buf.toString("base64")}"`);
+}
 
 if (/url\((?!data:)[^)]*\.woff2/.test(css)) throw new Error("Fonte não embutida no CSS");
 const out = `<!DOCTYPE html>${htmlOpen}<head>${head}<style>${css}</style></head><body><div id="root">${body}</div><script>${script}</script></body></html>`;
 mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, out);
-console.log(`HTML avulso gerado: ${outFile} (${(out.length / 1024).toFixed(0)} KB)`);
+console.log(`HTML avulso gerado: ${outFile} (${(out.length / 1024).toFixed(0)} KB, ${imgPaths.length} fotos embutidas)`);

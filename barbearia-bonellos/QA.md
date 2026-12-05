@@ -55,9 +55,19 @@ Data: 05/12/2026 · Build de produção (`next build` + `next start`) · Chromiu
 | Texto secundário da comanda com contraste 3,5:1 | Opacidade ajustada → ~6,9:1 |
 | Gradiente inferior escondia a base da cadeira | Gradiente reduzido |
 
+## Rodada 2 — 8 retratos recebidos (05/12/2026)
+
+- Fotos copiadas para `public/images/trabalhos/` (WebP 1504×2024, 170–270 KB) e ligadas em `data/bonellos.ts`: serviços Corte, Barba e Consultoria; seção Experiência; linha do tempo 03 e 04; galeria (8 retratos).
+- Galeria refeita para retratos 3:4: 4 colunas no desktop e 2 no mobile, colunas alternadas deslocadas. Título "Cortes e barbas." (as fotos do espaço ficam em `galleryPending` até chegarem).
+- HTML avulso: fotos embutidas reduzidas a 800px (WebP q72) — arquivo final ~1,7 MB.
+- Inspeção visual em 1440×900 e 390×844: serviços (hover), Experiência, linha do tempo (etapas 03 e 04), galeria. Console sem erros.
+- **Problema encontrado**: o título "PERSONALIZAÇÃO" invadia a foto na linha do tempo fixada (1440px). **Correção**: coluna de texto 3→4 colunas e título `clamp(2.2rem,3.4vw,3.6rem)`.
+- Testes automatizados: ver resultado da rodada no topo deste arquivo.
+
 ## Limitações conhecidas / não verificado
 
-- **Fotografias**: todas são espaços "Foto pendente"; o comportamento com fotos reais (peso, corte, `sizes`) só pode ser validado quando chegarem.
+- **Origem das fotos**: não é possível verificar pela imagem se os retratos são clientes reais fotografados na Bonellos nem se há autorização de uso de imagem — pendência 🔴 em `PENDENCIAS.md`.
+- **Fotos do espaço** (recepção, salão, fachada, mãos do barbeiro, prótese): continuam como "Foto pendente".
 - **Navegadores**: testado apenas em Chromium. Safari/iOS real e Firefox não foram testados.
 - **Lighthouse/Core Web Vitals**: não medidos (sem fotos reais o número não seria representativo).
 - **Leitor de tela real** (NVDA/VoiceOver): não testado; verificados papéis, rótulos, `aria-live` e foco via automação.
