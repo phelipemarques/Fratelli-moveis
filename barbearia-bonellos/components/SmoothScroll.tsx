@@ -1,0 +1,96 @@
+"use client";
+import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from "react";
+import Lenis from "lenis";
+import { gsap, ScrollTrigger } from "@/animations/gsap";
+import { getMotionProfile } from "@/lib/motion-env";
+
+type Ctx = {
+  scrollTo: (target: string | HTMLElement, offset?: number) => void;
+  /** Trava/destrava a rolagem da página (menus, lightbox, painel da comanda). */
+  setLocked: (locked: boolean) => void;
+};
+const ScrollCtx = createContext<Ctx>({ scrollTo: () => {}, setLocked: () => {} });
+export const useSmoothScroll = () => useContext(ScrollCtx);
+
+const NAV_OFFSET = -72;
+
+/**
+ * Lenis integrado ao ScrollTrigger por um único loop (gsap.ticker), sem
+ * requestAnimationFrame concorrente. Em "reduced" ou "lite" o scroll é nativo.
+ * Links de âncora (href="#id") são interceptados para usar o mesmo motor.
+ */
+export function SmoothScroll({ children }: { children: ReactNode }) {
+  const lenisRef = useRef<Lenis | null>(null);
+
+  useEffect(() => {
+    const profile = getMotionProfile();
+    if (profile !== "full") {
+      document.documentElement.dataset.motion = profile;
+      return;
+    }
+    document.documentElement.dataset.motion = "full";
+    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: false });
+    lenisRef.current = lenis;
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const scrollTo = useCallback((target: string | HTMLElement, offset = NAV_OFFSET) => {
+    const el = typeof target === "string" ? document.getElementById(target.replace(/^#/, "")) : target;
+    if (!el) return;
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(el, { offset, duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    } else {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const y = el.getBoundingClientRect().top + window.scrollY + offset;
+      window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+    }
+    // Move o foco para a seção (acessibilidade de teclado / leitores de tela).
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    el.focus({ preventScroll: true });
+    history.replaceState(null, "", `#${el.id}`);
+  }, []);
+
+  const setLocked = useCallback((locked: boolean) => {
+    const lenis = lenisRef.current;
+    if (locked) {
+      lenis?.stop();
+      document.documentElement.style.overflow = "hidden";
+    } else {
+      lenis?.start();
+      document.documentElement.style.overflow = "";
+    }
+  }, []);
+
+  // Intercepta cliques em âncoras internas.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!a) return;
+      const id = a.getAttribute("href")!.slice(1);
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      e.preventDefault();
+      scrollTo(el);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [scrollTo]);
+
+  // Recalcula gatilhos após fontes carregarem (alturas mudam).
+  useEffect(() => {
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  }, []);
+
+  return <ScrollCtx.Provider value={{ scrollTo, setLocked }}>{children}</ScrollCtx.Provider>;
+}

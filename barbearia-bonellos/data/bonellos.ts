@@ -1,0 +1,341 @@
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  BARBEARIA BONELLOS — CONFIGURAÇÃO CENTRAL DO SITE
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  Todo dado comercial do site sai DESTE arquivo. Para atualizar preço,
+ *  horário, link de agendamento, equipe ou fotos, edite apenas aqui.
+ *
+ *  Regra do projeto: nada é inventado. Cada informação tem a fonte anotada.
+ *  Campos com `null` ainda não foram confirmados pela barbearia — o site
+ *  sabe esconder ou tratar cada um deles com honestidade.
+ *
+ *  Fontes usadas (consultadas em 05/12/2026):
+ *   [IG]   instagram.com/barbearia_bonelloscascavel (perfil, bio e legendas)
+ *   [MAPS] Google Maps — ficha "BARBEARIA BONELLOS/CASCAVEL"
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+export type Media = {
+  /** Caminho em /public (ex.: "/images/servicos/corte.jpg"). `null` = foto ainda não enviada. */
+  src: string | null;
+  /** Texto alternativo da foto real. */
+  alt: string;
+  /** Descrição do que deve ser fotografado / enviado (aparece no espaço provisório). */
+  brief: string;
+  /** Proporção usada no layout, ex.: "4/5". */
+  ratio: string;
+};
+
+export type Service = {
+  id: string;
+  name: string;
+  /** Frase curta, exibida na faixa de serviços. */
+  short: string;
+  description: string;
+  /** Preço em reais. `null` = não confirmado → o site exibe "valor sob consulta". */
+  price: number | null;
+  /** Duração em minutos. `null` = não confirmada → não é exibida. */
+  durationMin: number | null;
+  icon: "corte" | "barba" | "consultoria" | "protese";
+  media: Media;
+  /** De onde veio a confirmação do serviço. */
+  source: string;
+};
+
+export type Professional = {
+  id: string;
+  name: string;
+  specialty: string | null;
+  media: Media;
+};
+
+// ─── Empresa ────────────────────────────────────────────────────────────────
+
+export const business = {
+  name: "Barbearia Bonellos",
+  legalNameOnMaps: "BARBEARIA BONELLOS/CASCAVEL", // [MAPS]
+  tagline: "Especialista em imagem masculina", // [IG] logotipo, painel interno e fachada
+  bio: "A barbearia referência em imagem masculina. Exclusividade, conforto e estilo.", // [IG] bio
+  /** Legenda real de post do ambiente. [IG] */
+  ambienceCaption: "Detalhes pensados para o seu conforto. Ambiente exclusivo, atendimento personalizado.",
+
+  address: {
+    street: "R. Manoel Ribas, 3081", // [MAPS]
+    reference: "Esquina com a Rua Recife", // [IG] post do curso de barbeiro (localização)
+    district: "Vila Tolentino", // [MAPS]
+    city: "Cascavel",
+    state: "PR",
+    zip: "85801-005", // [MAPS]
+    plusCode: "2GXH+CR Vila Tolentino, Cascavel - PR", // [MAPS]
+  },
+  /** Coordenadas extraídas da URL da ficha no Google Maps. [MAPS] */
+  geo: { lat: -24.951401, lng: -53.4704119 },
+
+  /**
+   * Telefone listado na ficha do Google Maps [MAPS]. O mesmo número aparece com
+   * ícone de WhatsApp nos posts do Instagram [IG].
+   * ⚠️ PENDENTE: a barbearia precisa confirmar que este é o canal de AGENDAMENTO.
+   */
+  phone: {
+    display: "(45) 98809-1053",
+    e164: "+5545988091053",
+    whatsapp: "5545988091053",
+  },
+
+  instagram: {
+    handle: "barbearia_bonelloscascavel",
+    url: "https://www.instagram.com/barbearia_bonelloscascavel/",
+  },
+
+  maps: {
+    /** Link oficial divulgado na bio do Instagram. [IG] */
+    shareUrl: "https://maps.app.goo.gl/oPRQ62y9wvteqqfF9",
+    directionsUrl:
+      "https://www.google.com/maps/dir/?api=1&destination=Barbearia+Bonellos%2C+R.+Manoel+Ribas%2C+3081+-+Vila+Tolentino%2C+Cascavel+-+PR",
+    embedUrl:
+      "https://www.google.com/maps?q=Barbearia+Bonellos,+R.+Manoel+Ribas,+3081+-+Vila+Tolentino,+Cascavel+-+PR&z=16&output=embed",
+  },
+
+  /** Avaliação pública no Google, conforme exibida na ficha. [MAPS] */
+  google: {
+    rating: 4.9,
+    count: 174,
+    checkedAt: "2026-12-05",
+    /** Trecho exibido pelo próprio Google como destaque da ficha. [MAPS] */
+    highlight: "Melhor barbearia de Cascavel, excelente atendimento e serviços.",
+  },
+
+  /**
+   * Horários. Só o sábado foi confirmado ("Aberto · Fecha 16:00" em 05/12/2026,
+   * um sábado). Os demais dias ficam `null` até a barbearia informar.
+   * ⚠️ PENDENTE: horário completo da semana.
+   */
+  hours: [
+    { day: "Segunda", value: null },
+    { day: "Terça", value: null },
+    { day: "Quarta", value: null },
+    { day: "Quinta", value: null },
+    { day: "Sexta", value: null },
+    { day: "Sábado", value: "Fecha às 16h" },
+    { day: "Domingo", value: null },
+  ] as { day: string; value: string | null }[],
+
+  booking: {
+    /**
+     * Link do agendamento on-line oficial (a ficha do Google mostra o botão
+     * "Agendar on-line", mas o link de destino não aparece no material).
+     * ⚠️ PENDENTE: informar a URL (AppBarber, Trinks, Booksy etc.).
+     * Enquanto for `null`, a finalização acontece pelo WhatsApp.
+     */
+    onlineUrl: null as string | null,
+    onlineProvider: null as string | null,
+  },
+
+  /** Domínio final do site (para SEO/Open Graph). ⚠️ PENDENTE. */
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+} as const;
+
+// ─── Serviços ───────────────────────────────────────────────────────────────
+// Serviços confirmados por publicações do próprio perfil [IG].
+// Preço e duração NÃO foram divulgados → `null`.
+
+export const services: Service[] = [
+  {
+    id: "corte",
+    name: "Corte",
+    short: "Desenho, acabamento e finalização.",
+    description:
+      "Corte masculino pensado para o seu formato de rosto e para a forma como você usa o cabelo no dia a dia.",
+    price: null,
+    durationMin: null,
+    icon: "corte",
+    media: {
+      src: null,
+      alt: "Corte masculino finalizado na Barbearia Bonellos",
+      brief: "Corte finalizado, perfil ou três-quartos, fundo do salão desfocado",
+      ratio: "4/5",
+    },
+    source: "[IG] diversos posts de corte; vaga de barbeiro pede 'conhecimento técnico em corte e barba'",
+  },
+  {
+    id: "barba",
+    name: "Barba",
+    short: "Alinhamento com toalha quente.",
+    description:
+      "Barba desenhada e alinhada, com toalha quente para preparar a pele antes da navalha.",
+    price: null,
+    durationMin: null,
+    icon: "barba",
+    media: {
+      src: null,
+      alt: "Cliente recebendo toalha quente antes da barba na Bonellos",
+      brief: "Barba com toalha quente, cliente reclinado na cadeira capitonê",
+      ratio: "4/5",
+    },
+    source: "[IG] posts de barba com toalha quente e 'antes e depois' de barba",
+  },
+  {
+    id: "consultoria",
+    name: "Consultoria de imagem",
+    short: "Visual pensado a partir de quem você é.",
+    description:
+      "Uma conversa guiada sobre corte, barba e estilo para chegar a um visual coerente com a sua rotina e a sua imagem.",
+    price: null,
+    durationMin: null,
+    icon: "consultoria",
+    media: {
+      src: null,
+      alt: "Consultoria de imagem masculina na Barbearia Bonellos",
+      brief: "Momento de conversa da consultoria, profissional e cliente diante do espelho",
+      ratio: "4/5",
+    },
+    source: "[IG] legenda 'consultoria de imagem' e hashtag #consultoriadeimagemeestilo",
+  },
+  {
+    id: "protese",
+    name: "Prótese capilar",
+    short: "Aplicação com acabamento natural.",
+    description:
+      "Aplicação de prótese capilar feita na barbearia, com corte de integração para um resultado discreto.",
+    price: null,
+    durationMin: null,
+    icon: "protese",
+    media: {
+      src: null,
+      alt: "Aplicação de prótese capilar na Barbearia Bonellos",
+      brief: "Resultado de prótese capilar (com autorização do cliente)",
+      ratio: "4/5",
+    },
+    source: "[IG] legenda 'consultoria de imagem e aplicação de prótese capilar'",
+  },
+];
+
+// ─── Equipe ─────────────────────────────────────────────────────────────────
+// Nenhum nome de profissional foi identificado no material → lista vazia.
+// Para adicionar, siga o exemplo comentado. Enquanto estiver vazia, o site
+// mostra "Sem preferência" no agendamento e não exibe cards de equipe.
+//
+// {
+//   id: "nome-sobrenome",
+//   name: "Nome Sobrenome",
+//   specialty: "Corte e barba",
+//   media: { src: "/images/equipe/nome.jpg", alt: "Retrato de Nome", brief: "Retrato", ratio: "3/4" },
+// },
+export const team: Professional[] = [];
+
+/**
+ * Vaga divulgada pela barbearia (post fixado no Instagram em dez/2026). [IG]
+ * Quando a seleção terminar, troque `active` para `false`.
+ */
+export const recruitment = {
+  active: true,
+  title: "Estamos selecionando barbeiros",
+  lead: "Mais do que uma vaga: a oportunidade de construir uma carreira de sucesso na barbearia.",
+  seeking: [
+    "Comprometimento e responsabilidade",
+    "Conhecimento técnico em corte e barba",
+    "Boa comunicação e apresentação",
+    "Vontade de aprender e evoluir",
+  ],
+  offering: [
+    "Estrutura de alto padrão",
+    "Treinamentos contínuos",
+    "Comissionamento progressivo",
+    "Suporte de gestão",
+    "Oportunidade real de crescimento",
+  ],
+  /** O próprio post orienta enviar currículo ou portfólio por este WhatsApp. [IG] */
+  whatsapp: "5545988091053",
+};
+
+// ─── Fotografias do site ────────────────────────────────────────────────────
+// Todas com `src: null` até a barbearia enviar os arquivos originais.
+// `brief` descreve exatamente qual foto real (vista no Instagram) deve entrar.
+
+export const heroMedia = {
+  /** PNG com fundo transparente da cadeira real. Se `null`, usa a ilustração vetorial. */
+  chairCutout: null as string | null,
+};
+
+export const editorialMedia: Record<string, Media> = {
+  experiencia: {
+    src: null,
+    alt: "Detalhe de corte finalizado na Bonellos",
+    brief: "Corte real em destaque — nuca ou degradê em close, luz quente",
+    ratio: "4/5",
+  },
+  diferencial: {
+    src: null,
+    alt: "Barbeiro da Bonellos trabalhando em um cliente",
+    brief: "Barbeiro em ação na cadeira capitonê, fundo com painel ripado",
+    ratio: "3/4",
+  },
+};
+
+export const timelineSteps = [
+  {
+    n: "01",
+    title: "Atendimento",
+    text: "Você chega, se acomoda e conversa com o barbeiro antes da primeira tesourada. É aqui que ele entende sua rotina e o que você quer transmitir.",
+    media: {
+      src: null,
+      alt: "Recepção da Barbearia Bonellos",
+      brief: "Recepção com sofás capitonê e lustre",
+      ratio: "4/5",
+    } as Media,
+  },
+  {
+    n: "02",
+    title: "Técnica",
+    text: "Tesoura, máquina e navalha a serviço de um desenho pensado para o seu rosto. Na barba, a toalha quente prepara a pele.",
+    media: {
+      src: null,
+      alt: "Barbeiro executando corte na Bonellos",
+      brief: "Mãos do barbeiro em close durante o corte",
+      ratio: "4/5",
+    } as Media,
+  },
+  {
+    n: "03",
+    title: "Personalização",
+    text: "Cada detalhe é ajustado ao seu estilo: o comprimento, o acabamento, o caimento da barba. Nada sai de um molde.",
+    media: {
+      src: null,
+      alt: "Ajuste de acabamento de barba",
+      brief: "Ajuste fino de barba ou acabamento com navalha",
+      ratio: "4/5",
+    } as Media,
+  },
+  {
+    n: "04",
+    title: "Resultado",
+    text: "Você se olha no espelho e reconhece a sua melhor versão. A imagem que você quer passar, pronta para a semana.",
+    media: {
+      src: null,
+      alt: "Cliente com visual finalizado na Bonellos",
+      brief: "Cliente finalizado, retrato com o painel 'Especialista em imagem masculina'",
+      ratio: "4/5",
+    } as Media,
+  },
+];
+
+export const gallery: (Media & { id: string; caption: string; span: "tall" | "wide" | "square" })[] = [
+  { id: "recepcao", caption: "Recepção", span: "wide", src: null, alt: "Recepção com sofás capitonê e lustre", brief: "Recepção com sofás capitonê, lustre e balcão", ratio: "16/10" },
+  { id: "cadeira", caption: "A cadeira", span: "tall", src: null, alt: "Cadeira de barbeiro em couro capitonê", brief: "Cadeira de barbeiro capitonê diante do painel amadeirado", ratio: "3/4" },
+  { id: "painel", caption: "Especialista em imagem masculina", span: "wide", src: null, alt: "Painel com a frase Especialista em imagem masculina", brief: "Painel escuro com o letreiro 'Especialista em imagem masculina'", ratio: "16/10" },
+  { id: "toalha", caption: "Barba com toalha quente", span: "square", src: null, alt: "Cliente com toalha quente antes da barba", brief: "Cliente reclinado com toalha quente", ratio: "1/1" },
+  { id: "antes-depois", caption: "Antes e depois", span: "square", src: null, alt: "Antes e depois de barba na Bonellos", brief: "Comparativo antes e depois de barba (com autorização)", ratio: "1/1" },
+  { id: "corte-perfil", caption: "Acabamento", span: "square", src: null, alt: "Corte masculino visto de perfil", brief: "Corte finalizado de perfil", ratio: "1/1" },
+  { id: "salao", caption: "Salão", span: "tall", src: null, alt: "Salão com cadeiras e iluminação em hexágonos", brief: "Salão com fileira de cadeiras e teto de luz hexagonal", ratio: "3/4" },
+  { id: "fachada", caption: "Fachada", span: "wide", src: null, alt: "Fachada da Barbearia Bonellos em Cascavel", brief: "Fachada com o letreiro iluminado ao entardecer", ratio: "16/10" },
+];
+
+export const marqueeWords = ["Bonellos", "Estilo", "Presença", "Identidade", "Precisão", "Imagem masculina"];
+
+export const navLinks = [
+  { id: "inicio", label: "Início" },
+  { id: "servicos", label: "Serviços" },
+  { id: "experiencia", label: "A experiência" },
+  { id: "galeria", label: "Galeria" },
+  { id: "localizacao", label: "Localização" },
+] as const;

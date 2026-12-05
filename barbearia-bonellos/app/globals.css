@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/* ─── Tokens Bonellos ─────────────────────────────────────────────────────
+   Preto quente (nunca #000), dourado como acabamento, off-white de papel,
+   marrom de madeira (painéis ripados) e ardósia (parede "Especialista em
+   imagem masculina"). */
+@theme {
+  --color-ink: #090806;
+  --color-ink-2: #11100d;
+  --color-ink-3: #1a1713;
+  --color-slate: #111716;
+  --color-gold: #c89b4a;
+  --color-gold-light: #e6c47c;
+  --color-gold-deep: #8d6526;
+  --color-bone: #f1ece2;
+  --color-bone-dim: #bdb5a8;
+  --color-mute: #8f877b;
+  --color-walnut: #4a3321;
+  --color-paper: #ede6d8;
+  --color-paper-ink: #1c1814;
+  --color-line: rgb(241 236 226 / 0.12);
+
+  --font-display: var(--font-bigshoulders), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-signature: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --breakpoint-xs: 380px;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-gold-deep) var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.88;
+    letter-spacing: -0.005em;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@layer components {
+  /* Rótulo editorial curto */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-gold-light);
+    letter-spacing: 0.02em;
+  }
+  .kicker::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  /* Textura ripada — eco dos painéis de madeira do salão */
+  .slats {
+    background-color: var(--color-ink-3);
+    background-image:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.38) 0 1px, transparent 1px 14px),
+      linear-gradient(180deg, rgb(74 51 33 / 0.35), rgb(9 8 6 / 0.6));
+  }
+
+  .media-placeholder {
+    background: var(--color-ink-3);
+    outline: 1px dashed rgb(200 155 74 / 0.35);
+    outline-offset: -10px;
+  }
+
+  /* Grão discreto sobre fundos escuros */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Máscara de linha para revelações */
+  .line-mask {
+    display: block;
+    overflow-x: visible;
+    overflow-y: clip;
+    padding-block: 0.16em 0.06em;
+    margin-block: -0.16em -0.06em;
+  }
+  .line-mask > * {
+    display: block;
+  }
+
+  /* Comanda em papel: borda serrilhada */
+  .ticket-edge {
+    --tooth: 10px;
+    -webkit-mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+  }
+}
+
+/* Estados iniciais só quando JS e movimento completo estão ativos — sem JS,
+   ou com movimento reduzido, todo conteúdo aparece normalmente. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-intro-hide] {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
