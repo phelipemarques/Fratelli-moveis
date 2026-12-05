@@ -105,7 +105,7 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
         onSubmit={submit}
         noValidate
         aria-labelledby={`${uid}-title`}
-        className={`ticket-edge relative bg-paper px-5 pb-10 pt-6 text-paper-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] md:px-6 ${variant === "aside" ? "rounded-t-md" : "rounded-t-2xl"}`}
+        className={`ticket-edge relative bg-paper px-5 pb-10 text-paper-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] md:px-6 ${variant === "aside" ? "rounded-t-md pt-6" : "rounded-t-2xl pt-1"}`}
       >
         <header className="flex items-start justify-between gap-4 border-b-2 border-paper-ink pb-4">
           <div>

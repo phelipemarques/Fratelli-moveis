@@ -298,9 +298,9 @@ function MobileComanda({ visible }: { visible: boolean }) {
             className="absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-paper pb-[env(safe-area-inset-bottom)] shadow-[0_-30px_60px_-20px_rgba(0,0,0,0.85)]"
             data-lenis-prevent
           >
-            <div className="sticky top-0 z-10 flex justify-center bg-paper pt-2">
+            <div className="sticky top-0 z-10 flex h-14 justify-center bg-paper pt-2">
               <span className="h-1.5 w-12 rounded-full bg-paper-ink/20" aria-hidden="true" />
-              <button type="button" onClick={close} className="absolute right-3 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-paper-ink hover:bg-paper-ink/10">
+              <button type="button" onClick={close} className="absolute right-3 top-1.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-paper-ink hover:bg-paper-ink/10">
                 <span className="sr-only">Fechar comanda</span>
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

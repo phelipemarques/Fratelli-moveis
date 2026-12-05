@@ -289,6 +289,13 @@ for (const [w, h] of WIDTHS) {
     return hit ? (hit.textContent ?? "").trim().slice(0, 30) : "";
   });
   check(`Hero: cadeira não cobre o texto em ${w}×${h}`, overlap === "", overlap);
+  // Header fixo: nenhum controle sai da tela (o teste de rolagem horizontal não pega elementos fixos).
+  const offHeader = await page.evaluate(() =>
+    [...document.querySelectorAll("header a, header button")]
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width > 0 && (r.right > document.documentElement.clientWidth + 0.5 || r.left < -0.5)).length,
+  );
+  check(`Header: logo e botões dentro da tela em ${w}×${h}`, offHeader === 0, `${offHeader} fora`);
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < total; y += h) {
     await page.evaluate((yy) => window.scrollTo(0, yy), y);
@@ -364,6 +371,14 @@ for (const [w, h] of WIDTHS) {
   check("Painel: Tab fica preso no painel", await sheet.evaluate((d) => d.contains(document.activeElement)));
   const sb = await sheet.boundingBox();
   check("Painel inteiro dentro da tela", sb.y >= 0 && sb.y + sb.height <= 844 + 1 && sb.x >= 0 && sb.width <= 390, `y=${Math.round(sb.y)} h=${Math.round(sb.height)}`);
+  const closeHit = await page.evaluate(() => {
+    const d = document.querySelector('[role="dialog"][aria-label="Sua comanda"]');
+    const btn = [...(d?.querySelectorAll("button") ?? [])].find((b) => b.textContent?.includes("Fechar comanda"))?.getBoundingClientRect();
+    const head = d?.querySelector("form header")?.getBoundingClientRect();
+    if (!btn || !head) return "não encontrado";
+    return btn.bottom <= head.top + 1 ? "" : `botão até ${Math.round(btn.bottom)}px, cabeçalho em ${Math.round(head.top)}px`;
+  });
+  check("Painel: botão fechar não se sobrepõe ao cabeçalho da comanda", closeHit === "", closeHit);
   check("Painel: fundo escurecido e rolagem da página bloqueada", (await page.evaluate(() => document.documentElement.style.overflow)) === "hidden");
   const tgt = await page.$$eval('[role="dialog"] button, [role="dialog"] label:has(input[type="radio"]), [role="dialog"] input:not([type="radio"]), [role="dialog"] textarea', (els) => els.filter((e) => e.getBoundingClientRect().height > 0).map((e) => Math.round(e.getBoundingClientRect().height)));
   check("Áreas de toque ≥ 36px no painel (botões, opções e campos)", tgt.every((x) => x >= 36), `menor=${Math.min(...tgt)}px`);

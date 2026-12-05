@@ -118,7 +118,7 @@ export function Navbar() {
         scrolled ? "border-b border-line bg-ink/75 backdrop-blur-xl" : "border-b border-transparent bg-transparent"
       }`}
     >
-      <nav aria-label="Principal" className={`mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-5 transition-[height] duration-500 md:px-10 ${scrolled ? "h-16" : "h-20"}`}>
+      <nav aria-label="Principal" className={`mx-auto flex max-w-[1600px] items-center justify-between gap-6 px-5 transition-[height] duration-500 max-[359px]:gap-3 max-[359px]:px-4 md:px-10 ${scrolled ? "h-16" : "h-20"}`}>
         <a href="#inicio" className="shrink-0" aria-label="Barbearia Bonellos — voltar ao início">
           <LogoLockup />
         </a>
@@ -148,7 +148,7 @@ export function Navbar() {
           </span>
         </ul>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-[359px]:gap-1">
           <span className="hidden sm:block">
             <ButtonLink href="#agendar" size="sm" icon={count ? <CountBadge n={count} /> : undefined}>
               Agendar horário
@@ -159,14 +159,14 @@ export function Navbar() {
             href={`https://wa.me/${business.phone.whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-bone transition-colors hover:border-gold hover:text-gold-light sm:hidden"
+            className="inline-flex h-11 w-11 max-[359px]:h-10 max-[359px]:w-10 items-center justify-center rounded-full border border-line text-bone transition-colors hover:border-gold hover:text-gold-light sm:hidden"
             aria-label="Falar no WhatsApp (abre em nova aba)"
           >
             <WhatsAppIcon className="h-[18px] w-[18px]" />
           </a>
           <a
             href="#agendar"
-            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-bone sm:hidden"
+            className="relative inline-flex h-11 w-11 max-[359px]:h-10 max-[359px]:w-10 items-center justify-center rounded-full border border-line text-bone sm:hidden"
             aria-label={count ? `Ir para a comanda — ${count} serviço(s)` : "Ir para o agendamento"}
           >
             <ReceiptText className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function Navbar() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="menu-mobile"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-bone transition-colors hover:border-gold hover:text-gold-light lg:hidden"
+            className="inline-flex h-11 w-11 max-[359px]:h-10 max-[359px]:w-10 items-center justify-center rounded-full border border-line text-bone transition-colors hover:border-gold hover:text-gold-light lg:hidden"
           >
             <span className="sr-only">{open ? "Fechar menu" : "Abrir menu"}</span>
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
