@@ -373,6 +373,7 @@ for (const [w, h] of WIDTHS) {
   check("Painel inteiro dentro da tela", sb.y >= 0 && sb.y + sb.height <= 844 + 1 && sb.x >= 0 && sb.width <= 390, `y=${Math.round(sb.y)} h=${Math.round(sb.height)}`);
   const closeHit = await page.evaluate(() => {
     const d = document.querySelector('[role="dialog"][aria-label="Sua comanda"]');
+    if (d) d.scrollTop = 0; // mede no estado em que o painel abre (topo)
     const btn = [...(d?.querySelectorAll("button") ?? [])].find((b) => b.textContent?.includes("Fechar comanda"))?.getBoundingClientRect();
     const head = d?.querySelector("form header")?.getBoundingClientRect();
     if (!btn || !head) return "não encontrado";

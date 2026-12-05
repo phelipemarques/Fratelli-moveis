@@ -22,7 +22,11 @@ export function Timeline() {
     const p = pin.current;
     if (!p) return;
     const t = i === 0 ? 0 : Math.min(p.duration, i + 0.05);
-    scrollToY(p.st.start + (p.st.end - p.st.start) * (t / p.duration) + 2);
+    // Início lido do DOM no clique (o pin-spacer envolve a seção fixada): o valor
+    // guardado pelo ScrollTrigger fica defasado se algo acima mudar de altura.
+    const box = root.current?.parentElement ?? root.current;
+    const start = box ? box.getBoundingClientRect().top + window.scrollY : p.st.start;
+    scrollToY(start + (p.st.end - p.st.start) * (t / p.duration) + 2);
   };
 
   const ready = useIdleReady(root, "(min-width: 1024px) and (min-height: 640px)");
