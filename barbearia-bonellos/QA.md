@@ -128,7 +128,7 @@ Uma execução anterior, antes da correção do logo, deu 67 de desempenho no ce
 
 ### Inspeção visual
 
-Capturas em `screenshots/v2/` nas 8 larguras (`{largura}-{n}.jpg`: 1 hero, 2 serviços, 3 agendamento, 4 galeria, 5 avaliações, 6 rodapé).
+Capturas da V2 (substituídas pelas de `screenshots/v3/`) nas 8 larguras (`{largura}-{n}.jpg`: 1 hero, 2 serviços, 3 agendamento, 4 galeria, 5 avaliações, 6 rodapé).
 
 **Problema encontrado na inspeção:** em 320 px, o "4,9" gigante alargava a grade da seção Avaliações, e o total de avaliações, a data e a citação ficavam cortados à direita. O teste de overflow não pegava porque a seção tem `overflow-hidden`. **Correção:** `min-w-0` nas colunas, número e citação com mínimo menor, estrelas 20 px no celular. Foi criada a verificação "Nenhum texto cortado na lateral", que detectava o problema na build antiga e passa na nova.
 
@@ -137,12 +137,111 @@ Capturas em `screenshots/v2/` nas 8 larguras (`{largura}-{n}.jpg`: 1 hero, 2 ser
 - Sem `NEXT_PUBLIC_SITE_URL`: nenhuma URL absoluta é emitida (canonical, `og:url`, `og:image`, `twitter:image`, sitemap vazio, robots sem linha `Sitemap`, Schema sem `url`/`image`). Os títulos, as descrições, `og:title`, `og:description` e `twitter:card` continuam presentes.
 - Schema `BarberShop` único na página, sem `openingHoursSpecification` (nenhum dia tem abertura e fechamento confirmados).
 
+## Rodada V3 — Reconstrutor 3.0 (05/12/2026)
+
+Mesma base visual da V2: nenhuma seção, cor, tipografia ou animação aprovada foi trocada. Backup da V2 na tag local `backup/bonellos-v2` (commit `d4b8a5f`).
+
+**Metodologia.** Build de produção (`next build` + `next start -p 3200`) num contêiner Linux, Chromium headless (Playwright). A prévia estática é testada direto do disco (`file://…/standalone/barbearia-bonellos/index.html`), sem servidor. Lighthouse 13 pela linha de comando, no perfil padrão de celular (Moto G emulado, CPU 4× mais lenta, 4G lento simulado) e no `--preset=desktop`. Foram 3 execuções da home no celular, 2 no desktop e 1 de cada perfil em `/trabalhe-conosco`. O servidor é local, sem CDN e sem compressão de borda: são **dados de laboratório**, não dados de campo (CrUX).
+
+### Resultado
+
+| Verificação | Resultado |
+|---|---|
+| `tsc --noEmit` | ✓ sem erros |
+| `npm run build` | ✓ sem erros. Um aviso proposital: `NEXT_PUBLIC_SITE_URL não definido` (domínio pendente) |
+| `npm run build:html` (prévia em pasta) | ✓ index.html 142 KB, app.js 476 KB, 7 fotos × 3 larguras WebP (1,1 MB), 2 fontes, zip 1,4 MB. O script confere links locais, ausência de base64 e de `localhost` |
+| `tests/e2e.mjs` no servidor de produção | ✓ **132/132** |
+| `tests/e2e.mjs` na prévia `file://` | ✓ **132/132** |
+| axe-core 4.14 (WCAG 2.0/2.1/2.2 A e AA + boas práticas) | ✓ **0 violações** em home desktop, home celular, menu celular, painel da comanda, lightbox e Trabalhe conosco. "A revisar": `color-contrast` em textos sobre foto ou gradiente, que o axe não calcula sozinho; os pares da paleta passam AA (texto ≥ 4,5:1) |
+
+### Lighthouse 13 (laboratório, servidor local)
+
+| Página / perfil | Execução | Desempenho | Acessib. | Boas práticas | SEO | Agentes | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `/` celular | 1 | **84** | 100 | 100 | 100 | 100 | 0,9 s | 3,1 s | 390 ms | 0 |
+| `/` celular | 2 | **81** | 100 | 100 | 100 | 100 | 0,9 s | 3,2 s | 480 ms | 0 |
+| `/` celular | 3 | **83** | 100 | 100 | 100 | 100 | 0,9 s | 3,1 s | 440 ms | 0 |
+| `/` desktop | 1 | **100** | 100 | 100 | 100 | 100 | 0,3 s | 0,7 s | 20 ms | 0 |
+| `/` desktop | 2 | **100** | 100 | 100 | 100 | 100 | 0,3 s | 0,7 s | 20 ms | 0 |
+| `/trabalhe-conosco` celular | 1 | 95 | 100 | 100 | 100 | 100 | 0,8 s | 0,8 s | 250 ms | 0 |
+| `/trabalhe-conosco` desktop | 1 | 100 | 100 | 100 | 100 | 100 | 0,2 s | 0,2 s | 10 ms | 0 |
+
+Comparação com a V2 (mesmo método): home no celular 73 → 81–84; home no desktop 97 → 100; TBT no celular 770 ms → 390–480 ms; LCP no celular 3,4 s → 3,1–3,2 s.
+
+**Core Web Vitals (laboratório):**
+- **CLS 0** em todas as execuções. Meta de 0,1 atingida.
+- **TBT** (indicador de laboratório para o INP): no celular caiu de 770 ms (V2) para 390–480 ms. No desktop fica em 20 ms. O INP real só se mede em campo, com o site publicado.
+- **LCP no celular: 3,1–3,2 s. A meta de 2,5 s não foi atingida.** O elemento LCP é o texto do hero, que aparece depois da intro animada do símbolo e só é revelado quando o JavaScript executa. Encurtar a intro foi testado nesta rodada e não mudou o LCP de laboratório (3,2 s antes e depois), por isso a alteração foi desfeita: a intro aprovada continua igual. Para chegar a 2,5 s seria preciso mostrar o texto do hero sem esperar o JS, o que muda a abertura cinematográfica. Fica como decisão da Bonellos (ver PENDENCIAS). No desktop o LCP é 0,7 s.
+
+**O que mudou o desempenho:** as animações das seções abaixo da dobra eram montadas todas juntas logo após a carga, numa tarefa longa de ~790 ms (CPU 4×). Agora `hooks/useIdleReady.ts` libera uma seção por vez, cada uma num momento ocioso do navegador. Nenhuma animação mudou; o bloqueio total caiu pela metade. Desempenho no celular: 73 (V2) → 81–84.
+
+### O que o teste automatizado cobre (132 verificações)
+
+Novas na V3, além das 88 da V2:
+- **SEO no `<head>`:** description, robots, `og:title`, `twitter:card` e favicon. Um único JSON-LD. canonical e `og:image` absolutos ou ausentes, nunca relativos ou inventados.
+- **Menu desktop:** os 5 links rolam até a seção certa.
+- **Comanda:**
+  - O nome acessível do botão começa pelo texto visível (WCAG 2.5.3).
+  - Erro do nome com `aria-invalid` e `aria-describedby`, e foco no campo.
+  - "Sem preferência" marcada por padrão.
+  - Preferência de horário por clique e por setas do teclado.
+- **Mensagem do WhatsApp:**
+  - Nome com caracteres especiais (`João D'Ávila & Cia #1`) e observação com `?`, `%` e `+`.
+  - Linhas exatas: nome, serviços, profissional, dia desejado, preferência de horário e observações.
+  - Codificação da URL conferida.
+  - Nenhuma frase de "horário reservado".
+  - Nenhuma mensagem real é enviada: o teste intercepta a abertura da janela e só lê a URL.
+- **Lightbox:**
+  - Foco inicial dentro e Tab preso.
+  - Rolagem da página bloqueada e liberada ao fechar.
+  - alt "Ilustração: …" e selo "Imagem ilustrativa" visível.
+  - Miniaturas com alt vazio (o botão já tem nome) e botões anterior/próxima.
+  - Em 320×568, inteira dentro da tela.
+- **Painel da comanda (celular):**
+  - Foco inicial e Tab preso.
+  - Inteiro dentro da tela, fundo escurecido e rolagem bloqueada.
+  - ESC devolve o foco à barra.
+  - A barra não cobre o fim do rodapé.
+- **8 larguras:** nenhuma imagem deformada (proporção natural × renderizada).
+- **Navegação:** o link "Trabalhe conosco" do rodapé abre a página (sem link quebrado). O bloco "Leve sua referência" da galeria leva ao agendamento.
+- **Só teclado:** Enter adiciona serviço, Enter abre a galeria, Enter no formulário envia a comanda.
+- **axe** dentro do teste: home, lightbox aberta, painel da comanda no celular e Trabalhe conosco.
+
+### Inspeção visual
+
+Capturas em `screenshots/v3/`, feitas depois da hidratação e de percorrer a página: `{largura}-{seção}.jpg` nas 8 larguras (01 hero … 10 rodapé), mais lightbox (1440, 390, 320), barra e painel da comanda e menu (390, 320). As 98 imagens foram revisadas seção por seção em folhas de contato.
+
+- Sem rolagem horizontal, texto cortado, imagem deformada, botão sobreposto ou modal fora da tela.
+- A sobreposição título × foto na Experiência e cadeira × "BONELLOS" no hero é a composição editorial aprovada. Nenhum texto fica ilegível.
+- Na captura `768-04-experiencia` a barra "Sua comanda" aparece porque a captura para exatamente na borda entre Agendamento e Experiência: o navegador ainda conta a seção de agendamento como visível. Conferido: 2 px abaixo, a barra some. Não é defeito de uso.
+
+### Problemas encontrados e corrigidos na V3
+
+| Problema | Como apareceu | Correção |
+|---|---|---|
+| Lista "Endereço/Horário" com `dt`/`dd` fora da estrutura válida | axe (`dlitem`, `definition-list`) | Cada par num `div` em grade; rótulo "Endereço" só para leitor de tela |
+| Nome acessível do botão "Adicionar" não começava pelo texto visível | axe (`label-content-name-mismatch`) | `aria-label` começa pelo texto visível ("Na comanda: remover Barba") |
+| Barra da comanda escondida continuava focável pelo Tab | teste de teclado | `inert` enquanto a barra não aparece |
+| Foco não voltava para a barra após ESC no painel | teste de foco | foco devolvido no quadro seguinte, depois que a barra deixa de ser `inert` |
+| Miniaturas da lightbox liam a mesma descrição duas vezes | revisão de acessibilidade | miniatura com `alt=""`; o botão já é nomeado |
+| Fotos embutidas em base64 no JS da prévia (≈1,7 MB num arquivo) | requisito V3 | prévia em pasta, fotos WebP 480/800/1200 com `srcset`, `loading="lazy"` e `decoding="async"` |
+| Tarefa longa de ~790 ms após a carga no celular | Lighthouse (TBT) | fila de montagem das animações (`useIdleReady`) |
+| Galeria com 7 imagens deixava um buraco no fim da grade | inspeção de capturas | bloco "Leve sua referência" fecha a grade e leva ao agendamento; tamanhos por container query, para caber nos ~150 px do celular de 320 px |
+| Lightbox passava da altura da tela em 320×568 | teste "Lightbox inteira dentro da tela" | imagem limitada a 70% da altura da tela; legenda dentro de `figure` |
+| Diferenciais "Estrutura de alto padrão" e "Treinamentos contínuos" vinham do anúncio de vagas | auditoria de conteúdo | fora do site até a Bonellos confirmar (`differentials[].confirmed`) |
+| Prótese capilar descrita com promessa de resultado ("acabamento natural") | auditoria de conteúdo | texto neutro: aplicação feita na barbearia, detalhes combinados no atendimento |
+| alt da cadeira afirmava "couro" sem confirmação | auditoria de conteúdo | "Cadeira de barbeiro capitonê" |
+| JSON-LD podia quebrar com `<` num texto | revisão de segurança | `<` escapado como `<` |
+
+
 ## Limitações conhecidas / não verificado
 
 - **Fotos**: os 8 retratos recebidos são ilustrações por IA. No site aparecem como "Inspirações" com selo e aviso; o "antes e depois" foi retirado. Pendência 🔴 em `PENDENCIAS.md`.
 - **Fotos do espaço** (recepção, salão, fachada, mãos do barbeiro, prótese): continuam faltando. Aparecem como bloco escuro decorativo, sem texto técnico.
 - **Navegadores**: testado apenas em Chromium. Safari/iOS real e Firefox não foram testados.
 - **Core Web Vitals de campo**: não medidos (site não publicado). Lighthouse é medição de laboratório em servidor local.
+- **LCP no celular** (laboratório 3,1–3,2 s) acima da meta de 2,5 s, por causa da intro do hero. Decisão pendente da Bonellos (`PENDENCIAS.md` 12c).
+- **INP**: só existe em campo. O laboratório mede o TBT (390–480 ms no celular emulado).
 - **Leitor de tela real** (NVDA/VoiceOver): não testado; verificados papéis, rótulos, `aria-live` e foco via automação.
 - **WhatsApp**: verificado o link gerado e o texto; a abertura no app e a chegada da mensagem não foram testadas.
 - **Modo "lite"** (aparelhos modestos / economia de dados): lógica implementada em `lib/motion-env.ts`, não exercitada por teste automatizado.
