@@ -1,31 +1,44 @@
-// Gera o site em HTML avulso (sem servidor) a partir do build de produção:
-//   standalone/barbearia-bonellos.html                   — página inicial (CSS, JS, fontes e fotos embutidos)
-//   standalone/barbearia-bonellos-trabalhe-conosco.html  — página de vagas (estática, sem JS)
-// Uso: npm run build && npm run build:html
+// Gera a PRÉVIA ESTÁTICA do site a partir do build de produção — abre sem servidor
+// (duplo clique em index.html) e pode ser enviada como .zip:
 //
-// Cada foto é embutida UMA vez (mapa window.__BONELLOS_IMG), reduzida a 720px.
-// Para publicar, use o build do Next: imagens em arquivos separados, AVIF/WebP,
-// lazy loading e cache — o HTML avulso serve para enviar a prévia.
+//   standalone/barbearia-bonellos/
+//     index.html                 página inicial (pré-render + app React)
+//     trabalhe-conosco.html      página de vagas (estática, sem JS)
+//     assets/home.css · careers.css · app.js · icon.svg · fonts/*.woff2
+//     images/<pasta>/<foto>-{480,800,1200}.webp   fotos em arquivos, com srcset
+//     images/social/og-bonellos.jpg
+//   standalone/barbearia-bonellos-previa.zip
+//
+// Nenhuma foto vai dentro do JavaScript: o app recebe só um manifesto pequeno
+// (larguras e proporção) e o <img> usa srcset/sizes, lazy loading e decoding async.
+// Para publicar, use o build do Next (otimizador AVIF/WebP, cache e SEO completos).
+// Uso: npm run build && npm run build:html
 import { build } from "esbuild";
 import sharp from "sharp";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, resolve, basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nextDir = join(root, ".next");
-const outDir = join(root, "standalone");
-const FILES = { "/": "barbearia-bonellos.html", "/trabalhe-conosco": "barbearia-bonellos-trabalhe-conosco.html" };
-const b64 = (file) => readFileSync(file).toString("base64");
-const linkFor = (route, hash = "") => `./${FILES[route]}${hash}`;
+const standalone = join(root, "standalone");
+const site = join(standalone, "barbearia-bonellos");
+const PAGES = { "/": "index.html", "/trabalhe-conosco": "trabalhe-conosco.html" };
+const WIDTHS = [480, 800, 1200];
+
+rmSync(site, { recursive: true, force: true });
+for (const f of readdirSync(standalone, { withFileTypes: true })) if (f.isFile()) rmSync(join(standalone, f.name)); // versões antigas (arquivo único)
+mkdirSync(join(site, "assets/fonts"), { recursive: true });
 
 /** Reescreve links internos ("/", "/#secao", "/trabalhe-conosco") para os arquivos locais. */
 const rewriteLinks = (html) =>
   html
-    .replace(/href="\/trabalhe-conosco"/g, `href="${linkFor("/trabalhe-conosco")}"`)
-    .replace(/href="\/(#[^"]*)?"/g, (_, hash = "") => `href="${linkFor("/", hash)}"`);
+    .replace(/href="\/trabalhe-conosco"/g, `href="./${PAGES["/trabalhe-conosco"]}"`)
+    .replace(/href="\/(#[^"]*)?"/g, (_, hash = "") => `href="./${PAGES["/"]}${hash}"`);
 
-function shell(route) {
+const fonts = new Set();
+function shell(route, cssName) {
   const html = readFileSync(join(nextDir, "server/app", route === "/" ? "index.html" : `${route.slice(1)}.html`), "utf8");
   const htmlOpen = html.match(/<html[^>]*>/)[0];
   let head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
@@ -35,20 +48,25 @@ function shell(route) {
     .replace(/<script[^>]*src="[^"]*"[^>]*><\/script>/g, "")
     .replace(/<meta property="og:(?:url|image[^"]*)"[^>]*\/?>/g, "")
     .replace(/<meta name="twitter:image[^"]*"[^>]*\/?>/g, "")
-    .replace(/<link rel="icon"[^>]*\/?>/, `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${b64(join(root, "app/icon.svg"))}"/>`);
+    .replace(/<link rel="icon"[^>]*\/?>/, `<link rel="icon" type="image/svg+xml" href="./assets/icon.svg"/>`);
   let css = cssHrefs.map((h) => readFileSync(join(nextDir, h.replace(/^\/_next\//, "")), "utf8")).join("\n");
-  css = css.replace(/url\((?:"|')?(?:[./]|_next\/static\/)*media\/([^)"']+)(?:"|')?\)/g, (_, f) => `url(data:font/woff2;base64,${b64(join(nextDir, "static/media", f))})`);
-  if (/url\((?!data:)[^)]*\.woff2/.test(css)) throw new Error("Fonte não embutida no CSS");
+  css = css.replace(/url\((?:"|')?(?:[./]|_next\/static\/)*media\/([^)"']+)(?:"|')?\)/g, (_, f) => {
+    fonts.add(f);
+    return `url(./fonts/${f})`;
+  });
+  if (/url\((?!\.\/fonts\/|data:)[^)]*\.woff2/.test(css)) throw new Error("Fonte com caminho não resolvido no CSS");
+  writeFileSync(join(site, "assets", cssName), css);
+  head += `<link rel="stylesheet" href="./assets/${cssName}"/>`;
   const body = html
     .match(/<body[^>]*>([\s\S]*?)<\/body>/)[1]
     .replace(/<script[\s\S]*?<\/script>/g, "")
-    .replace(/<img[^>]*>/g, "") // imagens do pré-render apontam para o otimizador do Next
+    .replace(/<img[^>]*>/g, "") // o pré-render aponta para o otimizador do Next; o app recria as imagens
     .replace(/<next-route-announcer[\s\S]*?<\/next-route-announcer>/g, "");
-  return { htmlOpen, head, css, body: rewriteLinks(body) };
+  return { htmlOpen, head, body: rewriteLinks(body) };
 }
 
-// ── Página inicial: pré-render para a 1ª pintura + a mesma app empacotada ──
-const home = shell("/");
+// ── Página inicial ──────────────────────────────────────────────────────────
+const home = shell("/", "home.css");
 const js = await build({
   entryPoints: [join(root, "scripts/standalone/entry.tsx")],
   bundle: true,
@@ -67,28 +85,58 @@ const js = await build({
   },
   loader: { ".css": "empty" },
 });
-let script = js.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
-script = script.replace(/"\/trabalhe-conosco"/g, JSON.stringify(linkFor("/trabalhe-conosco")));
+let script = js.outputFiles[0].text;
+script = script.replace(/"\/trabalhe-conosco"/g, JSON.stringify(`./${PAGES["/trabalhe-conosco"]}`));
 
-// Fotos: cada arquivo vira UMA entrada no mapa; o bundle passa a referenciá-la.
+// Fotos: arquivos WebP em 3 larguras + manifesto (larguras e proporção) para o <img>.
 const imgPaths = [...new Set([...script.matchAll(/"(\/images\/[^"]+\.(?:webp|jpe?g|png|avif))"/g)].map((m) => m[1]))];
-const images = {};
+const manifest = {};
+let imgBytes = 0;
 for (const src of imgPaths) {
-  const buf = await sharp(join(root, "public", src)).resize({ width: 720, withoutEnlargement: true }).webp({ quality: 70 }).toBuffer();
-  images[src] = `data:image/webp;base64,${buf.toString("base64")}`;
-  script = script.split(`"${src}"`).join(`__BONELLOS_IMG[${JSON.stringify(src)}]`);
+  const input = join(root, "public", src);
+  const meta = await sharp(input).metadata();
+  const dir = dirname(src).replace(/^\//, "");
+  const name = basename(src, extname(src));
+  mkdirSync(join(site, dir), { recursive: true });
+  const widths = WIDTHS.filter((w) => w <= meta.width);
+  for (const w of widths) {
+    const out = join(site, dir, `${name}-${w}.webp`);
+    await sharp(input).resize({ width: w }).webp({ quality: w <= 480 ? 72 : 70, effort: 5 }).toFile(out);
+    imgBytes += statSync(out).size;
+  }
+  manifest[src] = { base: `./${dir}/${name}`, widths, width: meta.width, height: meta.height };
 }
-const imgScript = `<script>window.__BONELLOS_IMG=${JSON.stringify(images)}</script>`;
+writeFileSync(join(site, "assets/app.js"), script);
+const manifestTag = `<script>window.__BONELLOS_IMG=${JSON.stringify(manifest)}</script>`;
+writeFileSync(
+  join(site, PAGES["/"]),
+  `<!DOCTYPE html>${home.htmlOpen}<head>${home.head}</head><body><div id="root">${home.body}</div>${manifestTag}<script src="./assets/app.js" defer></script></body></html>`,
+);
 
-const homeHtml = `<!DOCTYPE html>${home.htmlOpen}<head>${home.head}<style>${home.css}</style></head><body><div id="root">${home.body}</div>${imgScript}<script>${script}</script></body></html>`;
+// ── Trabalhe conosco: estática, sem JavaScript ─────────────────────────────
+const careers = shell("/trabalhe-conosco", "careers.css");
+writeFileSync(join(site, PAGES["/trabalhe-conosco"]), `<!DOCTYPE html>${careers.htmlOpen}<head>${careers.head}</head><body>${careers.body}</body></html>`);
 
-// ── Trabalhe conosco: página estática, não precisa de JavaScript ──
-const careers = shell("/trabalhe-conosco");
-const careersHtml = `<!DOCTYPE html>${careers.htmlOpen}<head>${careers.head}<style>${careers.css}</style></head><body>${careers.body}</body></html>`;
+// ── Arquivos de apoio ──────────────────────────────────────────────────────
+for (const f of fonts) copyFileSync(join(nextDir, "static/media", f), join(site, "assets/fonts", f));
+copyFileSync(join(root, "app/icon.svg"), join(site, "assets/icon.svg"));
+mkdirSync(join(site, "images/social"), { recursive: true });
+copyFileSync(join(root, "public/images/social/og-bonellos.jpg"), join(site, "images/social/og-bonellos.jpg"));
+writeFileSync(
+  join(site, "LEIA-ME.txt"),
+  "Prévia do site da Barbearia Bonellos.\r\nAbra index.html no navegador (duplo clique). Mantenha esta pasta inteira: as páginas usam os arquivos de assets/ e images/.\r\nNão é a versão de publicação: para publicar, use o build do Next.js (README.md do projeto).\r\n",
+);
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, FILES["/"]), homeHtml);
-writeFileSync(join(outDir, FILES["/trabalhe-conosco"]), careersHtml);
-const occurrences = (homeHtml.match(/data:image\/webp;base64/g) ?? []).length;
-console.log(`HTML avulso: ${FILES["/"]} (${(homeHtml.length / 1024).toFixed(0)} KB, ${imgPaths.length} fotos, ${occurrences} cópias base64)`);
-console.log(`HTML avulso: ${FILES["/trabalhe-conosco"]} (${(careersHtml.length / 1024).toFixed(0)} KB)`);
+// Verificações: links locais existem e nenhuma imagem foi embutida em base64.
+for (const page of Object.values(PAGES)) {
+  const html = readFileSync(join(site, page), "utf8");
+  for (const [, href] of html.matchAll(/(?:href|src)="(\.\/[^"#?]+)/g)) if (!existsSync(join(site, href))) throw new Error(`${page}: link quebrado ${href}`);
+  if (/data:image\/(?:webp|jpe?g|png|avif)/.test(html + script)) throw new Error(`${page}: imagem embutida em base64`);
+  if (html.includes("localhost")) throw new Error(`${page}: contém localhost`);
+}
+
+const zip = join(standalone, "barbearia-bonellos-previa.zip");
+execFileSync("zip", ["-qr", zip, "barbearia-bonellos"], { cwd: standalone });
+const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
+console.log(`Prévia: standalone/barbearia-bonellos/ — index.html ${kb(statSync(join(site, "index.html")).size)}, app.js ${kb(script.length)}, ${imgPaths.length} fotos × até ${WIDTHS.length} larguras (${kb(imgBytes)}), ${fonts.size} fontes`);
+console.log(`Pacote: standalone/barbearia-bonellos-previa.zip (${kb(statSync(zip).size)})`);

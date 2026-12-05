@@ -18,8 +18,9 @@ export function AddButton({ id, name, tone = "dark" }: { id: string; name: strin
     <button
       type="button"
       onClick={() => toggle(id)}
-      aria-pressed={on}
-      aria-label={on ? `Remover ${name} da comanda` : `Adicionar ${name} à comanda`}
+      data-selected={on || undefined}
+      // O nome acessível começa pelo texto visível (WCAG 2.5.3) e diz a ação.
+      aria-label={on ? `Na comanda: remover ${name}` : `Adicionar ${name} à comanda`}
       className={`group/add relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-full border px-4 text-[13px] font-semibold transition-[background-color,border-color,color,transform] duration-300 active:scale-95 ${base}`}
     >
       <span className="relative grid h-4 w-4 place-items-center" aria-hidden="true">

@@ -5,6 +5,7 @@ import { marqueeWords } from "@/data/bonellos";
 import { Diamond } from "@/components/brand/Icons";
 import { gsap, ScrollTrigger, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 /**
  * Faixa contínua de identidade. A velocidade reage levemente à rolagem
@@ -18,8 +19,10 @@ export function Marquee() {
   const pausedRef = useRef(false);
   pausedRef.current = paused;
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       if (getMotionProfile() === "reduced") return;
       const track = root.current!.querySelector<HTMLElement>("[data-track]")!;
       tween.current = gsap.to(track, { xPercent: -50, duration: 38, ease: "none", repeat: -1 });
@@ -41,7 +44,7 @@ export function Marquee() {
       });
       return () => st.kill();
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   const toggle = () => {

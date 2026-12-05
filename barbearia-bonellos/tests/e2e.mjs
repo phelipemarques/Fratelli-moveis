@@ -16,7 +16,7 @@ const { chromium } = playwright;
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const IS_FILE = BASE.startsWith("file:");
-const CAREERS = IS_FILE ? BASE.replace(/barbearia-bonellos\.html$/, "barbearia-bonellos-trabalhe-conosco.html") : new URL("/trabalhe-conosco", BASE).href;
+const CAREERS = IS_FILE ? BASE.replace(/index\.html$/, "trabalhe-conosco.html") : new URL("/trabalhe-conosco", BASE).href;
 const WIDTHS = [[320, 568], [360, 740], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 const results = [];
 const check = (name, ok, detail = "") => {
@@ -25,6 +25,17 @@ const check = (name, ok, detail = "") => {
 };
 
 const browser = await chromium.launch();
+
+// Auditoria WCAG 2.2 AA automatizada (axe-core) — complementa, não substitui, teste manual.
+const AXE = (await import("node:fs")).readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+async function axeCheck(page, label) {
+  await page.addScriptTag({ content: AXE });
+  const v = await page.evaluate(async () => {
+    const r = await window.axe.run(document, { preload: false, runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] } });
+    return r.violations.map((x) => `${x.id}(${x.nodes.length})`);
+  });
+  check(`axe WCAG 2.2 AA sem violações: ${label}`, v.length === 0, v.join(", "));
+}
 
 async function newPage(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...opts });
@@ -53,6 +64,23 @@ async function newPage(opts = {}) {
   check("Título da página definido", (await page.title()).includes("Bonellos"));
   check("Dados estruturados BarberShop", (await page.locator('script[type="application/ld+json"]').textContent()).includes('"BarberShop"'));
 
+  const head = await page.evaluate(() => ({
+    desc: document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "",
+    robots: document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? "",
+    ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute("content") ?? "",
+    card: document.querySelector('meta[name="twitter:card"]')?.getAttribute("content") ?? "",
+    canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href") ?? null,
+    ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? null,
+    ld: [...document.querySelectorAll('script[type="application/ld+json"]')].length,
+    icon: !!document.querySelector('link[rel="icon"]'),
+  }));
+  check("SEO: description, robots, og:title, twitter:card e favicon", head.desc.length > 50 && head.robots.includes("index") && !!head.ogTitle && head.card === "summary_large_image" && head.icon);
+  check("SEO: um único JSON-LD na página", head.ld === 1);
+  check(
+    "SEO: canonical/og:image absolutos ou omitidos (nunca relativos/inventados)",
+    [head.canonical, head.ogImage].every((u) => u === null || /^https:\/\/(?!localhost)/.test(u)),
+    `canonical=${head.canonical} og:image=${head.ogImage}`,
+  );
   const html = await page.content();
   check("Sem 'localhost' no HTML", !html.includes("localhost"));
   check("Sem texto técnico 'Foto pendente' visível", !(await page.locator("body").innerText()).includes("Foto pendente"));
@@ -82,6 +110,17 @@ async function newPage(opts = {}) {
     (await page.evaluate(() => window.__opened.length)) === 0 && (await comanda0.getByText("Adicione pelo menos um serviço").count()) === 1,
   );
 
+  // Menu desktop: cada link da navbar rola até a sua seção.
+  const navIds = await page.$$eval('nav[aria-label="Principal"] a[data-link]', (as) => as.map((a) => a.getAttribute("data-link")));
+  const navFail = [];
+  for (const id of navIds) {
+    await page.locator(`nav[aria-label="Principal"] a[data-link="${id}"]`).click();
+    await page.waitForTimeout(1900);
+    const top = await page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top);
+    if (Math.abs(top) > 120) navFail.push(`${id}:${Math.round(top)}`);
+  }
+  check(`Menu desktop: ${navIds.length} links rolam até a seção`, navIds.length >= 5 && navFail.length === 0, navFail.join(", "));
+
   // Navegação pela navbar.
   await page.locator('nav[aria-label="Principal"] a[data-link="galeria"]').click();
   await page.waitForTimeout(2200);
@@ -96,11 +135,11 @@ async function newPage(opts = {}) {
   await band.getByRole("button", { name: "Adicionar Corte à comanda" }).click();
   await band.getByRole("button", { name: "Adicionar Barba à comanda" }).click();
   await page.waitForTimeout(400);
-  await band.getByRole("button", { name: "Remover Barba da comanda" }).click();
+  await band.getByRole("button", { name: "Na comanda: remover Barba" }).click();
   await band.getByRole("button", { name: "Adicionar Barba à comanda" }).click();
   await page.waitForTimeout(300);
   check("Sem duplicidade ao alternar o mesmo serviço", (await page.locator('aside[aria-label="Sua comanda"] ul[aria-label="Serviços na comanda"] > li').count()) === 2);
-  check("Botão muda de estado ao adicionar", (await band.getByRole("button", { name: "Remover Corte da comanda" }).getAttribute("aria-pressed")) === "true");
+  check("Botão muda de estado ao adicionar (texto visível no nome acessível)", (await band.getByRole("button", { name: "Na comanda: remover Corte" }).count()) === 1);
   const comanda = page.locator('aside[aria-label="Sua comanda"]');
   check("Comanda lista 2 serviços", (await comanda.locator('ul[aria-label="Serviços na comanda"] > li').count()) === 2);
   check("Contador na navbar", (await page.locator('[data-site-header] [aria-label="2 na comanda"]').count()) === 1);
@@ -118,12 +157,25 @@ async function newPage(opts = {}) {
   await page.waitForTimeout(300);
   const opened0 = await page.evaluate(() => window.__opened.length);
   check("Validação exige nome", opened0 === 0 && (await comanda.getByText("Informe seu nome").count()) === 1);
+  check("Erro do nome ligado ao campo (aria-invalid + aria-describedby)", (await comanda.getByLabel("Seu nome").getAttribute("aria-invalid")) === "true" && !!(await comanda.getByLabel("Seu nome").getAttribute("aria-describedby")));
+  check("Foco vai para o campo com erro", await comanda.getByLabel("Seu nome").evaluate((el) => el === document.activeElement));
 
-  // Fluxo completo até o WhatsApp.
-  await comanda.getByLabel("Seu nome").fill("Rafael Teste");
-  await comanda.getByText("Tarde", { exact: true }).click();
+  // Profissional: sem equipe cadastrada, só "Sem preferência" — marcada por padrão.
+  const pro = comanda.getByRole("group", { name: "Profissional" });
+  check("Profissional: 'Sem preferência' marcada por padrão", (await pro.getByRole("radio", { name: "Sem preferência" }).isChecked()) && (await pro.getByRole("radio").count()) >= 1);
+
+  // Preferência de horário: escolha exclusiva, operável por teclado.
+  const per = comanda.getByRole("group", { name: "Preferência de horário" });
+  await per.getByText("Manhã", { exact: true }).click();
+  check("Preferência de horário: clique marca a opção", await per.getByRole("radio", { name: "Manhã" }).isChecked());
+  await per.getByRole("radio", { name: "Manhã" }).focus();
+  await page.keyboard.press("ArrowRight");
+  check("Preferência de horário: setas trocam a opção (Manhã → Tarde)", await per.getByRole("radio", { name: "Tarde" }).isChecked());
+
+  // Fluxo completo até o WhatsApp (com caracteres especiais).
+  await comanda.getByLabel("Seu nome").fill("João D'Ávila & Cia #1");
   await comanda.getByLabel(/Dia de preferência/).fill("sexta-feira");
-  await comanda.getByLabel(/Observações/).fill("Primeira visita");
+  await comanda.getByLabel(/Observações/).fill("Primeira visita? 50% + toalha");
   await comanda.getByRole("button", { name: /Enviar pelo WhatsApp/ }).click();
   await page.waitForTimeout(300);
   const opened = await page.evaluate(() => window.__opened);
@@ -131,9 +183,12 @@ async function newPage(opts = {}) {
   const text = decodeURIComponent(url.split("text=")[1] ?? "");
   check("Abre WhatsApp oficial", url.startsWith("https://wa.me/5545988091053?text="), url.slice(0, 40));
   check(
-    "Mensagem contém nome, serviço, profissional, preferência e observações",
-    ["Rafael Teste", "• Corte", "Sem preferência", "sexta-feira · Tarde", "Primeira visita"].every((t) => text.includes(t)),
+    "Mensagem: nome, serviços, profissional, dia, horário e observações",
+    ["*Nome:* João D'Ávila & Cia #1", "• Corte", "*Profissional:* Sem preferência", "*Dia desejado:* sexta-feira", "*Preferência de horário:* Tarde", "*Observações:* Primeira visita? 50% + toalha"].every((t) => text.includes(t)),
   );
+  const parsed = new URL(url);
+  check("URL do WhatsApp codifica acentos, &, #, ?, % e +", parsed.searchParams.get("text") === text && !/[ #&?](?=.*text=)/.test(url.slice(url.indexOf("text=") + 5)) && parsed.hash === "");
+  check("Mensagem não afirma horário reservado", !/reservad|confirmad[oa] para/i.test(text) && text.includes("Aguardo a confirmação"));
   check("Barba removida não vai na mensagem", !text.includes("• Barba"));
   check("Confirmação honesta após envio", (await comanda.getByText("Abrimos o WhatsApp com o seu pedido").count()) === 1);
 
@@ -145,6 +200,23 @@ async function newPage(opts = {}) {
   await page.waitForTimeout(500);
   const dlg = page.getByRole("dialog");
   check("Lightbox abre", (await dlg.count()) === 1);
+  check("Lightbox: foco inicial dentro do diálogo", await dlg.evaluate((d) => d.contains(document.activeElement)));
+  for (let i = 0; i < 14; i++) await page.keyboard.press("Tab");
+  check("Lightbox: Tab fica preso no diálogo", await dlg.evaluate((d) => d.contains(document.activeElement)));
+  const yBefore = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(400);
+  check("Lightbox: rolagem da página bloqueada", (await page.evaluate(() => scrollY)) === yBefore && (await page.evaluate(() => document.documentElement.style.overflow)) === "hidden");
+  check("Lightbox: imagem com alt descritivo de ilustração", ((await dlg.locator("figure img").getAttribute("alt")) ?? "").startsWith("Ilustração: "));
+  check("Lightbox: selo 'Imagem ilustrativa' visível", await dlg.getByText("Imagem ilustrativa").isVisible());
+  await axeCheck(page, "lightbox aberta");
+  check("Lightbox: miniaturas com alt vazio (botão já nomeado)", (await dlg.locator('button[aria-current] img, button:has(.sr-only) img').evaluateAll((is) => is.every((i) => i.getAttribute("alt") === ""))));
+  await dlg.getByRole("button", { name: "Próxima imagem" }).click();
+  await page.waitForTimeout(300);
+  check("Lightbox: botão 'Próxima imagem'", ((await dlg.getAttribute("aria-label")) ?? "").includes("imagem 2 de"));
+  await dlg.getByRole("button", { name: "Imagem anterior" }).click();
+  await page.waitForTimeout(300);
+  check("Lightbox: botão 'Imagem anterior'", ((await dlg.getAttribute("aria-label")) ?? "").includes("imagem 1 de"));
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(300);
   check("Lightbox navega com seta", ((await dlg.getAttribute("aria-label")) ?? "").includes("imagem 2 de"));
@@ -152,6 +224,8 @@ async function newPage(opts = {}) {
   await page.waitForTimeout(300);
   check("Lightbox fecha com ESC", (await page.getByRole("dialog").count()) === 0);
   check("Foco volta para a miniatura", await firstTile.evaluate((el) => el === document.activeElement));
+  check("Lightbox fechado libera a rolagem", (await page.evaluate(() => document.documentElement.style.overflow)) === "");
+  check("Galeria: bloco 'Leve sua referência' leva ao agendamento", (await page.locator("#galeria").getByRole("link", { name: /Agendar horário/ }).getAttribute("href")) === "#agendar");
 
   // Mapa sob demanda.
   await page.locator("#localizacao").scrollIntoViewIfNeeded();
@@ -178,6 +252,7 @@ async function newPage(opts = {}) {
   await page.keyboard.press("Tab");
   check("Primeiro foco é o link de pular conteúdo", (await page.evaluate(() => document.activeElement?.textContent)) === "Pular para o conteúdo");
 
+  await axeCheck(page, "home desktop");
   check("Console sem erros (desktop)", errors.length === 0, errors.slice(0, 3).join(" | "));
   await ctx.close();
 }
@@ -219,6 +294,19 @@ for (const [w, h] of WIDTHS) {
       .map((el) => (el.textContent ?? "").trim().slice(0, 24));
   });
   check(`Nenhum texto cortado na lateral em ${w}×${h}`, clipped.length === 0, clipped.slice(0, 3).join(" | "));
+  // Imagem deformada: proporção exibida ≠ natural sem object-fit (cover/contain).
+  const deformed = await page.$$eval("img", (imgs) =>
+    imgs
+      .filter((i) => i.complete && i.naturalWidth > 0 && i.getBoundingClientRect().width > 0)
+      .filter((i) => {
+        const fit = getComputedStyle(i).objectFit;
+        if (fit === "cover" || fit === "contain") return false;
+        const r = i.getBoundingClientRect();
+        return Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) > 0.03;
+      })
+      .map((i) => i.alt.slice(0, 30)),
+  );
+  check(`Nenhuma imagem deformada em ${w}×${h}`, deformed.length === 0, deformed.join(" | "));
   check(`Sem rolagem horizontal em ${w}×${h}`, ov <= 0, `excesso=${ov}px`);
   check(`Console sem erros em ${w}×${h}`, errors.length === 0, errors.slice(0, 2).join(" | "));
   await ctx.close();
@@ -257,24 +345,71 @@ for (const [w, h] of WIDTHS) {
   await page.waitForTimeout(800);
   const sheet = page.getByRole("dialog", { name: "Sua comanda" });
   check("Painel inferior abre", (await sheet.count()) === 1 && (await sheet.getByText("Consultoria de imagem").count()) >= 1);
+  check("Painel: foco inicial dentro do painel", await sheet.evaluate((d) => d.contains(document.activeElement)));
+  await axeCheck(page, "painel da comanda (mobile)");
+  for (let i = 0; i < 25; i++) await page.keyboard.press("Tab");
+  check("Painel: Tab fica preso no painel", await sheet.evaluate((d) => d.contains(document.activeElement)));
+  const sb = await sheet.boundingBox();
+  check("Painel inteiro dentro da tela", sb.y >= 0 && sb.y + sb.height <= 844 + 1 && sb.x >= 0 && sb.width <= 390, `y=${Math.round(sb.y)} h=${Math.round(sb.height)}`);
+  check("Painel: fundo escurecido e rolagem da página bloqueada", (await page.evaluate(() => document.documentElement.style.overflow)) === "hidden");
   const tgt = await page.$$eval('[role="dialog"] button, [role="dialog"] label:has(input[type="radio"]), [role="dialog"] input:not([type="radio"]), [role="dialog"] textarea', (els) => els.filter((e) => e.getBoundingClientRect().height > 0).map((e) => Math.round(e.getBoundingClientRect().height)));
   check("Áreas de toque ≥ 36px no painel (botões, opções e campos)", tgt.every((x) => x >= 36), `menor=${Math.min(...tgt)}px`);
-  await sheet.getByRole("button", { name: "Fechar comanda" }).tap();
+  await page.keyboard.press("Escape");
   await page.waitForTimeout(700);
-  check("Painel inferior fecha", (await page.getByRole("dialog").count()) === 0);
+  check("Painel fecha com ESC e devolve o foco à barra", (await page.getByRole("dialog").count()) === 0 && (await bar.evaluate((el) => el === document.activeElement)));
+  await bar.tap();
+  await page.waitForTimeout(800);
+  await page.getByRole("dialog", { name: "Sua comanda" }).getByRole("button", { name: "Fechar comanda" }).tap();
+  await page.waitForTimeout(700);
+  check("Painel inferior fecha pelo botão", (await page.getByRole("dialog").count()) === 0);
+  // A barra fixa não cobre o fim da página.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(900);
+  const cover = await page.evaluate(() => {
+    const links = [...document.querySelectorAll("footer a, footer p")].filter((e) => e.getBoundingClientRect().height > 0);
+    const last = links.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+    const barTop = [...document.querySelectorAll("button[aria-haspopup='dialog']")].find((b) => /Sua comanda/.test(b.textContent ?? ""))?.getBoundingClientRect().top ?? Infinity;
+    return { lastBottom: Math.round(last.getBoundingClientRect().bottom), barTop: Math.round(barTop) };
+  });
+  check("Barra da comanda não cobre o último conteúdo do rodapé", cover.lastBottom <= cover.barTop, `fim=${cover.lastBottom} barra=${cover.barTop}`);
   check("Console sem erros (mobile)", errors.length === 0, errors.slice(0, 3).join(" | "));
+  await ctx.close();
+}
+
+// ── Lightbox e painel cabem na menor tela (320×568) ───────────────────────
+{
+  const { ctx, page } = await newPage({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.waitForTimeout(3800);
+  await page.locator("#galeria").scrollIntoViewIfNeeded();
+  await page.locator('#galeria button[aria-label^="Ampliar"]').first().tap();
+  await page.waitForTimeout(700);
+  const fit = await page.evaluate(() =>
+    [...document.querySelectorAll('[role="dialog"] button, [role="dialog"] figure')]
+      .filter((e) => e.getBoundingClientRect().width > 0 && !e.closest("[data-lenis-prevent]"))
+      .every((e) => {
+        const r = e.getBoundingClientRect();
+        return r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1;
+      }),
+  );
+  check("Lightbox inteira dentro da tela em 320×568", fit);
   await ctx.close();
 }
 
 // ── Página Trabalhe conosco ────────────────────────────────────────────────
 {
   const { ctx, page, errors } = await newPage();
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.locator("footer").getByRole("link", { name: "Trabalhe conosco" }).click();
+  await page.waitForLoadState("networkidle");
+  check("Link 'Trabalhe conosco' do rodapé abre a página (sem link quebrado)", page.url() === CAREERS && (await page.locator("h1").count()) === 1, page.url());
   await page.goto(CAREERS, { waitUntil: "networkidle" });
   check("Trabalhe conosco: página carrega com H1", ((await page.locator("h1").textContent()) ?? "").includes("barbeiros"));
   check("Trabalhe conosco: sem promessa de benefício não validada", (await page.getByText("A Bonellos oferece").count()) === 0);
   const wa = await page.getByRole("link", { name: /WhatsApp/ }).first().getAttribute("href");
   check("Trabalhe conosco: contato pelo WhatsApp oficial", (wa ?? "").startsWith("https://wa.me/5545988091053"));
   check("Trabalhe conosco: sem 'localhost'", !(await page.content()).includes("localhost"));
+  await axeCheck(page, "Trabalhe conosco");
   await page.getByRole("link", { name: /Voltar ao site/ }).click();
   await page.waitForLoadState("networkidle");
   check("Trabalhe conosco: volta para a home", (await page.locator("#inicio").count()) === 1);
@@ -291,6 +426,23 @@ for (const [w, h] of WIDTHS) {
   check("Movimento reduzido: hero visível imediatamente", vis);
   check("Movimento reduzido: sem tela de intro", (await page.locator("[data-intro]").count()) === 0);
   check("Movimento reduzido: sem pin na linha do tempo", (await page.locator(".pin-spacer").count()) === 0);
+  // Só teclado: serviço, galeria e comanda sem mouse.
+  await page.locator("#servicos").getByRole("button", { name: "Adicionar Barba à comanda" }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("Teclado: Enter adiciona serviço", (await page.locator('aside[aria-label="Sua comanda"] ul[aria-label="Serviços na comanda"] > li').count()) === 1);
+  await page.locator('#galeria button[aria-label^="Ampliar"]').nth(1).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(400);
+  check("Teclado: Enter abre a galeria", (await page.getByRole("dialog").count()) === 1);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  const nameField = page.locator('aside[aria-label="Sua comanda"]').getByLabel("Seu nome");
+  await nameField.focus();
+  await page.keyboard.type("Teste Teclado");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  check("Teclado: Enter no formulário envia a comanda", (await page.evaluate(() => window.__opened.length)) === 1);
   check("Console sem erros (movimento reduzido)", errors.length === 0, errors.slice(0, 3).join(" | "));
   await ctx.close();
 }

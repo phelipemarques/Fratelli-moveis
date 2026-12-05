@@ -20,18 +20,21 @@ npm run dev          # http://localhost:3000
 npm run build        # build de produção
 npm start            # serve o build
 npm run typecheck
-npm run test:e2e     # testes em navegador (precisa do servidor rodando e do pacote playwright)
-npm run build:html   # depois do build: gera os HTML avulsos em standalone/
+npm run test:e2e     # testes em navegador + auditoria axe (precisa do servidor rodando e do pacote playwright)
+npm run build:html   # depois do build: gera a prévia estática em standalone/
 ```
 
-### HTML avulso
+### Prévia estática (sem servidor)
 
-`npm run build:html` (depois de `npm run build`) gera dois arquivos únicos em `standalone/`, com CSS, JavaScript, fontes, ícone e fotos embutidos:
+`npm run build:html` (depois de `npm run build`) gera a pasta `standalone/barbearia-bonellos/` e o pacote `standalone/barbearia-bonellos-previa.zip`:
 
-- `barbearia-bonellos.html`: a home completa (~1,2 MB; cada foto aparece uma vez só, num mapa de imagens, reduzida a 720 px).
-- `barbearia-bonellos-trabalhe-conosco.html`: a página de vagas (~190 KB, sem JavaScript).
+```
+index.html · trabalhe-conosco.html · LEIA-ME.txt
+assets/   home.css · careers.css · app.js · icon.svg · fonts/
+images/   gallery/<foto>-480|800|1200.webp · social/og-bonellos.jpg
+```
 
-Eles abrem direto no navegador (duplo clique), sem servidor, e os links entre os dois funcionam. Servem para mandar a prévia por e-mail ou WhatsApp. Para publicar, use o build do Next (melhor SEO e cache). Os mesmos testes rodam sobre eles: `BASE_URL=file://$PWD/standalone/barbearia-bonellos.html npm run test:e2e`.
+Abra `index.html` com dois cliques; os links entre as páginas funcionam se a pasta for mantida inteira. As fotos são **arquivos** (nada em base64 dentro do JavaScript), com `srcset`/`sizes`, `width`/`height`, `loading="lazy"` e `decoding="async"`. O script falha se encontrar link local quebrado, imagem embutida ou `localhost`. Serve para enviar a prévia; para publicar, use o build do Next. Os testes também rodam nela: `BASE_URL=file://$PWD/standalone/barbearia-bonellos/index.html npm run test:e2e`.
 
 ## Onde editar
 
@@ -49,8 +52,10 @@ Eles abrem direto no navegador (duplo clique), sem servidor, e os links entre os
 | Recorte da cadeira do hero | `heroMedia.chairCutout` |
 | Cores e fontes | `app/globals.css` (`@theme`) e `app/layout.tsx` |
 | Curvas e durações das animações | `animations/tokens.ts` · receitas reutilizáveis em `animations/presets.ts` |
-| Domínio (SEO/Open Graph/sitemap) | variável de ambiente `NEXT_PUBLIC_SITE_URL`, lida em `lib/seo.ts` (`SITE_URL`). Vazia, inválida ou `localhost` em produção → o site omite canonical, `og:url`, `og:image`, `twitter:image`, URLs do sitemap e `url`/`image` do Schema, em vez de publicar endereço errado |
-| Imagem de compartilhamento | `public/og-bonellos.jpg` (1200×630) |
+| Domínio (SEO/Open Graph/sitemap) | variável de ambiente `NEXT_PUBLIC_SITE_URL` (modelo em `.env.example`), lida em `lib/seo.ts` (`SITE_URL`). Na Vercel, se ficar vazia, o build de produção usa a URL de produção informada por ela; o build avisa no terminal quando não há domínio. Vazia, inválida ou `localhost` em produção → o site omite canonical, `og:url`, `og:image`, `twitter:image`, URLs do sitemap e `url`/`image` do Schema, em vez de publicar endereço errado |
+| Imagem de compartilhamento | `public/images/social/og-bonellos.jpg` (1200×630, logo + cadeira do hero; trocar por foto autorizada quando houver) |
+| Fotos | `public/images/gallery/` (inspirações ilustrativas, reaproveitadas em serviços e linha do tempo) · `public/images/social/` |
+| Diferenciais ("Ambiente exclusivo") | `differentials` em `data/bonellos.ts` — só aparecem os itens com `confirmed: true`, cada um com a fonte |
 
 Regras da configuração: campo `null` = informação não confirmada. O site esconde ou trata cada caso (ex.: preço `null` → "Valor sob consulta"; `booking.onlineUrl` `null` → finalização pelo WhatsApp; `team` vazio → "Sem preferência").
 
@@ -71,7 +76,7 @@ hooks/  lib/         perfil de movimento, focus trap, mensagem do WhatsApp, form
                      seo.ts (SITE_URL, metadados, Schema), rating.ts, routes.ts, booking/channels.ts
 data/bonellos.ts     ← todos os dados da barbearia
 docs/IDENTIDADE.md   guia de identidade visual extraído das referências
-tests/e2e.mjs        testes em navegador real (88 verificações)
+tests/e2e.mjs        testes em navegador real (Playwright + axe-core)
 scripts/build-html.mjs  gerador dos HTML avulsos
 ```
 
@@ -88,6 +93,7 @@ scripts/build-html.mjs  gerador dos HTML avulsos
 - `prefers-reduced-motion`: sem intro, sem scroll suave, sem pin; todo conteúdo visível de imediato.
 - Aparelhos modestos / economia de dados: scroll nativo e scrubs simplificados (`lib/motion-env.ts`).
 - Todos os ScrollTriggers vivem dentro de `useGSAP` (limpeza automática ao desmontar).
+- As animações das seções abaixo da dobra são criadas depois da carga, quando o navegador fica ocioso (`hooks/useIdleReady.ts`), para não disputar a thread principal com a hidratação.
 - Navegação por teclado, foco visível, "Pular para o conteúdo", diálogos com focus trap e ESC, faixa animada com botão de pausa.
 
 ## Publicação

@@ -2,33 +2,45 @@ import type { Metadata } from "next";
 import { business } from "@/data/bonellos";
 
 /**
- * URL pública do site — ÚNICA fonte para canonical, Open Graph, sitemap,
- * robots e Schema.org. Vem de NEXT_PUBLIC_SITE_URL (ex.: https://www.dominio.com.br)
- * no ambiente de produção.
+ * URL pública do site — ÚNICA fonte para canonical, Open Graph, Twitter,
+ * sitemap, robots e Schema.org.
  *
- * Sem domínio definido (ou com localhost num build de produção), SITE_URL é
- * `null` e o site simplesmente OMITE canonical, og:url, og:image, sitemap e
- * url do Schema — nunca publica localhost nem um domínio inventado.
+ * Ordem de resolução (nenhum domínio é inventado):
+ *   1. NEXT_PUBLIC_SITE_URL — domínio oficial definido no ambiente de produção;
+ *   2. VERCEL_PROJECT_PRODUCTION_URL — informado pela própria Vercel, só em
+ *      builds de produção nela (VERCEL_ENV=production).
+ *
+ * Sem nenhum dos dois (ou com localhost num build de produção), SITE_URL é
+ * `null`: o site OMITE canonical, og:url, og:image, twitter:image, URLs do
+ * sitemap e url/image do Schema, e o build avisa no terminal (next.config.ts).
  */
-function resolveSiteUrl(raw: string | undefined): URL | null {
-  if (!raw?.trim()) return null;
+export function resolveSiteUrl(env: Record<string, string | undefined> = process.env): URL | null {
+  const vercel = env.VERCEL_ENV === "production" && env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined;
+  const raw = env.NEXT_PUBLIC_SITE_URL?.trim() || vercel;
+  if (!raw) return null;
   try {
-    const url = new URL(raw.trim());
+    const url = new URL(raw);
+    if (!/^https?:$/.test(url.protocol)) return null;
     const local = /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(url.hostname);
-    if (local && process.env.NODE_ENV === "production") return null;
+    if (local && env.NODE_ENV === "production") return null;
     return url;
   } catch {
     return null;
   }
 }
 
-export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+export const SITE_URL = resolveSiteUrl({
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  NODE_ENV: process.env.NODE_ENV,
+});
 
 export const absoluteUrl = (path: string) => (SITE_URL ? new URL(path, SITE_URL).toString() : null);
 
-/** Imagem de compartilhamento: arquivo estático otimizado (1200×630, ~40 KB). */
+/** Imagem de compartilhamento: arquivo estático otimizado (1200×630). */
 export const OG_IMAGE = {
-  url: "/og-bonellos.jpg",
+  url: "/images/social/og-bonellos.jpg",
   width: 1200,
   height: 630,
   alt: "Barbearia Bonellos — Especialista em imagem masculina, Cascavel-PR",
@@ -56,7 +68,12 @@ export function pageMetadata({ path, title, description }: { path: string; title
   };
 }
 
-/** Schema.org BarberShop — apenas dados verificados (ver data/bonellos.ts). */
+/**
+ * Schema.org BarberShop — apenas dados verificados (ver data/bonellos.ts).
+ * Sem aggregateRating/review de propósito: o Google não exibe avaliações
+ * "autodeclaradas" de LocalBusiness publicadas no próprio site, e a nota
+ * do Google só é mostrada no layout enquanto a consulta for recente.
+ */
 export function barberShopJsonLd() {
   const hours = business.hoursSpec.filter((h) => h.opens && h.closes);
   return {
@@ -65,7 +82,12 @@ export function barberShopJsonLd() {
     name: business.name,
     slogan: business.tagline,
     description: business.bio,
-    ...(SITE_URL && { url: SITE_URL.toString(), image: absoluteUrl(OG_IMAGE.url) }),
+    ...(SITE_URL && {
+      "@id": `${SITE_URL.origin}/#barbearia`,
+      url: SITE_URL.toString(),
+      image: absoluteUrl(OG_IMAGE.url),
+      logo: absoluteUrl("/icon.svg"),
+    }),
     telephone: business.phone.e164,
     address: {
       "@type": "PostalAddress",

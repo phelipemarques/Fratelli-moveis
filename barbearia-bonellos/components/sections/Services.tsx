@@ -9,6 +9,7 @@ import { gsap, useGSAP } from "@/animations/gsap";
 import { maskReveal } from "@/animations/presets";
 import { getMotionProfile } from "@/lib/motion-env";
 import { brl, formatDuration } from "@/lib/format";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 export function PriceLabel({ price, duration, className = "" }: { price: number | null; duration: number | null; className?: string }) {
   return (
@@ -27,8 +28,10 @@ export function Services() {
   const root = useRef<HTMLElement>(null);
   const { isSelected } = useBooking();
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       if (getMotionProfile() === "reduced") return;
       const q = gsap.utils.selector(root);
       maskReveal(q("[data-title-line]"), root.current!);
@@ -48,7 +51,7 @@ export function Services() {
       );
       gsap.from(q("[data-intro-p]"), { y: 20, autoAlpha: 0, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: root.current, start: "top 75%", once: true } });
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   return (

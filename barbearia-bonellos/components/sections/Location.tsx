@@ -7,6 +7,7 @@ import { InstagramIcon, WhatsAppIcon } from "@/components/brand/Icons";
 import { Monogram } from "@/components/brand/Logo";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 export function Location() {
   const root = useRef<HTMLElement>(null);
@@ -14,8 +15,10 @@ export function Location() {
   const a = business.address;
   const confirmedHours = business.hours.filter((h) => h.value);
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       if (getMotionProfile() === "reduced") return;
       const q = gsap.utils.selector(root);
       gsap.from(q("[data-title-line]"), { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.1, scrollTrigger: { trigger: root.current, start: "top 72%", once: true } });
@@ -23,7 +26,7 @@ export function Location() {
       gsap.fromTo(q("[data-map]"), { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: q("[data-map]")[0], start: "top 80%", once: true } });
       gsap.from(q("[data-pin]"), { y: -40, autoAlpha: 0, duration: 0.9, ease: "bounce.out", delay: 0.9, scrollTrigger: { trigger: q("[data-map]")[0], start: "top 80%", once: true } });
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   return (
@@ -43,11 +46,12 @@ export function Location() {
           </h2>
 
           <dl data-info-list className="mt-12 divide-y divide-line border-y border-line">
-            <div data-info className="flex gap-5 py-6">
-              <MapPin className="mt-1 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-              <div>
-                <dt className="sr-only">Endereço</dt>
-                <dd>
+            <div data-info className="grid grid-cols-[1.25rem_1fr] gap-x-5 py-6">
+              <dt className="pt-1">
+                <MapPin className="h-5 w-5 text-gold" aria-hidden="true" />
+                <span className="sr-only">Endereço</span>
+              </dt>
+              <dd>
                   <address className="not-italic">
                     <span className="block text-lg text-bone">{a.street}</span>
                     <span className="block text-bone-dim">
@@ -55,14 +59,14 @@ export function Location() {
                     </span>
                     <span className="mt-1 block text-sm text-mute">{a.reference}</span>
                   </address>
-                </dd>
-              </div>
+              </dd>
             </div>
-            <div data-info className="flex gap-5 py-6">
-              <Clock className="mt-1 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-              <div className="flex-1">
-                <dt className="text-sm text-bone-dim">Horário</dt>
-                <dd>
+            <div data-info className="grid grid-cols-[1.25rem_1fr] gap-x-5 py-6">
+              <dt className="col-span-2 flex items-center gap-5 text-sm text-bone-dim">
+                <Clock className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+                Horário
+              </dt>
+              <dd className="col-start-2">
                   <ul className="mt-1">
                     {confirmedHours.map((h) => (
                       <li key={h.day} className="flex justify-between gap-6 text-bone">
@@ -80,8 +84,7 @@ export function Location() {
                       ou pelo WhatsApp.
                     </p>
                   )}
-                </dd>
-              </div>
+              </dd>
             </div>
             <div data-info className="flex flex-wrap gap-x-8 gap-y-3 py-6">
               <dt className="sr-only">Contato</dt>

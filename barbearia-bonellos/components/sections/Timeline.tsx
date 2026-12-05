@@ -5,6 +5,7 @@ import { MediaSlot } from "@/components/ui/MediaSlot";
 import { gsap, useGSAP, ScrollTrigger } from "@/animations/gsap";
 import { useSmoothScroll } from "@/components/SmoothScroll";
 import { getMotionProfile } from "@/lib/motion-env";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 /**
  * Linha do tempo da EXPERIÊNCIA do cliente (não é cronologia da empresa).
@@ -24,8 +25,10 @@ export function Timeline() {
     scrollToY(p.st.start + (p.st.end - p.st.start) * (t / p.duration) + 2);
   };
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       const profile = getMotionProfile();
       const q = gsap.utils.selector(root);
       const mm = gsap.matchMedia();
@@ -109,7 +112,7 @@ export function Timeline() {
         },
       );
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   return (

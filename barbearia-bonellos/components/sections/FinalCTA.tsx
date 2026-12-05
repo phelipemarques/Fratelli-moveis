@@ -6,12 +6,15 @@ import { WhatsAppIcon } from "@/components/brand/Icons";
 import { Monogram } from "@/components/brand/Logo";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 export function FinalCTA() {
   const root = useRef<HTMLElement>(null);
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       const profile = getMotionProfile();
       if (profile === "reduced") return;
       const q = gsap.utils.selector(root);
@@ -19,7 +22,7 @@ export function FinalCTA() {
       tl.from(q("[data-line]"), { yPercent: 110, duration: 1.2, ease: "power4.out", stagger: 0.1 }).from(q("[data-cta]"), { y: 24, autoAlpha: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 }, "-=0.6");
       gsap.fromTo(q("[data-mark]"), { scale: 0.8, rotation: -8, autoAlpha: 0 }, { scale: 1.05, rotation: 0, autoAlpha: 1, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom bottom", scrub: profile === "full" ? 1 : true } });
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   return (

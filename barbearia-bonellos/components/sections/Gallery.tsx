@@ -1,12 +1,13 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X, Maximize2 } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, X, Maximize2 } from "lucide-react";
 import { gallery } from "@/data/bonellos";
 import { MediaSlot } from "@/components/ui/MediaSlot";
 import { useSmoothScroll } from "@/components/SmoothScroll";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 /** Proporção de cada tile, conforme o formato da foto. */
 const RATIO: Record<(typeof gallery)[number]["span"], string> = {
@@ -22,8 +23,10 @@ export function Gallery() {
   const [index, setIndex] = useState<number | null>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       if (getMotionProfile() === "reduced") return;
       const q = gsap.utils.selector(root);
       gsap.from(q("[data-title-line]"), { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.1, scrollTrigger: { trigger: root.current, start: "top 75%", once: true } });
@@ -35,7 +38,7 @@ export function Gallery() {
         );
       });
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   const open = (i: number, el: HTMLButtonElement) => {
@@ -92,6 +95,23 @@ export function Gallery() {
               </button>
             </li>
           ))}
+          {/* Fecha a grade (7 imagens + 1): convite para levar a referência ao atendimento. */}
+          <li className={`@container relative ${RATIO.tall} even:translate-y-10 md:even:translate-y-24`}>
+            <div data-tile className="absolute inset-0 flex flex-col justify-between border border-line bg-ink-2 p-4 @[220px]:p-7">
+              <span className="font-display text-[clamp(1.1rem,14cqi,3.4rem)] font-black uppercase leading-[0.9] text-bone">
+                Leve sua
+                <br />
+                <span className="text-gold-light">referência.</span>
+              </span>
+              <span className="flex flex-col gap-4">
+                <span className="hidden text-[13px] leading-relaxed text-bone-dim @[220px]:block @[300px]:text-sm">Mostre a imagem no atendimento e combine o corte com o barbeiro.</span>
+                <a href="#agendar" className="group/cta inline-flex min-h-11 items-center gap-2 self-start border-b border-gold/60 text-sm font-semibold text-gold-light transition-colors hover:border-gold-light">
+                  Agendar horário
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-x-1" aria-hidden="true" />
+                </a>
+              </span>
+            </div>
+          </li>
         </ul>
       </div>
 
@@ -157,8 +177,17 @@ function Lightbox({ index, setIndex, onClose }: { index: number; setIndex: (i: n
       </div>
       <div className="relative flex flex-1 items-center justify-center px-5 pb-6 md:px-24" onPointerDown={onDown} onPointerUp={onUp} style={{ touchAction: "pan-y" }}>
         <div ref={stage} className="w-full max-w-5xl">
-          <MediaSlot media={item} className={`mx-auto max-h-[74svh] w-full ${item.span === "tall" ? "aspect-[3/4] max-w-[56svh]" : item.span === "square" ? "aspect-square max-w-[74svh]" : "aspect-[16/10]"}`} sizes="90vw" />
-          <p className="mx-auto mt-4 max-w-[60ch] text-center text-sm text-bone-dim">{item.alt}</p>
+          <figure>
+            <MediaSlot
+              media={item}
+              className={`mx-auto max-h-[70svh] w-full ${item.span === "tall" ? "aspect-[3/4] max-w-[52svh]" : item.span === "square" ? "aspect-square max-w-[70svh]" : "aspect-[16/10]"}`}
+              sizes={item.span === "tall" ? "(min-width:768px) 52vh, 90vw" : "90vw"}
+              priority
+            />
+            <figcaption className="mx-auto mt-4 max-w-[60ch] text-center text-sm text-bone-dim" aria-hidden="true">
+              {item.alt}
+            </figcaption>
+          </figure>
         </div>
         <button type="button" onClick={() => go(-1)} className="absolute left-2 top-1/2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ink/70 text-bone hover:border-gold hover:text-gold-light md:left-8">
           <span className="sr-only">Imagem anterior</span>
@@ -181,7 +210,7 @@ function Lightbox({ index, setIndex, onClose }: { index: number; setIndex: (i: n
             className={`relative h-16 w-12 shrink-0 overflow-hidden rounded-sm outline-offset-2 transition-[opacity,box-shadow] duration-300 ${i === index ? "opacity-100 shadow-[0_0_0_2px_var(--color-gold-light)]" : "opacity-50 hover:opacity-90"}`}
           >
             <span className="sr-only">Ver imagem {i + 1}: {g.caption}</span>
-            <MediaSlot media={g} compact className="h-full w-full" sizes="48px" />
+            <MediaSlot media={g} compact decorative className="h-full w-full" sizes="48px" />
           </button>
         ))}
       </div>

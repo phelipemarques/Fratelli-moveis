@@ -5,6 +5,7 @@ import { MediaSlot } from "@/components/ui/MediaSlot";
 import { useBooking } from "@/components/booking/BookingContext";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 /**
  * Equipe: profissionais cadastrados em data/bonellos.ts. Enquanto `team`
@@ -15,14 +16,16 @@ export function Team() {
   const root = useRef<HTMLElement>(null);
   const { setField } = useBooking();
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       if (getMotionProfile() === "reduced") return;
       const q = gsap.utils.selector(root);
       gsap.from(q("[data-title-line]"), { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.1, scrollTrigger: { trigger: root.current, start: "top 72%", once: true } });
       gsap.from(q("[data-card]"), { y: 50, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.1, scrollTrigger: { trigger: root.current, start: "top 60%", once: true } });
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   if (team.length === 0) return null;

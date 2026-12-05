@@ -24,10 +24,10 @@ export function buildBookingMessage(req: BookingRequest): string {
     lines.push(`• ${s.name}${s.price !== null ? ` (${brl(s.price)})` : ""}`);
   }
   lines.push(`*Profissional:* ${req.professional ?? "Sem preferência"}`);
-  const pref = [req.day.trim(), req.period].filter(Boolean).join(" · ");
-  lines.push(`*Preferência de atendimento:* ${pref || "Qualquer horário disponível"}`);
+  lines.push(`*Dia desejado:* ${req.day.trim() || "A combinar"}`);
+  lines.push(`*Preferência de horário:* ${req.period || "Qualquer horário disponível"}`);
   if (req.notes.trim()) lines.push(`*Observações:* ${req.notes.trim()}`);
   lines.push("");
-  lines.push("Pedido enviado pelo site.");
+  lines.push("Aguardo a confirmação do horário. (Pedido enviado pelo site.)");
   return lines.join("\n");
 }

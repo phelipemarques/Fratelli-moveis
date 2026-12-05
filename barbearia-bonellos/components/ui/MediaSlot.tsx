@@ -15,7 +15,12 @@ type Props = {
   motif?: React.ReactNode;
   /** Canto do selo "Imagem ilustrativa". */
   tag?: "left" | "right";
+  /** A imagem é só visual (ex.: miniatura dentro de um botão já nomeado): alt vazio. */
+  decorative?: boolean;
 };
+
+/** Texto alternativo: imagem ilustrativa é anunciada como tal a leitores de tela. */
+const altFor = (m: Media) => (m.illustrative ? `Ilustração: ${m.alt.charAt(0).toLowerCase()}${m.alt.slice(1)}` : m.alt);
 
 const DEV = process.env.NODE_ENV !== "production";
 
@@ -26,12 +31,12 @@ const DEV = process.env.NODE_ENV !== "production";
  * técnico para o visitante. O recurso que falta fica identificado só para a
  * equipe: no atributo `data-missing-asset` e, em desenvolvimento, num selo.
  */
-export function MediaSlot({ media, className = "", sizes = "100vw", priority, compact, innerClassName = "", motif, tag = "left" }: Props) {
+export function MediaSlot({ media, className = "", sizes = "100vw", priority, compact, innerClassName = "", motif, tag = "left", decorative }: Props) {
   if (media.src) {
     return (
       <div className={`relative overflow-hidden bg-ink-3 ${className}`}>
         <div data-media-inner className={`absolute inset-0 ${innerClassName}`}>
-          <Image src={media.src} alt={media.alt} fill sizes={sizes} priority={priority} className="object-cover" />
+          <Image src={media.src} alt={decorative ? "" : altFor(media)} fill sizes={sizes} priority={priority} className="object-cover" />
         </div>
         {media.illustrative && !compact && (
           <span className={`pointer-events-none absolute top-3 rounded-full bg-ink/75 ${tag === "left" ? "left-3" : "right-3"} px-2.5 py-1 text-[11px] font-medium text-bone-dim backdrop-blur-sm`}>

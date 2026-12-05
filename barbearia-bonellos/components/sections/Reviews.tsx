@@ -9,6 +9,7 @@ import { getMotionProfile } from "@/lib/motion-env";
 import { formatDateBR } from "@/lib/format";
 import { googleRating } from "@/lib/rating";
 import { Stars } from "@/components/ui/Stars";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 /**
  * Avaliações: somente dados públicos e verificáveis da ficha do Google
@@ -19,8 +20,10 @@ export function Reviews() {
   const root = useRef<HTMLElement>(null);
   const g = googleRating;
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       if (getMotionProfile() === "reduced" || !g) return;
       const q = gsap.utils.selector(root);
       const counter = { v: 0 };
@@ -31,7 +34,7 @@ export function Reviews() {
         .from(q("[data-star]"), { scale: 0.4, autoAlpha: 0, duration: 0.6, ease: "expo.out", stagger: 0.06 }, 0.3)
         .from(q("[data-quote] > *"), { y: 24, autoAlpha: 0, duration: 0.9, ease: "power3.out", stagger: 0.1 }, 0.4);
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   return (

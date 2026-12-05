@@ -1,29 +1,23 @@
 "use client";
 import { useRef } from "react";
-import { Armchair, Sofa, MessagesSquare, GraduationCap } from "lucide-react";
-import { business, editorialMedia } from "@/data/bonellos";
+import { Armchair, Sofa, MessagesSquare, GraduationCap, Flame, Scissors } from "lucide-react";
+import { business, differentials, editorialMedia } from "@/data/bonellos";
 import { MediaSlot } from "@/components/ui/MediaSlot";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
-/**
- * Atributos sustentados pelo material da própria barbearia:
- *  - ambiente/atendimento: legenda "Ambiente exclusivo, atendimento personalizado" [IG]
- *  - estrutura de alto padrão e treinamentos contínuos: post de seleção de barbeiros [IG]
- *  - sofás capitonê, cadeiras em couro, painéis em madeira: fotos do salão [IG]/[MAPS]
- */
-const POINTS = [
-  { icon: Sofa, title: "Ambiente exclusivo", text: "Recepção com sofás capitonê, painéis em madeira e luz quente." },
-  { icon: MessagesSquare, title: "Atendimento personalizado", text: "O visual nasce de uma conversa com o seu barbeiro, não de um modelo pronto." },
-  { icon: Armchair, title: "Estrutura de alto padrão", text: "Cadeiras de barbeiro em couro e bancadas preparadas para cada etapa do serviço." },
-  { icon: GraduationCap, title: "Treinamento contínuo", text: "A equipe passa por treinamentos constantes para manter a técnica atualizada." },
-];
+/** Ícone de cada diferencial (o texto e a fonte de cada item ficam em data/bonellos.ts). */
+const ICONS = { sofa: Sofa, conversa: MessagesSquare, toalha: Flame, protese: Scissors, estrutura: Armchair, treinamento: GraduationCap };
+const POINTS = differentials.filter((d) => d.confirmed);
 
 export function Differential() {
   const root = useRef<HTMLElement>(null);
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       if (getMotionProfile() === "reduced") return;
       const q = gsap.utils.selector(root);
       gsap.from(q("[data-title-line]"), { yPercent: 110, duration: 1.1, ease: "power4.out", stagger: 0.1, scrollTrigger: { trigger: root.current, start: "top 70%", once: true } });
@@ -43,7 +37,7 @@ export function Differential() {
       // Transição de fundo: o preto quente cede à ardósia da parede da barbearia.
       gsap.fromTo(root.current, { backgroundColor: "#090806" }, { backgroundColor: "#111716", ease: "none", scrollTrigger: { trigger: root.current, start: "top 85%", end: "top 25%", scrub: true } });
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   return (
@@ -69,8 +63,10 @@ export function Differential() {
           </p>
 
           <ul className="mt-14 grid gap-x-10 gap-y-10 sm:grid-cols-2">
-            {POINTS.map(({ icon: Icon, title, text }) => (
-              <li key={title} data-point className="relative pt-6">
+            {POINTS.map(({ id, icon, title, text }) => {
+              const Icon = ICONS[icon];
+              return (
+              <li key={id} data-point className="relative pt-6">
                 <span data-line aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-gold via-gold/40 to-transparent" />
                 <span data-dot aria-hidden="true" className="absolute -top-[3.5px] left-0 h-2 w-2 rotate-45 bg-gold" />
                 <Icon data-point-text className="h-6 w-6 text-gold-light" strokeWidth={1.4} aria-hidden="true" />
@@ -81,7 +77,8 @@ export function Differential() {
                   {text}
                 </p>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
 

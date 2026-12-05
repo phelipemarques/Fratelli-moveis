@@ -4,6 +4,7 @@ import { editorialMedia } from "@/data/bonellos";
 import { MediaSlot } from "@/components/ui/MediaSlot";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 const WORDS = [
   { text: "Técnica.", offset: "md:pl-0", drift: -8 },
@@ -15,8 +16,10 @@ const WORDS = [
 export function Experience() {
   const root = useRef<HTMLElement>(null);
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       const profile = getMotionProfile();
       if (profile === "reduced") return;
       const q = gsap.utils.selector(root);
@@ -39,7 +42,7 @@ export function Experience() {
         gsap.fromTo(q("[data-frame]"), { yPercent: -4 }, { yPercent: 8, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } });
       }
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   return (

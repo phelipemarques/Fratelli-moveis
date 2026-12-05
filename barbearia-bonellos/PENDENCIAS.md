@@ -8,7 +8,7 @@ Os dados ficam todos em um único arquivo: `data/bonellos.ts`.
 | # | O que | Formato | Onde entra |
 |---|---|---|---|
 | 1 | **Fotografias reais da Bonellos.** Os 8 retratos recebidos são **ilustrações geradas por IA**. No site eles aparecem só como "Inspirações de corte e barba", com o selo "Imagem ilustrativa" e um aviso na galeria. Para mostrar trabalhos da casa, é preciso enviar fotos reais com autorização de uso de imagem (lista abaixo). | JPG ou PNG, mínimo 1600 px no lado maior, sem marca-d'água | `public/images/...` + campo `src` em `data/bonellos.ts` (remover `illustrative: true` quando a foto for real) |
-| 2 | **Domínio final do site** — sem ele o site não emite canonical, `og:url`, `og:image` absoluta, `twitter:image`, sitemap com URLs nem `url`/`image` no Schema.org. **Nenhum domínio foi inventado.** | ex.: `https://www.barbeariabonellos.com.br` | variável `NEXT_PUBLIC_SITE_URL` no ambiente de deploy |
+| 2 | **Domínio final do site** (modelo em `.env.example`; o build avisa quando falta) — sem ele o site não emite canonical, `og:url`, `og:image` absoluta, `twitter:image`, sitemap com URLs nem `url`/`image` no Schema.org. **Nenhum domínio foi inventado.** | ex.: `https://www.barbeariabonellos.com.br` | variável `NEXT_PUBLIC_SITE_URL` no ambiente de deploy |
 | 3 | **Confirmar o WhatsApp de agendamento.** O site usa (45) 98809-1053, telefone da ficha do Google e o mesmo número divulgado com ícone de WhatsApp nos posts. Confirmar que ele recebe agendamentos. | Sim/Não ou outro número | `business.phone` |
 | 4 | **Logotipo oficial em vetor.** O site usa uma recriação vetorial feita a partir do avatar do Instagram. | SVG, AI ou PDF vetorial | `components/brand/Logo.tsx` |
 
@@ -23,6 +23,9 @@ Os dados ficam todos em um único arquivo: `data/bonellos.ts`.
 | 9 | **Equipe**: nome, especialidade e retrato de cada profissional | Sem nomes confirmados, a seção Equipe não aparece e a comanda oferece "Sem preferência". |
 | 10 | **Seleção de barbeiros** | Página `/trabalhe-conosco` (link no rodapé) com requisitos e envio de portfólio pelo WhatsApp. **Benefícios e remuneração não aparecem** até a casa validar (`recruitment.offeringConfirmed`). Trocar `recruitment.active` para `false` quando encerrar. |
 | 11 | **Avaliação do Google** (4,9 / 174 avaliações, consultadas em 05/12/2026) | A nota só aparece por até 120 dias após `business.google.checkedAt`. Depois disso o site mostra apenas o link "Ler avaliações no Google". Atualizar nota, total e data periodicamente. |
+| 12a | **Estrutura e treinamento da equipe** | "Estrutura de alto padrão" e "Treinamentos contínuos" vieram do post de vagas (benefício anunciado a candidatos). Saíram do site até a casa confirmar: `differentials[].confirmed` em `data/bonellos.ts`. |
+| 12b | **Imagem de compartilhamento com foto real** | A atual (`public/images/social/og-bonellos.jpg`) usa logo, tipografia e a ilustração da cadeira. Com uma foto autorizada do salão, refazer em 1200×630. |
+| 12c | **Abertura do hero × velocidade no celular** | No celular, o texto principal aparece depois da intro animada do símbolo. Em laboratório isso dá LCP ≈ 3,2 s, acima da meta de 2,5 s (ver `QA.md`). Encurtar a intro não mudou a medição. Para atingir 2,5 s, o texto do hero precisa aparecer sem esperar a animação, o que muda a abertura aprovada. Decisão da casa: manter a abertura ou priorizar a métrica. |
 | 12 | **Recorte da cadeira real** (PNG com fundo transparente, altura ≥ 1800 px) | O hero usa uma ilustração vetorial da cadeira. Preencher `heroMedia.chairCutout`. |
 
 ## ⚪ Propostas minhas, sujeitas a aprovação
@@ -33,7 +36,7 @@ Os dados ficam todos em um único arquivo: `data/bonellos.ts`.
 
 ## 📷 Fotografias
 
-### Recebidas — ilustrações por IA (`public/images/inspiracoes/`)
+### Recebidas — ilustrações por IA (`public/images/gallery/`)
 
 | Arquivo | Onde aparece |
 |---|---|

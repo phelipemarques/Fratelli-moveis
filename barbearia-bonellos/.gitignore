@@ -7,3 +7,4 @@ next-env.d.ts
 /references/*.mp4
 /test-results/
 /screenshots/tmp/
+/standalone/*.zip

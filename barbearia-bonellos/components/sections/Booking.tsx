@@ -13,6 +13,7 @@ import { gsap, useGSAP } from "@/animations/gsap";
 import { maskReveal } from "@/animations/presets";
 import { getMotionProfile } from "@/lib/motion-env";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
+import { useIdleReady } from "@/hooks/useIdleReady";
 
 export function Booking() {
   const root = useRef<HTMLElement>(null);
@@ -21,8 +22,10 @@ export function Booking() {
   const active = services.find((s) => s.id === activeId) ?? services[0];
   const [inView, setInView] = useState(false);
 
+  const ready = useIdleReady();
   useGSAP(
     () => {
+      if (!ready) return;
       if (getMotionProfile() === "reduced") return;
       const q = gsap.utils.selector(root);
       maskReveal(q("[data-title-line]"), root.current!, { start: "top 75%" });
@@ -30,7 +33,7 @@ export function Booking() {
       gsap.from(q("[data-aside]"), { y: 80, autoAlpha: 0, rotation: 1.5, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: q("[data-catalog]")[0], start: "top 75%", once: true } });
       gsap.fromTo(q("[data-media-frame]"), { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: q("[data-catalog]")[0], start: "top 80%", once: true } });
     },
-    { scope: root },
+    { scope: root, dependencies: [ready] },
   );
 
   // Troca suave da fotografia quando o serviço em destaque muda.
@@ -245,7 +248,8 @@ function MobileComanda({ visible }: { visible: boolean }) {
     const sheet = sheetRef.current;
     const done = () => {
       setOpen(false);
-      barRef.current?.focus({ preventScroll: true });
+      // A barra deixa de ser `inert` só no próximo render: devolve o foco depois dele.
+      requestAnimationFrame(() => barRef.current?.focus({ preventScroll: true }));
     };
     if (!sheet || getMotionProfile() === "reduced") return done();
     gsap.to(sheet.previousElementSibling, { autoAlpha: 0, duration: 0.3 });
@@ -255,6 +259,7 @@ function MobileComanda({ visible }: { visible: boolean }) {
   return (
     <>
       <div
+        inert={!shown}
         className={`fixed inset-x-0 bottom-0 z-40 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-500 ease-[var(--ease-signature)] lg:hidden ${visible && !open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"}`}
       >
         <button
@@ -263,7 +268,6 @@ function MobileComanda({ visible }: { visible: boolean }) {
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={open}
-          tabIndex={visible ? 0 : -1}
           className="flex h-14 w-full items-center justify-between rounded-full bg-paper px-5 text-paper-ink shadow-[0_20px_40px_-10px_rgba(0,0,0,0.8)]"
         >
           <span className="flex items-center gap-3">

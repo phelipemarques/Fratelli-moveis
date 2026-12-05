@@ -1,0 +1,3 @@
+Prévia do site da Barbearia Bonellos.
+Abra index.html no navegador (duplo clique). Mantenha esta pasta inteira: as páginas usam os arquivos de assets/ e images/.
+Não é a versão de publicação: para publicar, use o build do Next.js (README.md do projeto).
