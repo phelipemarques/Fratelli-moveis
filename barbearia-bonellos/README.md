@@ -21,7 +21,12 @@ npm run build        # build de produção
 npm start            # serve o build
 npm run typecheck
 npm run test:e2e     # testes em navegador (precisa do servidor rodando e do pacote playwright)
+npm run build:html   # depois do build: gera standalone/barbearia-bonellos.html
 ```
+
+### HTML avulso
+
+`npm run build:html` (depois de `npm run build`) gera **um único arquivo** `standalone/barbearia-bonellos.html` com CSS, JavaScript, fontes e ícone embutidos. Ele abre direto no navegador (duplo clique), sem servidor — serve para enviar a prévia por e-mail/WhatsApp. Para publicar, use o build do Next (melhor SEO e cache). Os mesmos testes rodam sobre ele: `BASE_URL=file://$PWD/standalone/barbearia-bonellos.html npm run test:e2e`.
 
 ## Onde editar
 
