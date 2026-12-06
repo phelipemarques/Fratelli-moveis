@@ -100,7 +100,7 @@ export function Services() {
                 aria-hidden="true"
                 className="absolute inset-0 -z-10 hidden transition-[clip-path] duration-[900ms] ease-[var(--ease-signature)] [clip-path:inset(100%_0_0_0)] group-hover:[clip-path:inset(0_0_0_0)] group-focus-within:[clip-path:inset(0_0_0_0)] md:block"
               >
-                <MediaSlot media={s.media} tag="right" motif={<ServiceIcon kind={s.icon} />} className="h-full w-full" innerClassName="scale-110 transition-transform duration-[1400ms] ease-[var(--ease-signature)] group-hover:scale-100" sizes="25vw" />
+                <MediaSlot media={s.media} tag="right" motif={<ServiceIcon kind={s.icon} />} className="h-full w-full" innerClassName="scale-110 transition-transform duration-[1400ms] ease-[var(--ease-signature)] group-hover:scale-100" sizes="(min-width:1600px) 400px, 25vw" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/20" />
               </div>
 

@@ -15,6 +15,7 @@ import { getMotionProfile } from "@/lib/motion-env";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useIdleReady } from "@/hooks/useIdleReady";
 import { afterPaint } from "@/lib/after-paint";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 /** Espaço reservado no fim da página para a barra móvel: pt-3 + h-14 + pb max(0.75rem, área segura). */
 const BAR_SPACE = "max(80px, calc(68px + env(safe-area-inset-bottom)))";
@@ -25,6 +26,8 @@ export function Booking() {
   const { activeId, setActiveId, selected } = useBooking();
   const active = services.find((s) => s.id === activeId) ?? services[0];
   const [inView, setInView] = useState(false);
+  // Falso no servidor e no primeiro render (sem divergência na hidratação).
+  const desktop = useMediaQuery("(min-width: 1024px)");
 
   const ready = useIdleReady(root);
   useGSAP(
@@ -134,11 +137,15 @@ export function Booking() {
               </p>
             </div>
 
-            {/* Comanda lateral (desktop) */}
+            {/* Comanda lateral (desktop). Abaixo de 1024 px a comanda é o painel
+                inferior: a lateral nem é montada, para cada toque em "Adicionar"
+                não refazer uma cópia invisível da comanda no celular. */}
             <aside data-aside aria-label="Sua comanda" className="hidden lg:col-span-4 lg:block xl:pl-6">
-              <StickyTall>
-                <Comanda />
-              </StickyTall>
+              {desktop && (
+                <StickyTall>
+                  <Comanda />
+                </StickyTall>
+              )}
             </aside>
           </div>
         </div>
