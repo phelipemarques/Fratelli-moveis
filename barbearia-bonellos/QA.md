@@ -483,6 +483,74 @@ Leitura:
 - Nota do Google (4,9 / 174): não foi possível reconferir em 06/12/2026 (a busca na web não trouxe a ficha). O site só mostra a nota até 120 dias depois de `business.google.checkedAt`.
 - A busca encontrou um cadastro de CNPJ com outro endereço para a filial de Cascavel (Rua Recife, 1316). O site não foi alterado; ficou registrado em `PENDENCIAS.md` (item 4b).
 
+## Rodada V7 — Imagens externas validadas arquivo por arquivo (06/12/2026)
+
+Pedido: corrigir o `barbearia-bonellos (5).html`, descrito como tendo 56 referências AVIF sem os arquivos, 14 `<picture>` sem `<img>` e as fotos em Base64 em `window.__BONELLOS_IMG`. **Esse arquivo não chegou a este ambiente.** Os dois HTML gerados pelo projeto foram conferidos:
+- `index.html` do pacote de publicação: 14 `<picture>`, todos com `<img>`; 56 endereços AVIF, todos existentes em `assets/images/`; nenhuma imagem em Base64.
+- `barbearia-bonellos.html` (arquivo único): sem `<picture>` e sem AVIF; fotos em Base64 de propósito, para abrir sem pasta.
+
+O arquivo auditado mistura os dois (o HTML do pacote não tem `__BONELLOS_IMG`; o arquivo único não tem `<picture>`). O provável é ter sido o `index.html` separado da pasta `assets/` ou uma edição feita fora do projeto. O trabalho foi feito no código-fonte, que gera os dois.
+
+### O que foi corrigido de fato
+
+| Problema real encontrado | Correção |
+|---|---|
+| O `srcset` declarava `1920w`, mas o arquivo tinha 1504 px (o original; nada era ampliado, mas a largura declarada estava errada) | `scripts/image-dims.mjs` lê as dimensões reais (`data/image-dims.json`); cada foto é gerada só em larguras até a do original: 96, 160, 256, 384, 640, 828, 1080, 1280 e **1504**, e o `srcset` declara exatamente essas |
+| O `<img>` não tinha `width`/`height` (o `next/image` com `fill` não os emite) | `width="1504" height="2024"`, a proporção real das fotos |
+| Só havia `<source>` AVIF; o WebP vinha apenas no `<img>` | `<source type="image/avif">` + `<source type="image/webp">` + `<img>` (src WebP 828 px, srcset, sizes, alt, width, height, `loading`, `decoding="async"`) |
+| O `src` de reserva era a maior largura | Passa a ser a de 828 px |
+
+Arquivos: `components/ui/ExportPicture.tsx`, `scripts/image-dims.mjs`, `data/image-dims.json`, `scripts/export-static.mjs`, `lib/static-image-loader.ts`.
+
+### Validação das imagens (`tests/images.mjs`, novo; servidor HTTP com gzip)
+
+| Verificação | Resultado |
+|---|---|
+| Estrutura dos 14 `<picture>`: AVIF + WebP com srcset e sizes, `<img>` com src, srcset, sizes, alt, width, height, loading e `decoding="async"` | 14/14 |
+| 126 arquivos citados (63 AVIF + 63 WebP), baixados um a um: HTTP 200, `Content-Type` do formato, assinatura real (`ftypavif` / `RIFF…WEBP`), largura real igual à declarada, proporção igual à do `<img>` | 126/126 |
+| Celular 390 px, página rolada até o fim: fotos exibidas carregadas | 10/10, todas em AVIF |
+| Celular: fotos que só existem no desktop (3 fundos dos serviços, foto lateral do agendamento) | 4 ocultas, **nenhuma baixada** |
+| Desktop 1440 px, com hover nos serviços (as fotos de fundo só carregam quando reveladas) | 14/14 carregadas, todas em AVIF |
+| Navegador sem AVIF (simulado removendo as `<source>` AVIF; só há Chromium aqui) | 10/10 carregam pelo WebP |
+| Respostas 4xx/5xx | nenhuma |
+| Cache das fotos | `public, max-age=2592000, stale-while-revalidate=86400` (30 dias). JS, CSS e fontes: 1 ano, `immutable` |
+
+Arquivo único: continua com as fotos em Base64 (800 px). É o formato dele: um só arquivo, sem pasta. Para publicar, o pacote é a versão sem Base64 e sem `__BONELLOS_IMG`.
+
+### Peso (medido, `tests/weight.mjs`)
+
+| | HTML | Primeira tela | Página inteira |
+|---|---|---|---|
+| Arquivo único | 1.301 KB (622 KB comprimido) | 622 KB, 1 requisição | 622 KB |
+| **Pacote V7** | **187 KB (25 KB comprimido)** | **344 KB**, 13 requisições, nenhuma foto | 726 KB, 23 requisições (fotos 382 KB, todas AVIF) |
+
+Primeira tela: o elemento principal (LCP) é texto: o parágrafo do topo no celular e a palavra gigante no desktop (Lighthouse). Não há foto na primeira tela, então nenhuma foto é pré-carregada; as duas fontes do título são.
+
+### Testes funcionais
+
+- `tests/e2e.mjs` (167 verificações, 12 larguras: 320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1920): pacote por HTTP 167/167; arquivo único 167/167. Inclui menu, navegação, comanda (adicionar, remover, persistência, validação, nome obrigatório, campos opcionais, profissional, horário), mensagem e número do WhatsApp (abertura interceptada: nenhuma mensagem real enviada), confirmação, galeria e lightbox, mapa sob demanda, links externos, rodapé e Trabalhe conosco.
+- `/trabalhe-conosco/` existe no pacote (`trabalhe-conosco/index.html`) e abre a partir do rodapé por HTTP. Em Apache funciona pelo `DirectoryIndex index.html` do `.htaccess`. Netlify, Cloudflare Pages e GitHub Pages servem `index.html` de pasta por padrão.
+- `tests/audit.mjs`: 0 erros, 0 avisos. axe WCAG 2.2 AA: 0 violações em 6 estados. INP de laboratório: pior interação 168 ms (meta ≤ 200 ms).
+
+### Lighthouse 13 (pacote V7, servidor HTTP local; nenhuma execução descartada)
+
+| Página | Execuções | Desempenho | Acess. / Boas práticas / SEO / Agentic | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|
+| Início, celular | 6 | 90, 93, 96, 93, 97, 98 | 100 em todas | 0,9 s | 180–420 ms | 0 |
+| Início, desktop | 3 | 100, 100, 100 | 100 | 0,7 s | 0–10 ms | 0 |
+| Trabalhe conosco, celular / desktop | 1 / 1 | 96 / 100 | 100 | 0,8 / 0,2 s | 230 / 40 ms | 0 |
+
+A nota no celular variou de 90 a 98: 3 das 6 execuções ficaram abaixo de 95. A variação vem toda do TBT (processamento do JavaScript na carga, com CPU 4× mais lenta). LCP e CLS ficaram iguais em todas. As mudanças desta rodada estão nas imagens, que não entram na primeira tela.
+
+### SEO
+
+- `robots.txt`: `User-Agent: *` / `Allow: /`. `sitemap.xml`: válido, mas **vazio**. O protocolo exige URLs absolutas, e sem domínio não há o que listar.
+- Canonical, `og:url`, `og:image`, `twitter:image` e `url`/`image` do Schema: **não emitidos, porque o domínio não foi informado**. O código os gera ao definir `NEXT_PUBLIC_SITE_URL` (`lib/seo.ts`, `app/sitemap.ts`, `app/robots.ts`). O `robots.txt` passa a citar o sitemap, e o sitemap lista `/` e `/trabalhe-conosco/`. Nenhum domínio foi inventado.
+
+### Achado registrado (não alterado)
+
+Sem JavaScript, as seções abaixo da primeira tela ficam ocultas. O Next envia essas seções carregadas sob demanda em blocos `<div hidden>`, que um script curto revela. Visitantes e o Google executam JavaScript, então não há efeito prático. Leitores que não executam JS (alguns robôs de pré-visualização de links) só veem o topo e os metadados.
+
 ## Limitações conhecidas / não verificado
 
 - **Fotos**: os 8 retratos recebidos são ilustrações por IA. No site aparecem como "Inspirações" com selo e aviso; o "antes e depois" foi retirado. Pendência 🔴 em `PENDENCIAS.md`.
@@ -498,3 +566,4 @@ Leitura:
 - **WhatsApp**: verificado o link gerado e o texto; a abertura no app e a chegada da mensagem não foram testadas.
 - **Modo "lite"** (aparelhos modestos / economia de dados): lógica implementada em `lib/motion-env.ts`, não exercitada por teste automatizado.
 - **Pacote de publicação**: gerado sem domínio (nenhum foi inventado). Sem `NEXT_PUBLIC_SITE_URL`, não há canonical, `og:image` absoluta nem URLs no sitemap. Regerar com o domínio antes de publicar. A exportação foi testada num servidor local que imita uma hospedagem, não numa hospedagem real; os cabeçalhos de `.htaccess` dependem do Apache da hospedagem aceitar `mod_headers`.
+- **Sem JavaScript**: as seções abaixo do topo não aparecem (blocos `hidden` do Next, revelados por script). Sem efeito para visitantes e para o Google; robôs que não executam JS veem só o topo e os metadados.
