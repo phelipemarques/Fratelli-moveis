@@ -22,6 +22,15 @@ npm start            # serve o build
 npm run typecheck
 npm run test:e2e     # testes em navegador + auditoria axe (precisa do servidor rodando e do pacote playwright)
 npm run build:html   # depois do build: gera a prévia estática em standalone/
+npm run export       # site estático para publicação em out/ + standalone/barbearia-bonellos-publicacao.zip
+```
+
+Testes complementares (com o servidor rodando; `BASE_URL` aponta para ele):
+
+```bash
+npm run test:audit     # links, âncoras, imagens quebradas ou superdimensionadas, IDs, títulos, console, domínios externos
+npm run test:inp       # tempo de resposta de 13 toques no celular emulado, CPU 4× mais lenta (meta ≤ 200 ms)
+npm run test:contrast  # contraste dos textos sobre foto/gradiente, medido nos pixels do fundo renderizado
 ```
 
 ### Prévia estática (sem servidor)
@@ -102,4 +111,21 @@ scripts/build-html.mjs  gerador dos HTML avulsos
 
 ## Publicação
 
-Nenhum deploy foi feito. O build é 100% estático (`next build`) e roda em Vercel, Netlify ou qualquer host Node. Antes de publicar: definir `NEXT_PUBLIC_SITE_URL` com o domínio real e resolver os itens 🔴 de `PENDENCIAS.md`.
+Nenhum deploy foi feito. Antes de publicar: definir o domínio real e resolver os itens 🔴 de `PENDENCIAS.md`.
+
+Dois caminhos, com o mesmo código:
+
+1. **Hospedagem com Node.js ou Vercel:** `next build` + `next start` (ou deploy direto na Vercel). As fotos passam pelo otimizador do Next (AVIF/WebP sob medida) e os cabeçalhos de segurança vêm do `next.config.ts`.
+2. **Hospedagem comum, só arquivos (cPanel, Hostinger, Netlify, Cloudflare Pages, GitHub Pages):**
+   ```bash
+   NEXT_PUBLIC_SITE_URL=https://www.seudominio.com.br npm run export
+   ```
+   Gera `out/` e `standalone/barbearia-bonellos-publicacao.zip`. Basta enviar o conteúdo da pasta (com os arquivos ocultos) para a pasta pública da hospedagem. O script:
+   - gera cada foto em WebP nas 9 larguras usadas pelo site (`out/_img/`, via `lib/static-image-loader.ts`);
+   - escreve os cabeçalhos de segurança e de cache em `out/.htaccess` (Apache) e `out/_headers` (Netlify/Cloudflare);
+   - confere que toda imagem, script e CSS citados nos HTML existem, sem `localhost` e sem `http://`;
+   - inclui `PUBLICAR.txt` com as instruções.
+
+   As páginas usam barra final (`/trabalhe-conosco/`), que funciona em qualquer servidor. Para conferir localmente como numa hospedagem (com compressão gzip): `node scripts/serve-static.mjs` → http://localhost:3400.
+
+Sem `NEXT_PUBLIC_SITE_URL` o pacote funciona, mas sai sem canonical, `og:image` absoluta e sitemap com URLs (nenhum domínio é inventado).
