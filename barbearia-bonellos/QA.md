@@ -390,6 +390,99 @@ Leitura honesta: LCP (0,7–0,9 s) e CLS (0) estão bem dentro das metas em toda
 
 **Exportação estática:** 5 páginas HTML, 4186 KB no total; JS 994 KB (dividido por seção); fotos: 63 arquivos WebP em 9 larguras (2791 KB); pacote `standalone/barbearia-bonellos-publicacao.zip` com 3296 KB. O script confirmou que todas as referências locais existem, sem `localhost` nem `http://`.
 
+## Rodada V6 — Otimização técnica final (06/12/2026)
+
+Base: V5 (commit `7036786`). Nada foi redesenhado. Visual, textos, animações, comanda e WhatsApp foram mantidos. As medições são todas por HTTP com compressão gzip, como numa hospedagem (`scripts/serve-static.mjs`). Nenhuma foi feita abrindo o arquivo direto do disco.
+
+### Diagnóstico
+
+O arquivo único `barbearia-bonellos.html` pesa 1,29 MB porque leva tudo dentro: fotos em Base64 (uma largura, 800 px), fontes, CSS e JS. É assim de propósito, para a prévia abrir com dois cliques ou ser enviada por mensagem. **Para publicar, o projeto já tem a versão separada em arquivos** (`npm run export` → `barbearia-bonellos-publicacao.zip`): HTML pré-renderizado, JS e CSS do Next divididos por seção, fontes WOFF2 à parte, fotos em várias larguras com `srcset`/`sizes`, carga preguiçosa e cache longo. Esta rodada mediu as duas versões lado a lado e otimizou a de publicação.
+
+### Mudanças
+
+| Mudança | Por quê | Arquivos |
+|---|---|---|
+| Fotos em **AVIF**, com WebP de reserva, via `<picture>` | Medido nas 7 fotos a 1080 px: WebP q70 = 508 KB, PSNR 38,6 dB; AVIF q50 = 346 KB, PSNR 40,0 dB. Fica 32% menor **com fidelidade maior** (PSNR mais alto = mais próximo do original). Navegadores sem AVIF recebem o WebP | `components/ui/ExportPicture.tsx`, `lib/static-image-loader.ts`, `components/ui/MediaSlot.tsx`, `scripts/export-static.mjs` |
+| Fotos na pasta `assets/images/` (antes `_img/`) | Organização pedida; nomes legíveis por largura (`foto-640.avif`) | idem |
+| **Lenis** (rolagem suave) baixado só no desktop | No celular ele nunca era ligado, mas vinha no pacote inicial | `components/SmoothScroll.tsx` |
+| `.htaccess` declara os tipos `image/avif`, `image/webp`, `font/woff2`; cache de 30 dias também para `.avif` | Apache antigo não conhece AVIF e serviria o arquivo com o tipo errado | `scripts/export-static.mjs` |
+| `.nojekyll` no pacote | O GitHub Pages ignora pastas iniciadas por `_` (como `_next/`) sem ele | idem |
+| `PUBLICAR.txt` com o mapa das pastas e o aviso de que o site vai na raiz do domínio | Os endereços começam em `/` | idem |
+| Novo teste `tests/weight.mjs` (`npm run test:weight`) | Requisições e bytes transferidos (primeira tela e página inteira), formato das imagens e carga em 4G lento e 3G, com celular emulado e CPU 4× | `tests/weight.mjs` |
+| Novo item no e2e: a comanda persiste ao recarregar a página | A persistência (localStorage) existia, mas não estava coberta por teste | `tests/e2e.mjs` (167 verificações) |
+| `serve-static.mjs` aceita outra pasta e não cai num 404 sem página própria | Necessário para medir o arquivo único por HTTP | `scripts/serve-static.mjs` |
+
+Avaliado e **não mudado**:
+- **Fontes:** já são WOFF2, só com o subconjunto latino, `font-display: swap` e pré-carregadas (81 KB as duas). O site usa pesos de 400 a 900, então cortar o eixo variável quase não reduziria nada.
+- **GSAP:** continua no celular porque move as animações de entrada. Tirá-lo mudaria o site.
+- **Pastas `_next/static/chunks` e `_next/static/media`:** continuam como estão. Fazem o papel de `assets/js`, `assets/css` e `assets/fonts`, e renomeá-las quebraria o carregamento sob demanda do Next.
+
+### Peso transferido (medido, `tests/weight.mjs`, iPhone 13 emulado)
+
+| Versão | Primeira tela | Página inteira (rolada até o fim) | Imagens |
+|---|---|---|---|
+| Arquivo único (antes) | 1 requisição, **621 KB** (1,29 MB sem compressão; inclui todas as fotos) | 1 requisição, 621 KB | embutidas em Base64 |
+| Pacote V5 (WebP) | 13 requisições, 348 KB | 23 requisições, 921 KB | 10 × WebP, 573 KB |
+| **Pacote V6 (AVIF)** | 13 requisições, **343 KB** (JS 224, fontes 81, HTML 25, CSS 14) | 23 requisições, **725 KB** | 10 × AVIF, **382 KB** |
+
+Na primeira tela, o pacote transfere 45% menos que o arquivo único, e nenhuma foto vem junto com o HTML. A galeria e os serviços só baixam ao chegar perto da tela. As fotos da página inteira caíram 33% com o AVIF.
+
+### Rede lenta (medido, celular emulado, CPU 4×)
+
+| Versão | Rede | Primeira pintura | LCP | Documento pronto (DOMContentLoaded) | Carga completa |
+|---|---|---|---|---|---|
+| Arquivo único | 4G lento (1,6 Mbps, 150 ms) | 0,8 s | 0,8 s | 3,9 s | 4,0 s |
+| Pacote V6 | 4G lento | 0,9 s | 0,9 s | **0,6 s** | **2,1 s** |
+| Arquivo único | 3G (400 kbps, 400 ms) | 2,5 s | 2,6 s | 13,7 s | 13,7 s |
+| Pacote V6 | 3G | **1,9 s** | **1,9 s** | **1,9 s** | **7,7 s** |
+
+No 3G, o arquivo único mostra o texto do topo em 2,5 s, mas o documento só termina de chegar em 13,7 s (621 KB num arquivo só); no pacote, em 1,9 s. A "carga completa" do pacote inclui fotos e scripts carregados depois da primeira tela.
+
+### Correção encontrada durante a medição: salto de layout no arquivo único
+
+O Lighthouse do arquivo único por HTTP mediu CLS 0,198 no desktop. Causa: a fonte reserva gerada pelo next/font imita as medidas da fonte real a partir da Arial (`src:local(Arial)`). Onde não há Arial, a reserva falhava, e o título gigante do hero crescia ~56 px quando a fonte real chegava. Correção: Liberation Sans e Arimo, que têm as mesmas medidas da Arial, entram como alternativas, no arquivo único e no pacote (`scripts/build-html.mjs`, `scripts/export-static.mjs`). Medido de novo: **CLS 0,198 → 0,043** no desktop. Testei antes `font-display: block`, que não resolveu e foi descartado.
+
+### Lighthouse 13 por HTTP (servidor local com gzip, 3 execuções de cada; nenhuma descartada)
+
+| Versão | Dispositivo | Desempenho | Acess. | Boas práticas | SEO | Agentic | LCP | TBT | CLS | Requisições | Transferido |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Arquivo único, **antes** da correção da fonte | celular | 71, 73, 73 | 100 | 100 | 100 | 98 | 4,1 s | 200–280 ms | 0,078 | 4 | 621 KB |
+| | desktop | 89, 89, 89 | 97, 97, 100 | 100 | 100 | 81 | 0,8 s | 0–20 ms | 0,198 | 5 | 621 KB |
+| Arquivo único, **final** | celular | 77, 77, 73 | 100 | 100 | 100 | 100 | 4,0–4,1 s | 110–230 ms | 0,007 | 4 | 622 KB |
+| | desktop | 99, 99, 99 | 100, 97, 97 | 100 | 100 | 100 | 0,8 s | 0–10 ms | 0,043 | 5 | 622 KB |
+| Pacote V5 (WebP), rodada anterior | celular | 97, 96, 97 | 100 | 100 | 100 | 100 | 0,9 s | 180–210 ms | 0 | — | — |
+| Pacote V6 (AVIF), primeira medição | celular | 96, 95, 94 | 100 | 100 | 100 | 100 | 0,9 s | 230–300 ms | 0 | 15 | 344 KB |
+| | desktop | 100, 100, 100 | 100 | 100 | 100 | 100 | 0,7 s | 0–10 ms | 0 | 16 | 371 KB |
+| **Pacote V6 final** | celular | **92, 96, 96** | 100 | 100 | 100 | 100 | **0,9 s** | 240–360 ms | **0** | 15 | **344 KB** |
+| | desktop | **100, 100, 100** | 100 | 100 | 100 | 100 | 0,7 s | 0–10 ms | 0 | 16 | 371 KB |
+| Pacote V6 final, Trabalhe conosco | celular / desktop | 95 / 100 | 100 | 100 | 100 | 100 | 0,8 / 0,2 s | 250 / 10 ms | 0 | 13 | 246 KB |
+
+Leitura:
+- O arquivo único não chega à meta no celular (73–77; LCP 4,0 s no 4G lento simulado do Lighthouse): o navegador precisa baixar 622 KB antes de pintar o topo. É limite do formato, não do código.
+- O pacote de publicação fica com LCP 0,9 s e CLS 0 em todas as execuções. A nota no celular variou entre 92 e 96. Diferença entre execuções: o TBT (processamento do JavaScript na carga, CPU 4× mais lenta), que variou de 240 a 360 ms. As fotos em AVIF não entram na primeira tela do celular, então não mudam a nota; mudam o peso total da visita (−33% em imagens).
+- Os 97 de acessibilidade do arquivo único no desktop são o botão "Agendar" do topo medido **durante a animação de entrada** (contraste 4,48:1 contra 4,5:1, enquanto o botão ainda está aparecendo). O pacote não teve essa medição em nenhuma das 3 execuções, e o axe com a página parada marca 0 violações.
+- O INP não é medido pelo Lighthouse em carga de página. Laboratório (`tests/inp.mjs`, pacote V6, 3 execuções): pior interação 144 ms (meta ≤ 200 ms). Foi medido antes da correção da fonte reserva, que só muda CSS.
+
+### Testes funcionais (executados nesta rodada)
+
+| Teste | Alvo | Resultado |
+|---|---|---|
+| `tests/e2e.mjs`, 167 verificações em 12 larguras (320–1920) | build de produção, prévia em pasta, arquivo único, pacote de publicação | 167/167 em todos; pasta, arquivo único e pacote repetidos depois da correção da fonte: 167/167 |
+| Comanda (dentro do e2e) | — | adicionar e remover; sem duplicidade; persiste ao recarregar; comanda vazia bloqueia o envio; nome obrigatório com erro ligado ao campo; campos opcionais (dia, observações); profissional "Sem preferência"; preferência de horário (clique e setas); mensagem com todos os campos; número 5545988091053; acentos e símbolos codificados; sem afirmar reserva ("Aguardo a confirmação"); confirmação honesta após envio. O `window.open` é interceptado: nenhuma mensagem real foi enviada |
+| Link Trabalhe conosco | arquivo único: `./barbearia-bonellos-trabalhe-conosco.html` (existe em `standalone/`); pacote: `/trabalhe-conosco/` | abre a página nos 4 alvos |
+| `tests/audit.mjs` | pacote | 0 erros, 0 avisos (imagens, links, IDs, títulos, console, requisições) |
+| `tests/contrast.mjs` | pacote | aprovado |
+| axe WCAG 2.2 AA, 6 estados | pacote | 0 violações |
+| `tests/inp.mjs` (3 execuções) | pacote | pior 144 ms |
+| `tests/weight.mjs` | arquivo único e pacote | tabelas acima |
+
+### SEO
+
+- `robots.txt` e `sitemap.xml` existem no pacote. Schema.org `BarberShop` com nome, telefone, endereço, geo, mapa e Instagram, todos de fontes verificadas.
+- **Canonical, `og:url`, `og:image`, `twitter:image` e `url`/`image` no Schema dependem do domínio**, que não foi informado. O código já os gera quando `NEXT_PUBLIC_SITE_URL` é definido (`lib/seo.ts`). Nenhum domínio foi inventado.
+- Nota do Google (4,9 / 174): não foi possível reconferir em 06/12/2026 (a busca na web não trouxe a ficha). O site só mostra a nota até 120 dias depois de `business.google.checkedAt`.
+- A busca encontrou um cadastro de CNPJ com outro endereço para a filial de Cascavel (Rua Recife, 1316). O site não foi alterado; ficou registrado em `PENDENCIAS.md` (item 4b).
+
 ## Limitações conhecidas / não verificado
 
 - **Fotos**: os 8 retratos recebidos são ilustrações por IA. No site aparecem como "Inspirações" com selo e aviso; o "antes e depois" foi retirado. Pendência 🔴 em `PENDENCIAS.md`.
@@ -399,7 +492,8 @@ Leitura honesta: LCP (0,7–0,9 s) e CLS (0) estão bem dentro das metas em toda
 - **LCP no celular**: resolvido na V4 (laboratório 0,9 s; era 3,1–3,2 s na V3).
 - **INP**: só existe em campo, com o site publicado. No laboratório (V5), o pior toque em 13 interações foi 144 ms no celular emulado com CPU 4×; o TBT da carga ficou em 120–330 ms.
 - **Nota de desempenho no celular**: varia entre execuções (V5 final: 93–96 no build de produção, 96–97 na exportação; 92–98 somando as rodadas da V5). A meta de 95–100 não está garantida em toda medição.
-- **Arquivo único** (`barbearia-bonellos.html`): usa uma só largura por foto (800 px), para caber num arquivo de ~1,3 MB. A prévia em pasta e o site de produção servem 3 larguras por foto (`srcset`).
+- **Arquivo único** (`barbearia-bonellos.html`): serve para prévia, não para publicar. Ele leva fotos (uma largura, 800 px), fontes, CSS e JS dentro de 1,27 MB (622 KB comprimido). No celular, o Lighthouse dá 73–77 e LCP 4,0 s, porque o arquivo inteiro precisa chegar antes da primeira tela. Para publicar, use o pacote (`npm run export`): 343 KB na primeira tela, LCP 0,9 s, fotos em AVIF/WebP em 9 larguras.
+- **AVIF**: o pacote tem as fotos em AVIF e em WebP. Navegadores sem AVIF (iOS anterior ao 16) recebem o WebP pelo `<picture>`. Isso foi testado só no Chromium, que lê AVIF.
 - **Leitor de tela real** (NVDA/VoiceOver): não testado; verificados papéis, rótulos, `aria-live` e foco via automação.
 - **WhatsApp**: verificado o link gerado e o texto; a abertura no app e a chegada da mensagem não foram testadas.
 - **Modo "lite"** (aparelhos modestos / economia de dados): lógica implementada em `lib/motion-env.ts`, não exercitada por teste automatizado.
