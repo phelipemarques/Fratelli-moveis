@@ -311,16 +311,96 @@ A nota de desempenho no celular varia entre execuções por causa do TBT. O LCP 
   - INP ≤ 200 ms: só pode ser medido com o site publicado. O TBT de laboratório (210–310 ms na rodada final, celular emulado com CPU 4× mais lenta) é o indicador mais próximo.
 - **O que ainda pesa no celular:** a avaliação dos scripts do Next.js e do React (≈ 130–170 ms numa tarefa, CPU 4× mais lenta) e o primeiro cálculo de estilo e layout da página (≈ 1.300 elementos). É o custo-base da plataforma. Reduzir mais exigiria trocar a stack ou cortar conteúdo, o que não foi feito.
 
+## Rodada V5 — Revisão e correção total (06/12/2026)
+
+Base: V4 (commit `8f8db34`). Trabalho feito sobre a versão existente: identidade visual, textos, serviços e dados comerciais mantidos.
+
+**Metodologia:** a mesma da V4 (build de produção local, Chromium headless, Lighthouse 13 no perfil padrão de celular e no `--preset=desktop`), mais três medições novas, todas no repositório:
+
+| Teste novo | O que mede |
+|---|---|
+| `tests/audit.mjs` | âncoras sem alvo, links sem destino, `target`/`rel` dos externos, conteúdo misto, imagens quebradas, sem `alt` ou maiores que o necessário (largura real do arquivo baixado × tamanho na tela × densidade), IDs duplicados, H1 e saltos de título, controles sem nome, console, requisições com falha ou a outros domínios, iframes sem ação do usuário. Em 4 telas (360@2x, 390@3x, 1440@1x, 1920@2x) e na página Trabalhe conosco |
+| `tests/inp.mjs` | tempo entre o toque e a próxima pintura (Event Timing API, a mesma base do INP) em 13 interações, no celular emulado com CPU 4× mais lenta |
+| `tests/contrast.mjs` | contraste dos textos sobre foto ou gradiente, que o axe deixa "a revisar": cada texto é fotografado com e sem a cor do texto, e o contraste é calculado contra os pixels reais do fundo (percentil 5) |
+
+### Problemas encontrados e corrigidos
+
+| Problema | Como foi encontrado | Correção |
+|---|---|---|
+| Três toques acima de 200 ms no celular (CPU 4×): adicionar serviço 256 ms, abrir o painel da comanda 240 ms, abrir imagem da galeria 232 ms | `tests/inp.mjs`, depois traces e Long Animation Frames: o GSAP lia o estilo calculado no meio do toque (forçando recálculo de estilo e layout), o foco era movido na mesma tarefa e a barra da comanda lia `offsetHeight` | Painel e lightbox entram com animação CSS (`transform`/`opacity`, no compositor); o foco vai para o painel logo após a primeira pintura (`lib/after-paint.ts`); o espaço da barra é calculado em CSS (`max(80px, 68px + área segura)`); a troca de foto do agendamento só anima a partir de 1024 px, onde ela existe |
+| A cópia invisível da comanda lateral era refeita a cada toque no celular | Profiler (pior caso do primeiro "Adicionar": 216 ms em 1 de 5 execuções) | A comanda lateral só é montada a partir de 1024 px |
+| A faixa de valores rodava no JavaScript a cada quadro, também no celular | Trace: tarefas por quadro com a página parada | Em telas de toque, animação CSS no compositor, pausada fora da tela. No desktop continua reagindo à rolagem |
+| O botão de pausa da faixa só aparecia com o mouse por cima: no celular não havia como pausar (WCAG 2.2.2) | Revisão do código ao trocar a faixa | Visível em telas sem hover |
+| No desktop, o selo "Imagem ilustrativa" da foto do agendamento ficava escondido atrás do nome do serviço. Já existia na V3 | `tests/contrast.mjs` mediu 1,68:1; a captura mostrou só "…ativa" | Selo no canto direito (como nos serviços) |
+| Desfoque de fundo na tela inteira no lightbox (fundo já 95% opaco) e no painel | Revisão das camadas | Removido: o efeito quase não aparecia e custa GPU em aparelhos modestos |
+| Galeria em telas largas: `sizes="25vw"`, mas a grade para de crescer em 1600 px | `tests/audit.mjs` (1920@2x) | `sizes` limitado à largura real da coluna (galeria e serviços); prévia em pasta ganhou a largura 640 |
+| A prévia em pasta não serve para publicar (Lighthouse celular 72, LCP 5,3 s num servidor estático) | Lighthouse na própria pasta | Nova **exportação estática do Next.js** (`npm run export`), com o mesmo código e desempenho do build de produção (abaixo) |
+
+### Exportação estática para publicação (`npm run export`)
+
+- Gera `out/` e `standalone/barbearia-bonellos-publicacao.zip`: HTML pré-renderizado, JS do Next dividido por seção, CSS, fontes, `robots.txt`, `sitemap.xml`, `404.html`, ícones.
+- Fotos em WebP nas 9 larguras do site, via loader próprio (`lib/static-image-loader.ts`); originais fora do pacote.
+- Cabeçalhos de segurança e cache em `.htaccess` (Apache/cPanel/Hostinger) e `_headers` (Netlify/Cloudflare Pages).
+- O script confere que toda referência local existe, sem `localhost` e sem `http://`.
+- Testada com `scripts/serve-static.mjs` (servidor local com gzip, barra final e 404, como numa hospedagem).
+
+### Resultados (código final, commit `6c52609`)
+
+Tudo abaixo foi executado de verdade nesta rodada; nenhuma execução foi descartada.
+
+**Testes automáticos**
+
+| Teste | Alvo | Resultado |
+|---|---|---|
+| `tests/e2e.mjs` (166 verificações, 12 larguras: 320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1920) | build de produção | 166/166 |
+| | prévia em pasta (`file://`) | 166/166 |
+| | arquivo único `barbearia-bonellos.html` | 166/166 |
+| | exportação estática (servida por `serve-static.mjs`) | 166/166 |
+| `tests/audit.mjs` | produção e exportação | 0 erros, 0 avisos (o aviso de imagem grande em 1920@2x da rodada anterior foi resolvido pelo `sizes`) |
+| `tests/contrast.mjs` | 390 e 1440 px | todos os textos sobre foto/gradiente ≥ 4,5:1 (≥ 3:1 nos grandes) |
+| axe-core WCAG 2.2 AA | home desktop, home mobile, menu mobile, painel da comanda, lightbox, Trabalhe conosco | 0 violações nos 6 estados |
+| TypeScript (`tsc --noEmit`) e `next build` | — | sem erros |
+
+**Tempo de resposta ao toque (`tests/inp.mjs`, celular 390×844, CPU 4×, 5 execuções, pior valor)**
+
+| Interação | Início da V5 | Rodada intermediária | Final |
+|---|---|---|---|
+| Adicionar serviço à comanda | 256 ms | 216 ms | **104 ms** |
+| Abrir painel da comanda | 240 ms | 104 ms | 112 ms |
+| Abrir imagem da galeria | 232 ms | 176 ms | 144 ms |
+| Abrir / fechar menu | — | — | 104 / 120 ms |
+| Demais 8 interações (digitar, horário, enviar WhatsApp, fechar painel, navegar e fechar galeria, mapa) | — | — | 40–88 ms |
+
+Pior interação: **144 ms** (meta ≤ 200 ms). É medição de laboratório; o INP real só existe com o site publicado e visitantes reais.
+
+**Lighthouse 13 (servidor local)**
+
+| Página | Rodada | Desempenho | Acess. / Boas práticas / SEO / Agentic | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|
+| Home, celular | V4 final | 93, 95, 96, 95, 95 | 100 | 0,9 s | 210–310 ms | 0 |
+| Home, celular | V5 intermediária (antes da comanda só no desktop) | 95, 93, 97, 96, 95 | 100 | 0,9 s | 190–330 ms | 0 |
+| Home, celular | **V5 final, build de produção** | **93, 95, 95, 96, 95** | 100 | 0,9 s | 210–330 ms | 0 |
+| Home, celular | **V5 final, exportação estática** | **97, 96, 97** | 100 | 0,9 s | 180–210 ms | 0 |
+| Home, celular | V5 intermediária, exportação | 98, 92, 97 | 100 | 0,9 s | — | 0 |
+| Home, desktop | V5 final (produção 2×, exportação 1×) | 100, 100, 100 | 100 | 0,7 s | 0 ms | 0 |
+| Trabalhe conosco, celular | V5 final (produção / exportação) | 98 / 99 | 100 | 0,8 s | 170 / 120 ms | 0 |
+| Trabalhe conosco, desktop | V5 final | 100 | 100 | 0,2 s | 10 ms | 0 |
+
+Leitura honesta: LCP (0,7–0,9 s) e CLS (0) estão bem dentro das metas em todas as execuções. A nota de desempenho no celular ficou entre 92 e 98; 2 das 16 execuções de celular desta rodada ficaram abaixo de 95 (93 e 92). O que separa a nota de 100 é o TBT (tempo de processamento do JavaScript na carga, 120–330 ms com CPU 4× mais lenta): GSAP, Lenis e React ainda somam ~990 KB de JS antes da compressão, divididos por seção.
+
+**Exportação estática:** 5 páginas HTML, 4186 KB no total; JS 994 KB (dividido por seção); fotos: 63 arquivos WebP em 9 larguras (2791 KB); pacote `standalone/barbearia-bonellos-publicacao.zip` com 3296 KB. O script confirmou que todas as referências locais existem, sem `localhost` nem `http://`.
+
 ## Limitações conhecidas / não verificado
 
 - **Fotos**: os 8 retratos recebidos são ilustrações por IA. No site aparecem como "Inspirações" com selo e aviso; o "antes e depois" foi retirado. Pendência 🔴 em `PENDENCIAS.md`.
 - **Fotos do espaço** (recepção, salão, fachada, mãos do barbeiro, prótese): continuam faltando. Aparecem como bloco escuro decorativo, sem texto técnico.
-- **Navegadores**: testado apenas em Chromium. Safari/iOS real e Firefox não foram testados.
+- **Navegadores**: testado apenas em Chromium (celulares emulados). Safari/iOS real, Firefox e aparelhos físicos não foram testados.
 - **Core Web Vitals de campo**: não medidos (site não publicado). Lighthouse é medição de laboratório em servidor local.
 - **LCP no celular**: resolvido na V4 (laboratório 0,9 s; era 3,1–3,2 s na V3).
-- **INP**: só existe em campo, com o site publicado. O laboratório mede o TBT: 210–310 ms no celular emulado na rodada final da V4 (390–480 ms na V3).
-- **Nota de desempenho no celular**: varia entre execuções (93–96 na rodada final; 89–97 somando todas as rodadas da V4). A meta de 95–100 não está garantida em toda medição.
+- **INP**: só existe em campo, com o site publicado. No laboratório (V5), o pior toque em 13 interações foi 144 ms no celular emulado com CPU 4×; o TBT da carga ficou em 120–330 ms.
+- **Nota de desempenho no celular**: varia entre execuções (V5 final: 93–96 no build de produção, 96–97 na exportação; 92–98 somando as rodadas da V5). A meta de 95–100 não está garantida em toda medição.
 - **Arquivo único** (`barbearia-bonellos.html`): usa uma só largura por foto (800 px), para caber num arquivo de ~1,3 MB. A prévia em pasta e o site de produção servem 3 larguras por foto (`srcset`).
 - **Leitor de tela real** (NVDA/VoiceOver): não testado; verificados papéis, rótulos, `aria-live` e foco via automação.
 - **WhatsApp**: verificado o link gerado e o texto; a abertura no app e a chegada da mensagem não foram testadas.
 - **Modo "lite"** (aparelhos modestos / economia de dados): lógica implementada em `lib/motion-env.ts`, não exercitada por teste automatizado.
+- **Pacote de publicação**: gerado sem domínio (nenhum foi inventado). Sem `NEXT_PUBLIC_SITE_URL`, não há canonical, `og:image` absoluta nem URLs no sitemap. Regerar com o domínio antes de publicar. A exportação foi testada num servidor local que imita uma hospedagem, não numa hospedagem real; os cabeçalhos de `.htaccess` dependem do Apache da hospedagem aceitar `mod_headers`.
