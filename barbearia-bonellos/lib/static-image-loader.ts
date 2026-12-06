@@ -2,9 +2,9 @@
  * Loader de imagens da exportação estática (npm run export).
  * /images/gallery/foto.webp + largura 640 → /assets/images/gallery/foto-640.webp
  * Os arquivos são gerados por scripts/export-static.mjs em todas as larguras
- * de next.config.ts (sem ampliar além do original), em WebP e em AVIF.
- * WebP é o padrão (lido por todos os navegadores atuais); o AVIF, ~30% menor,
- * entra por <picture> para quem o suporta (components/ui/ExportPicture.tsx).
+ * de data/image-dims.json, em AVIF e WebP. As fotos do site passam por
+ * components/ui/ExportPicture.tsx (<picture> com as larguras reais); este loader
+ * é a configuração exigida pelo next/image na exportação.
  */
 type Args = { src: string; width: number; quality?: number };
 
@@ -18,6 +18,3 @@ export default function staticImageLoader({ src, width }: Args) {
   return path(src, width, "webp");
 }
 
-export function avifImageLoader({ src, width }: Args) {
-  return path(src, width, "avif");
-}

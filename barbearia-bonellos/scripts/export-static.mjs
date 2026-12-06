@@ -29,6 +29,12 @@ const fail = (msg) => {
   process.exit(1);
 };
 
+// 0. Dimensões reais das fotos (data/image-dims.json), lidas pelo <picture> no build.
+{
+  const r = spawnSync(process.execPath, [join(root, "scripts", "image-dims.mjs")], { cwd: root, stdio: "inherit" });
+  if (r.status !== 0) fail("scripts/image-dims.mjs falhou.");
+}
+
 // 1. Build
 if (!process.argv.includes("--skip-build")) {
   rmSync(out, { recursive: true, force: true });
@@ -41,10 +47,10 @@ if (!process.argv.includes("--skip-build")) {
 }
 if (!existsSync(join(out, "index.html"))) fail("out/index.html não foi gerado.");
 
-// 2. Fotos em todas as larguras (as mesmas de next.config.ts)
-const configSrc = readFileSync(join(root, "next.config.ts"), "utf8");
-const listOf = (name) => JSON.parse(configSrc.match(new RegExp(`${name} = (\\[[^\\]]+\\])`))[1]);
-const WIDTHS = [...listOf("IMAGE_SIZES"), ...listOf("IMAGE_DEVICE_SIZES")].sort((a, b) => a - b);
+// 2. Fotos: as larguras de data/image-dims.json (as de next.config.ts menores que
+// o original + a do próprio original). Nunca amplia: cada arquivo tem de fato a
+// largura que o srcset declara.
+const DIMS = JSON.parse(readFileSync(join(root, "data", "image-dims.json"), "utf8"));
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 const publicImages = join(root, "public", "images");
 let imgCount = 0;
@@ -53,12 +59,12 @@ const imgBytes = { webp: 0, avif: 0 };
 const photos = walk(publicImages).filter((f) => /\.(webp|jpe?g|png|avif)$/i.test(f) && !relative(publicImages, f).startsWith("social"));
 for (const file of photos) {
   const rel = relative(publicImages, file).replace(/\\/g, "/").replace(/\.[a-z0-9]+$/i, "");
-  const meta = await sharp(file).metadata();
-  for (const w of WIDTHS) {
+  const dims = DIMS[`/images/${relative(publicImages, file).replace(/\\/g, "/")}`];
+  if (!dims) fail(`Sem dimensões para ${file} em data/image-dims.json`);
+  for (const w of dims.widths) {
     const dest = join(out, "assets", "images", `${rel}-${w}`);
     mkdirSync(dirname(dest), { recursive: true });
-    // Sem ampliar: acima da largura original, o arquivo tem o tamanho original.
-    const resized = sharp(file).resize({ width: Math.min(w, meta.width), withoutEnlargement: true });
+    const resized = sharp(file).resize({ width: w, withoutEnlargement: true });
     // WebP: formato de reserva, lido por todos os navegadores atuais.
     await resized.clone().webp({ quality: w <= 640 ? 72 : 70, effort: 5 }).toFile(`${dest}.webp`);
     // AVIF: ~30% menor com fidelidade igual ou maior (PSNR medido: 40,0 dB
@@ -198,7 +204,7 @@ const zipped = z.status === 0;
 const size = (p) => walk(p).reduce((s, f) => s + statSync(f).size, 0);
 const kb = (n) => `${Math.round(n / 1024)} KB`;
 console.log(`\n✓ Exportação estática: out/ — ${htmls.length} páginas HTML, ${kb(size(out))} no total`);
-console.log(`  JS ${kb(size(join(out, "_next")))} (dividido por seção), fotos ${imgCount} tamanhos em AVIF (${kb(imgBytes.avif)}) + WebP de reserva (${kb(imgBytes.webp)}), ${WIDTHS.length} larguras`);
+console.log(`  JS ${kb(size(join(out, "_next")))} (dividido por seção), fotos ${photos.length} × ${imgCount / Math.max(1, photos.length)} larguras = ${imgCount} em AVIF (${kb(imgBytes.avif)}) + ${imgCount} em WebP de reserva (${kb(imgBytes.webp)})`);
 console.log(`  Conferido: todas as referências locais existem, sem localhost, sem http://`);
 console.log(zipped ? `  Pacote: standalone/barbearia-bonellos-publicacao.zip (${kb(statSync(zip).size)})` : "  (zip não disponível neste sistema: compacte a pasta out/ manualmente)");
 if (!process.env.NEXT_PUBLIC_SITE_URL) console.log("  Aviso: sem NEXT_PUBLIC_SITE_URL — canonical, og:image e sitemap com URLs ficam omitidos (ver PUBLICAR.txt).");

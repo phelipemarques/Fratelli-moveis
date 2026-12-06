@@ -46,7 +46,3 @@ export default function Image({ src, fill, priority, quality, placeholder, blurD
   );
 }
 
-/** Só usado na exportação do Next (ExportPicture); a prévia estática não chega a chamá-lo. */
-export function getImageProps(): never {
-  throw new Error("getImageProps não está disponível na prévia estática");
-}

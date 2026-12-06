@@ -13,6 +13,7 @@
     "test:audit": "node tests/audit.mjs",
     "test:inp": "node tests/inp.mjs",
     "test:weight": "node tests/weight.mjs",
+    "test:images": "node tests/images.mjs",
     "test:contrast": "node tests/contrast.mjs"
   },
   "dependencies": {

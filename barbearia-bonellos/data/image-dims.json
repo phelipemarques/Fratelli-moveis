@@ -1,0 +1,107 @@
+{
+  "/images/gallery/01-degrade-com-barba.webp": {
+    "width": 1504,
+    "height": 2024,
+    "widths": [
+      96,
+      160,
+      256,
+      384,
+      640,
+      828,
+      1080,
+      1280,
+      1504
+    ]
+  },
+  "/images/gallery/02-corte-texturizado-barba.webp": {
+    "width": 1504,
+    "height": 2024,
+    "widths": [
+      96,
+      160,
+      256,
+      384,
+      640,
+      828,
+      1080,
+      1280,
+      1504
+    ]
+  },
+  "/images/gallery/03-cabelo-ondulado-barba.webp": {
+    "width": 1504,
+    "height": 2024,
+    "widths": [
+      96,
+      160,
+      256,
+      384,
+      640,
+      828,
+      1080,
+      1280,
+      1504
+    ]
+  },
+  "/images/gallery/04-corte-classico-barba.webp": {
+    "width": 1504,
+    "height": 2024,
+    "widths": [
+      96,
+      160,
+      256,
+      384,
+      640,
+      828,
+      1080,
+      1280,
+      1504
+    ]
+  },
+  "/images/gallery/06-corte-com-barba-grisalha.webp": {
+    "width": 1504,
+    "height": 2024,
+    "widths": [
+      96,
+      160,
+      256,
+      384,
+      640,
+      828,
+      1080,
+      1280,
+      1504
+    ]
+  },
+  "/images/gallery/07-cabelo-cacheado-barba.webp": {
+    "width": 1504,
+    "height": 2024,
+    "widths": [
+      96,
+      160,
+      256,
+      384,
+      640,
+      828,
+      1080,
+      1280,
+      1504
+    ]
+  },
+  "/images/gallery/08-corte-com-oculos-barba.webp": {
+    "width": 1504,
+    "height": 2024,
+    "widths": [
+      96,
+      160,
+      256,
+      384,
+      640,
+      828,
+      1080,
+      1280,
+      1504
+    ]
+  }
+}
