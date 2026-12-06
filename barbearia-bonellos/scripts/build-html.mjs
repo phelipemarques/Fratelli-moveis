@@ -44,6 +44,12 @@ const rewriteLinks = (html) =>
     .replace(/href="\/(#[^"]*)?"/g, (_, hash = "") => `href="./${PAGES["/"]}${hash}"`);
 
 const fonts = new Set();
+// A fonte reserva gerada pelo next/font imita as medidas da fonte real a partir
+// da Arial (src:local(Arial)). Onde não há Arial (Linux), a reserva falhava e o
+// título do hero mudava de tamanho ao chegar a fonte real (CLS 0,198 medido).
+// Liberation Sans e Arimo têm as mesmas medidas da Arial: entram como alternativas.
+const widenFontFallback = (css) => css.replace(/src:local\((["']?)Arial\1\)/g, 'src:local(Arial),local("Liberation Sans"),local(Arimo)');
+
 function shell(route, cssName) {
   const html = readFileSync(join(nextDir, "server/app", route === "/" ? "index.html" : `${route.slice(1)}.html`), "utf8");
   const htmlOpen = html.match(/<html[^>]*>/)[0];
@@ -61,6 +67,7 @@ function shell(route, cssName) {
     return `url(./fonts/${f})`;
   });
   if (/url\((?!\.\/fonts\/|data:)[^)]*\.woff2/.test(css)) throw new Error("Fonte com caminho não resolvido no CSS");
+  css = widenFontFallback(css);
   writeFileSync(join(site, "assets", cssName), css);
   head += `<link rel="stylesheet" href="./assets/${cssName}"/>`;
   const body = html

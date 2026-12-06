@@ -131,6 +131,13 @@ ${security.map(([k, v]) => `  Header always set ${k} "${v}"`).join("\n")}
 `,
 );
 
+// Fonte reserva com alternativas de mesmas medidas da Arial (ver build-html.mjs).
+for (const f of walk(join(out, "_next")).filter((f) => f.endsWith(".css"))) {
+  const css = readFileSync(f, "utf8");
+  const fixed = css.replace(/src:local\((["']?)Arial\1\)/g, 'src:local(Arial),local("Liberation Sans"),local(Arimo)');
+  if (fixed !== css) writeFileSync(f, fixed);
+}
+
 // GitHub Pages ignora pastas iniciadas por "_" (como _next/) sem este arquivo.
 writeFileSync(join(out, ".nojekyll"), "");
 
