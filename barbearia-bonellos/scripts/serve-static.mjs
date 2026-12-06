@@ -52,6 +52,8 @@ createServer((req, res) => {
   if (!existsSync(file)) {
     status = 404;
     file = join(out, "404.html");
+    // Pasta sem página 404 própria: resposta simples, sem derrubar o servidor.
+    if (!existsSync(file)) return res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("404");
   }
   const body = readFileSync(file);
   const headers = { "Content-Type": types[extname(file)] ?? "application/octet-stream" };
