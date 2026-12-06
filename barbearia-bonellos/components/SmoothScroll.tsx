@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from "react";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
 
@@ -29,16 +29,26 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     // nativa (o Lenis não a suaviza): ligá-lo ali só somaria um laço por quadro
     // e um recálculo de estilo da página inteira logo após a carga.
     if (getMotionProfile() !== "full" || !window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches) return;
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: false });
-    lenisRef.current = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    // Carregado sob demanda: celulares e tablets não baixam o Lenis.
+    let cancelled = false;
+    let cleanup = () => {};
+    import("lenis").then(({ default: LenisCtor }) => {
+      if (cancelled) return;
+      const lenis = new LenisCtor({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: false });
+      lenisRef.current = lenis;
+      lenis.on("scroll", ScrollTrigger.update);
+      const tick = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+      cleanup = () => {
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+        lenisRef.current = null;
+      };
+    });
     return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-      lenisRef.current = null;
+      cancelled = true;
+      cleanup();
     };
   }, []);
 

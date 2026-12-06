@@ -2,17 +2,17 @@
  * Servidor local para conferir a exportação estática (out/) como numa hospedagem:
  * compressão gzip, index.html por pasta, barra final, 404.html e os cabeçalhos
  * de out/_headers.
- *   node scripts/serve-static.mjs [porta]      (padrão 3400)
+ *   node scripts/serve-static.mjs [porta] [pasta]      (padrão 3400 e out/)
  * Só para teste local — na hospedagem real quem serve é o próprio servidor dela.
  */
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
-const out = fileURLToPath(new URL("../out/", import.meta.url));
 const port = Number(process.argv[2] ?? 3400);
+const out = process.argv[3] ? resolve(process.argv[3]) + sep : fileURLToPath(new URL("../out/", import.meta.url));
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -22,6 +22,7 @@ const types = {
   ".xml": "application/xml",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
+  ".avif": "image/avif",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".woff2": "font/woff2",
@@ -61,4 +62,4 @@ createServer((req, res) => {
     headers["Vary"] = "Accept-Encoding";
   }
   res.writeHead(status, headers).end(compress ? gzipSync(body) : body);
-}).listen(port, () => console.log(`out/ em http://localhost:${port}`));
+}).listen(port, () => console.log(`${out} em http://localhost:${port}`));

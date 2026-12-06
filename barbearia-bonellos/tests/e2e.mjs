@@ -152,6 +152,14 @@ async function newPage(opts = {}) {
   await page.waitForTimeout(700);
   check("Remover atualiza a comanda", (await comanda.locator('ul[aria-label="Serviços na comanda"] > li').count()) === 1);
 
+  // Persistência: a comanda sobrevive a recarregar a página (localStorage), sem duplicar itens.
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(1500);
+  await page.locator("#agendar").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  const kept = await comanda.locator('ul[aria-label="Serviços na comanda"] > li').allTextContents();
+  check("Comanda persiste ao recarregar a página", kept.length === 1 && /Corte/.test(kept[0]), kept.join(" | "));
+
   // Validação: sem nome não envia.
   await comanda.getByRole("button", { name: /Enviar pelo WhatsApp/ }).click();
   await page.waitForTimeout(300);

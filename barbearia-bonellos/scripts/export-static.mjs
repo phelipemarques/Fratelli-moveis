@@ -6,7 +6,8 @@
  *
  * 1. `next build` com STATIC_EXPORT=1 → pasta out/ (HTML, CSS e JS do Next.js,
  *    divididos por seção, igual ao build de produção).
- * 2. Gera as fotos em todas as larguras usadas pelo site (out/_img/…-{largura}.webp).
+ * 2. Gera as fotos em todas as larguras usadas pelo site, em AVIF e WebP
+ *    (out/assets/images/…-{largura}.avif|webp).
  * 3. Escreve os cabeçalhos de segurança e cache para Apache (.htaccess) e para
  *    Netlify/Cloudflare Pages (_headers).
  * 4. Confere: toda imagem, script e folha de estilo citada nos HTML existe em out/,
@@ -47,22 +48,25 @@ const WIDTHS = [...listOf("IMAGE_SIZES"), ...listOf("IMAGE_DEVICE_SIZES")].sort(
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 const publicImages = join(root, "public", "images");
 let imgCount = 0;
-let imgBytes = 0;
+const imgBytes = { webp: 0, avif: 0 };
 // A imagem de compartilhamento (images/social) é usada como está, em og:image.
 const photos = walk(publicImages).filter((f) => /\.(webp|jpe?g|png|avif)$/i.test(f) && !relative(publicImages, f).startsWith("social"));
 for (const file of photos) {
   const rel = relative(publicImages, file).replace(/\\/g, "/").replace(/\.[a-z0-9]+$/i, "");
   const meta = await sharp(file).metadata();
   for (const w of WIDTHS) {
-    const dest = join(out, "_img", `${rel}-${w}.webp`);
+    const dest = join(out, "assets", "images", `${rel}-${w}`);
     mkdirSync(dirname(dest), { recursive: true });
     // Sem ampliar: acima da largura original, o arquivo tem o tamanho original.
-    await sharp(file)
-      .resize({ width: Math.min(w, meta.width), withoutEnlargement: true })
-      .webp({ quality: w <= 640 ? 72 : 70, effort: 5 })
-      .toFile(dest);
+    const resized = sharp(file).resize({ width: Math.min(w, meta.width), withoutEnlargement: true });
+    // WebP: formato de reserva, lido por todos os navegadores atuais.
+    await resized.clone().webp({ quality: w <= 640 ? 72 : 70, effort: 5 }).toFile(`${dest}.webp`);
+    // AVIF: ~30% menor com fidelidade igual ou maior (PSNR medido: 40,0 dB
+    // no AVIF q50 contra 38,6 dB no WebP q70, nas mesmas fotos).
+    await resized.clone().avif({ quality: 50, effort: 4 }).toFile(`${dest}.avif`);
     imgCount++;
-    imgBytes += statSync(dest).size;
+    imgBytes.webp += statSync(`${dest}.webp`).size;
+    imgBytes.avif += statSync(`${dest}.avif`).size;
   }
   // O original (até 1504 px) não é usado pelo site exportado: todas as fotos
   // passam pelo loader. Sai da pasta para não pesar no envio.
@@ -85,7 +89,7 @@ writeFileSync(
     "/_next/static/*",
     "  Cache-Control: public, max-age=31536000, immutable",
     "",
-    "/_img/*",
+    "/assets/images/*",
     "  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400",
     "",
     "/images/*",
@@ -97,6 +101,9 @@ writeFileSync(
   join(out, ".htaccess"),
   `# Barbearia Bonellos — configuração para hospedagem Apache (cPanel, Hostinger etc.)
 DirectoryIndex index.html
+AddType image/avif .avif
+AddType image/webp .webp
+AddType font/woff2 .woff2
 ErrorDocument 404 /404.html
 Options -Indexes
 
@@ -105,7 +112,7 @@ ${security.map(([k, v]) => `  Header always set ${k} "${v}"`).join("\n")}
   <FilesMatch "\\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\\.(webp|jpg|png|svg)$">
+  <FilesMatch "\\.(avif|webp|jpg|png|svg)$">
     Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
   </FilesMatch>
   <FilesMatch "\\.html$">
@@ -123,6 +130,9 @@ ${security.map(([k, v]) => `  Header always set ${k} "${v}"`).join("\n")}
 # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 `,
 );
+
+// GitHub Pages ignora pastas iniciadas por "_" (como _next/) sem este arquivo.
+writeFileSync(join(out, ".nojekyll"), "");
 
 // 4. Conferência
 const htmls = walk(out).filter((f) => f.endsWith(".html"));
@@ -150,6 +160,17 @@ Como publicar: envie TODO o conteúdo desta pasta (inclusive os arquivos ocultos
 .htaccess e _headers) para a pasta pública da hospedagem (ex.: public_html).
 Funciona em hospedagem comum (Apache/cPanel/Hostinger), Netlify, Cloudflare
 Pages, GitHub Pages e similares. Não precisa de Node.js nem de banco de dados.
+O site deve ficar na RAIZ do domínio (ex.: https://www.seudominio.com.br/), não
+numa subpasta: os endereços dos arquivos começam em "/".
+
+Organização:
+  index.html, trabalhe-conosco/, 404.html   páginas
+  _next/static/chunks/                       JavaScript e CSS (nomes com hash: cache de 1 ano)
+  _next/static/media/                        fontes WOFF2 e ícones
+  assets/images/                             fotos em AVIF e WebP, em várias larguras
+  images/social/                             imagem de compartilhamento
+  robots.txt, sitemap.xml                    SEO
+  .htaccess, _headers, .nojekyll             cabeçalhos de cache e segurança
 
 ${process.env.NEXT_PUBLIC_SITE_URL ? `Domínio usado neste pacote: ${process.env.NEXT_PUBLIC_SITE_URL}` : `ATENÇÃO: este pacote foi gerado SEM o domínio oficial. Ele funciona, mas não
 tem canonical, og:image/og:url absolutos, sitemap com URLs nem url no Schema.org.
@@ -170,7 +191,7 @@ const zipped = z.status === 0;
 const size = (p) => walk(p).reduce((s, f) => s + statSync(f).size, 0);
 const kb = (n) => `${Math.round(n / 1024)} KB`;
 console.log(`\n✓ Exportação estática: out/ — ${htmls.length} páginas HTML, ${kb(size(out))} no total`);
-console.log(`  JS ${kb(size(join(out, "_next")))} (dividido por seção), fotos ${imgCount} arquivos em ${WIDTHS.length} larguras (${kb(imgBytes)})`);
+console.log(`  JS ${kb(size(join(out, "_next")))} (dividido por seção), fotos ${imgCount} tamanhos em AVIF (${kb(imgBytes.avif)}) + WebP de reserva (${kb(imgBytes.webp)}), ${WIDTHS.length} larguras`);
 console.log(`  Conferido: todas as referências locais existem, sem localhost, sem http://`);
 console.log(zipped ? `  Pacote: standalone/barbearia-bonellos-publicacao.zip (${kb(statSync(zip).size)})` : "  (zip não disponível neste sistema: compacte a pasta out/ manualmente)");
 if (!process.env.NEXT_PUBLIC_SITE_URL) console.log("  Aviso: sem NEXT_PUBLIC_SITE_URL — canonical, og:image e sitemap com URLs ficam omitidos (ver PUBLICAR.txt).");

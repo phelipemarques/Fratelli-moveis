@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Media } from "@/data/bonellos";
 import { Monogram } from "@/components/brand/Logo";
+import { ExportPicture } from "@/components/ui/ExportPicture";
 
 type Props = {
   media: Media;
@@ -23,6 +24,7 @@ type Props = {
 const altFor = (m: Media) => (m.illustrative ? `Ilustração: ${m.alt.charAt(0).toLowerCase()}${m.alt.slice(1)}` : m.alt);
 
 const DEV = process.env.NODE_ENV !== "production";
+const STATIC_EXPORT = process.env.STATIC_EXPORT === "1";
 
 /**
  * Exibe a fotografia quando `media.src` existe (com selo "Imagem ilustrativa"
@@ -36,7 +38,11 @@ export function MediaSlot({ media, className = "", sizes = "100vw", priority, co
     return (
       <div className={`relative overflow-hidden bg-ink-3 ${className}`}>
         <div data-media-inner className={`absolute inset-0 ${innerClassName}`}>
-          <Image src={media.src} alt={decorative ? "" : altFor(media)} fill sizes={sizes} priority={priority} className="object-cover" />
+          {STATIC_EXPORT ? (
+            <ExportPicture src={media.src} alt={decorative ? "" : altFor(media)} sizes={sizes} priority={priority} className="object-cover" />
+          ) : (
+            <Image src={media.src} alt={decorative ? "" : altFor(media)} fill sizes={sizes} priority={priority} className="object-cover" />
+          )}
         </div>
         {media.illustrative && !compact && (
           <span className={`pointer-events-none absolute top-3 rounded-full bg-ink/75 ${tag === "left" ? "left-3" : "right-3"} px-2.5 py-1 text-[11px] font-medium text-bone-dim backdrop-blur-sm`}>

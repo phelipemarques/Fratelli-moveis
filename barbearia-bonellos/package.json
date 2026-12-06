@@ -12,6 +12,7 @@
     "export": "node scripts/export-static.mjs",
     "test:audit": "node tests/audit.mjs",
     "test:inp": "node tests/inp.mjs",
+    "test:weight": "node tests/weight.mjs",
     "test:contrast": "node tests/contrast.mjs"
   },
   "dependencies": {

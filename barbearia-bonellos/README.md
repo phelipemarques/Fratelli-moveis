@@ -121,11 +121,12 @@ Dois caminhos, com o mesmo código:
    NEXT_PUBLIC_SITE_URL=https://www.seudominio.com.br npm run export
    ```
    Gera `out/` e `standalone/barbearia-bonellos-publicacao.zip`. Basta enviar o conteúdo da pasta (com os arquivos ocultos) para a pasta pública da hospedagem. O script:
-   - gera cada foto em WebP nas 9 larguras usadas pelo site (`out/_img/`, via `lib/static-image-loader.ts`);
+   - gera cada foto em AVIF e em WebP (reserva para navegadores sem AVIF), nas 9 larguras usadas pelo site, sem ampliar além do original (`out/assets/images/`, via `lib/static-image-loader.ts` e `components/ui/ExportPicture.tsx`, que monta o `<picture>`);
+   - adiciona `.nojekyll` (o GitHub Pages ignoraria a pasta `_next/` sem ele);
    - escreve os cabeçalhos de segurança e de cache em `out/.htaccess` (Apache) e `out/_headers` (Netlify/Cloudflare);
    - confere que toda imagem, script e CSS citados nos HTML existem, sem `localhost` e sem `http://`;
    - inclui `PUBLICAR.txt` com as instruções.
 
-   As páginas usam barra final (`/trabalhe-conosco/`), que funciona em qualquer servidor. Para conferir localmente como numa hospedagem (com compressão gzip): `node scripts/serve-static.mjs` → http://localhost:3400.
+   O site deve ficar na raiz do domínio (os endereços dos arquivos começam em `/`). As páginas usam barra final (`/trabalhe-conosco/`), que funciona em qualquer servidor. Para conferir localmente como numa hospedagem (com compressão gzip): `node scripts/serve-static.mjs` → http://localhost:3400. Para medir peso transferido e carga em rede lenta: `BASE_URL=http://localhost:3400/ node tests/weight.mjs`.
 
 Sem `NEXT_PUBLIC_SITE_URL` o pacote funciona, mas sai sem canonical, `og:image` absoluta e sitemap com URLs (nenhum domínio é inventado).
