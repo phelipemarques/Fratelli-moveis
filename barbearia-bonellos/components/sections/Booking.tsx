@@ -14,6 +14,10 @@ import { maskReveal } from "@/animations/presets";
 import { getMotionProfile } from "@/lib/motion-env";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useIdleReady } from "@/hooks/useIdleReady";
+import { afterPaint } from "@/lib/after-paint";
+
+/** Espaço reservado no fim da página para a barra móvel: pt-3 + h-14 + pb max(0.75rem, área segura). */
+const BAR_SPACE = "max(80px, calc(68px + env(safe-area-inset-bottom)))";
 
 export function Booking() {
   const root = useRef<HTMLElement>(null);
@@ -43,7 +47,8 @@ export function Booking() {
       first.current = false;
       return;
     }
-    if (getMotionProfile() === "reduced" || !mediaRef.current) return;
+    // A coluna da foto só existe a partir de 1024 px; abaixo disso não há o que animar.
+    if (getMotionProfile() === "reduced" || !mediaRef.current || !window.matchMedia("(min-width: 1024px)").matches) return;
     gsap.fromTo(mediaRef.current, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9, ease: "expo.out" });
     gsap.fromTo(mediaRef.current.querySelector("[data-media-inner]"), { scale: 1.15 }, { scale: 1, duration: 1.3, ease: "expo.out" });
   }, [activeId]);
@@ -81,7 +86,7 @@ export function Booking() {
               <div className="sticky top-24">
                 <div data-media-frame className="relative">
                   <div ref={mediaRef}>
-                    <MediaSlot media={active.media} motif={<ServiceIcon kind={active.icon} />} className="aspect-[4/5] w-full" sizes="(min-width:1024px) 33vw, 100vw" />
+                    <MediaSlot media={active.media} tag="right" motif={<ServiceIcon kind={active.icon} />} className="aspect-[4/5] w-full" sizes="(min-width:1024px) 33vw, 100vw" />
                   </div>
                   <div className="pointer-events-none absolute left-0 top-0 bg-ink px-4 py-3">
                     <p className="font-display text-3xl font-extrabold uppercase leading-none text-bone">{active.name}</p>
@@ -188,21 +193,24 @@ function MobileComanda({ visible }: { visible: boolean }) {
   const shown = visible && !open;
   // Propriedades diretas (não herdadas) em <html> e <body>: uma variável CSS no
   // <html> obrigaria o navegador a recalcular o estilo da página inteira.
+  // A altura vem do próprio CSS da barra (h-14 + pt-3 + pb max(0.75rem, área segura)),
+  // sem ler offsetHeight: ler layout no meio do toque atrasaria a resposta.
+  const reserved = useRef("");
   useEffect(() => {
     const root = document.documentElement;
     const mq = window.matchMedia("(max-width: 1023px)");
-    const set = (h: number) => {
-      const v = h ? `${h}px` : "";
-      if (root.style.scrollPaddingBottom === v) return;
+    const set = (v: string) => {
+      if (reserved.current === v) return;
+      reserved.current = v;
       root.style.scrollPaddingBottom = v;
       document.body.style.paddingBottom = v;
     };
-    const apply = () => set(shown && mq.matches ? (barRef.current?.parentElement?.offsetHeight ?? 80) : 0);
+    const apply = () => set(shown && mq.matches ? BAR_SPACE : "");
     apply();
     mq.addEventListener("change", apply);
     return () => {
       mq.removeEventListener("change", apply);
-      set(0);
+      set("");
     };
   }, [shown]);
 
@@ -236,14 +244,13 @@ function MobileComanda({ visible }: { visible: boolean }) {
     if (!open) return;
     setLocked(true);
     const sheet = sheetRef.current!;
-    if (getMotionProfile() !== "reduced") {
-      gsap.fromTo(sheet, { yPercent: 100 }, { yPercent: 0, duration: 0.6, ease: "expo.out" });
-      gsap.fromTo(sheet.previousElementSibling, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
-    }
-    sheet.querySelector<HTMLElement>("button")?.focus();
+    // A entrada é animada em CSS (data-anim). O foco vai para o painel logo
+    // depois da primeira pintura, para o toque ter resposta imediata.
+    const cancelFocus = afterPaint(() => sheet.querySelector<HTMLElement>("button")?.focus());
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.addEventListener("keydown", onKey);
     return () => {
+      cancelFocus();
       document.removeEventListener("keydown", onKey);
       setLocked(false);
     };
@@ -289,9 +296,10 @@ function MobileComanda({ visible }: { visible: boolean }) {
 
       {open && (
         <div className="fixed inset-0 z-[60] lg:hidden">
-          <div className="absolute inset-0 bg-ink/80 backdrop-blur-sm" onClick={close} aria-hidden="true" />
+          <div data-anim="fade" className="absolute inset-0 bg-ink/85" onClick={close} aria-hidden="true" />
           <div
             ref={sheetRef}
+            data-anim="sheet"
             role="dialog"
             aria-modal="true"
             aria-label="Sua comanda"

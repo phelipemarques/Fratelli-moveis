@@ -8,6 +8,7 @@ import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { gsap, useGSAP } from "@/animations/gsap";
 import { getMotionProfile } from "@/lib/motion-env";
 import { useIdleReady } from "@/hooks/useIdleReady";
+import { afterPaint } from "@/lib/after-paint";
 
 /** Proporção de cada tile, conforme o formato da foto. */
 const RATIO: Record<(typeof gallery)[number]["span"], string> = {
@@ -86,7 +87,7 @@ export function Gallery() {
                   compact
                   className="h-full w-full"
                   innerClassName="transition-transform duration-[1200ms] ease-[var(--ease-signature)] group-hover:scale-[1.06] group-focus-visible:scale-[1.06]"
-                  sizes="(min-width:768px) 25vw, 50vw"
+                  sizes="(min-width:1600px) 370px, (min-width:768px) 25vw, 50vw"
                 />
                 <span className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-end justify-between gap-3 bg-gradient-to-t from-ink/90 to-transparent p-4 pt-16 opacity-0 transition-[opacity,transform] duration-500 ease-[var(--ease-signature)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-md:translate-y-0 max-md:p-3 max-md:pt-12 max-md:opacity-100">
                   <span className="font-display text-lg font-extrabold uppercase leading-none text-bone md:text-2xl">{g.caption}</span>
@@ -122,7 +123,6 @@ export function Gallery() {
 
 function Lightbox({ index, setIndex, onClose }: { index: number; setIndex: (i: number) => void; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
   const { setLocked } = useSmoothScroll();
   const total = gallery.length;
   const item = gallery[index];
@@ -130,11 +130,14 @@ function Lightbox({ index, setIndex, onClose }: { index: number; setIndex: (i: n
 
   const go = useCallback((dir: 1 | -1) => setIndex((index + dir + total) % total), [index, total, setIndex]);
 
+  // Entrada em CSS (data-anim); o foco vai para "Fechar" logo após a primeira pintura.
   useEffect(() => {
     setLocked(true);
-    ref.current?.querySelector<HTMLElement>("[data-close]")?.focus();
-    if (getMotionProfile() !== "reduced") gsap.fromTo(ref.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 });
-    return () => setLocked(false);
+    const cancelFocus = afterPaint(() => ref.current?.querySelector<HTMLElement>("[data-close]")?.focus());
+    return () => {
+      cancelFocus();
+      setLocked(false);
+    };
   }, [setLocked]);
 
   useEffect(() => {
@@ -146,11 +149,6 @@ function Lightbox({ index, setIndex, onClose }: { index: number; setIndex: (i: n
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [go, onClose]);
-
-  useEffect(() => {
-    if (getMotionProfile() === "reduced" || !stage.current) return;
-    gsap.fromTo(stage.current, { autoAlpha: 0, scale: 0.97 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "expo.out" });
-  }, [index]);
 
   // Gestos: arrastar para os lados troca a imagem; para baixo fecha.
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -165,7 +163,7 @@ function Lightbox({ index, setIndex, onClose }: { index: number; setIndex: (i: n
   };
 
   return (
-    <div ref={ref} role="dialog" aria-modal="true" aria-label={`Galeria: ${item.caption}, imagem ${index + 1} de ${total}`} className="fixed inset-0 z-[80] flex flex-col bg-ink/95 backdrop-blur-md">
+    <div ref={ref} role="dialog" aria-modal="true" aria-label={`Galeria: ${item.caption}, imagem ${index + 1} de ${total}`} data-anim="fade" className="fixed inset-0 z-[80] flex flex-col bg-ink/95">
       <div className="flex items-center justify-between px-5 py-4 md:px-10">
         <p className="font-display text-xl font-bold uppercase text-bone-dim" aria-live="polite">
           <span className="text-gold-light">{String(index + 1).padStart(2, "0")}</span> / {String(total).padStart(2, "0")} — {item.caption}
@@ -176,7 +174,8 @@ function Lightbox({ index, setIndex, onClose }: { index: number; setIndex: (i: n
         </button>
       </div>
       <div className="relative flex flex-1 items-center justify-center px-5 pb-6 md:px-24" onPointerDown={onDown} onPointerUp={onUp} style={{ touchAction: "pan-y" }}>
-        <div ref={stage} className="w-full max-w-5xl">
+        {/* key: a cada troca de imagem o palco reinicia a animação CSS de entrada. */}
+        <div key={index} data-anim="stage" className="w-full max-w-5xl">
           <figure>
             <MediaSlot
               media={item}

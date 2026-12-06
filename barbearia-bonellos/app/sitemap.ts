@@ -4,6 +4,9 @@ import { absoluteUrl } from "@/lib/seo";
 import { routes } from "@/lib/routes";
 
 /** Lista vazia enquanto o domínio não for definido (sem URLs falsas). */
+// Gerado no build (também na exportação estática, `npm run export`).
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const home = absoluteUrl(routes.home);
   if (!home) return [];

@@ -16,8 +16,8 @@ const { chromium } = playwright;
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const IS_FILE = BASE.startsWith("file:");
-const CAREERS = IS_FILE ? BASE.replace(/index\.html$/, "trabalhe-conosco.html").replace(/barbearia-bonellos\.html$/, "barbearia-bonellos-trabalhe-conosco.html") : new URL("/trabalhe-conosco", BASE).href;
-const WIDTHS = [[320, 568], [360, 740], [375, 667], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]];
+const CAREERS = process.env.CAREERS_URL ?? (IS_FILE ? BASE.replace(/index\.html$/, "trabalhe-conosco.html").replace(/barbearia-bonellos\.html$/, "barbearia-bonellos-trabalhe-conosco.html") : new URL("/trabalhe-conosco", BASE).href);
+const WIDTHS = [[320, 568], [360, 740], [375, 667], [390, 844], [430, 932], [768, 1024], [820, 1180], [1024, 768], [1280, 800], [1366, 768], [1440, 900], [1920, 1080]];
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push({ name, ok, detail });
@@ -54,6 +54,39 @@ async function newPage(opts = {}) {
   return { ctx, page, errors };
 }
 
+// Selos "Imagem ilustrativa": cada um precisa estar visível, sem outro elemento por cima.
+async function coveredBadges(page) {
+  return page.evaluate(async () => {
+    const shown = (el) => {
+      for (let n = el; n; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.05) return false;
+      }
+      return el.getBoundingClientRect().width > 0;
+    };
+    const badges = () => [...document.querySelectorAll("span")].filter((s) => s.textContent.trim() === "Imagem ilustrativa" && s.children.length === 0);
+    const covered = [];
+    let n = 0;
+    for (const el of badges()) {
+      if (!el.isConnected) continue;
+      el.scrollIntoView({ block: "center" });
+      await new Promise((r) => setTimeout(r, 250));
+      if (!shown(el)) continue;
+      n++;
+      const r = el.getBoundingClientRect();
+      // O selo tem pointer-events: none; sem isso, elementFromPoint o ignoraria.
+      el.style.pointerEvents = "auto";
+      const ok = [[r.left + 4, r.top + r.height / 2], [r.left + r.width / 2, r.top + r.height / 2], [r.right - 4, r.top + r.height / 2]].every(([x, y]) => {
+        const top = document.elementFromPoint(x, y);
+        return !top || el.contains(top) || top.contains(el);
+      });
+      el.style.pointerEvents = "";
+      if (!ok) covered.push(el.closest("section")?.id || "?");
+    }
+    return { n, covered };
+  });
+}
+
 // ── Desktop ────────────────────────────────────────────────────────────────
 {
   const { ctx, page, errors } = await newPage();
@@ -85,6 +118,12 @@ async function newPage(opts = {}) {
   check("Sem 'localhost' no HTML", !html.includes("localhost"));
   check("Sem texto técnico 'Foto pendente' visível", !(await page.locator("body").innerText()).includes("Foto pendente"));
   check("Galeria avisa que as imagens são ilustrativas", (await page.getByText("Imagens ilustrativas: não retratam clientes").count()) === 1);
+  {
+    const { n, covered } = await coveredBadges(page);
+    check("Selos 'Imagem ilustrativa' sem nada por cima (desktop)", n > 0 && covered.length === 0, `${n} selos, cobertos: ${covered.join(",") || "nenhum"}`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+  }
   check("Galeria com 7 inspirações", (await page.locator("#galeria button[aria-label^=\"Ampliar\"]").count()) === 7);
   check("Rodapé tem link Trabalhe conosco", (await page.locator("footer").getByRole("link", { name: "Trabalhe conosco" }).count()) === 1);
   check("Seção de recrutamento fora da home", (await page.getByText("Estamos selecionando barbeiros").count()) === 0);
@@ -337,6 +376,12 @@ for (const [w, h] of WIDTHS) {
   const { ctx, page, errors } = await newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.waitForTimeout(3800);
+  {
+    const { n, covered } = await coveredBadges(page);
+    check("Selos 'Imagem ilustrativa' sem nada por cima (celular)", n > 0 && covered.length === 0, `${n} selos, cobertos: ${covered.join(",") || "nenhum"}`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(400);
+  }
 
   await page.getByRole("button", { name: "Abrir menu" }).click();
   await page.waitForTimeout(700);

@@ -19,13 +19,38 @@ export function Marquee() {
   const pausedRef = useRef(false);
   pausedRef.current = paused;
 
+  // Controle único da faixa: tween do GSAP (desktop) ou animação CSS (toque).
+  const track = () => root.current?.querySelector<HTMLElement>("[data-track]") ?? null;
+  const run = (on: boolean) => {
+    if (tween.current) {
+      if (on) tween.current.resume();
+      else tween.current.pause();
+    } else {
+      const el = track();
+      if (el?.dataset.css) el.dataset.paused = on ? "" : "1";
+    }
+  };
+
   const ready = useIdleReady(root);
   useGSAP(
     () => {
       if (!ready) return;
-      if (getMotionProfile() === "reduced") return;
-      const track = root.current!.querySelector<HTMLElement>("[data-track]")!;
-      tween.current = gsap.to(track, { xPercent: -50, duration: 38, ease: "none", repeat: -1 });
+      const profile = getMotionProfile();
+      if (profile === "reduced") return;
+      const el = track()!;
+      // Toque e aparelhos modestos: animação CSS, que roda no compositor sem
+      // ocupar o JavaScript a cada quadro. Fora da tela ela fica pausada.
+      if (profile === "lite" || !window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches) {
+        el.dataset.css = "1";
+        const io = new IntersectionObserver(([e]) => run(e.isIntersecting && !pausedRef.current));
+        io.observe(root.current!);
+        return () => {
+          io.disconnect();
+          delete el.dataset.css;
+        };
+      }
+      // Desktop: a velocidade reage à rolagem (acelera e inverte o sentido).
+      tween.current = gsap.to(el, { xPercent: -50, duration: 38, ease: "none", repeat: -1 });
       const t = tween.current;
       let dir = 1;
       const st = ScrollTrigger.create({
@@ -42,16 +67,16 @@ export function Marquee() {
           gsap.to(t, { timeScale: dir, duration: 1.2, delay: 0.25, ease: "power2.out" });
         },
       });
-      return () => st.kill();
+      return () => {
+        st.kill();
+        tween.current = null;
+      };
     },
     { scope: root, dependencies: [ready] },
   );
 
   const toggle = () => {
-    const t = tween.current;
-    if (!t) return;
-    if (paused) t.play();
-    else t.pause();
+    run(paused);
     setPaused(!paused);
   };
 
@@ -73,8 +98,8 @@ export function Marquee() {
       ref={root}
       aria-label="Valores da Bonellos"
       className="group relative overflow-hidden border-y border-line bg-ink-2 py-6 md:py-8"
-      onPointerEnter={() => !paused && tween.current?.pause()}
-      onPointerLeave={() => !paused && tween.current?.play()}
+      onPointerEnter={(e) => e.pointerType === "mouse" && !paused && run(false)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && !paused && run(true)}
     >
       <div data-track className="flex w-max motion-reduce:w-full motion-reduce:justify-center">
         {row(false)}
@@ -83,7 +108,7 @@ export function Marquee() {
       <button
         type="button"
         onClick={toggle}
-        className="absolute right-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ink/80 text-bone-dim opacity-0 transition-opacity hover:text-gold-light focus-visible:opacity-100 group-hover:opacity-100 motion-reduce:hidden"
+        className="absolute right-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ink/80 text-bone-dim opacity-0 transition-opacity hover:text-gold-light focus-visible:opacity-100 group-hover:opacity-100 motion-reduce:hidden [@media(hover:none)]:opacity-100"
         aria-pressed={paused}
       >
         <span className="sr-only">{paused ? "Retomar animação da faixa" : "Pausar animação da faixa"}</span>

@@ -5,7 +5,7 @@
 //     index.html                 página inicial (pré-render + app React)
 //     trabalhe-conosco.html      página de vagas (estática, sem JS)
 //     assets/home.css · careers.css · app.js · icon.svg · fonts/*.woff2
-//     images/<pasta>/<foto>-{480,800,1200}.webp   fotos em arquivos, com srcset
+//     images/<pasta>/<foto>-{480,640,800,1200}.webp   fotos em arquivos, com srcset
 //     images/social/og-bonellos.jpg
 //   standalone/barbearia-bonellos-previa.zip
 //   standalone/barbearia-bonellos.html                 ARQUIVO ÚNICO: abre sozinho, sem a pasta
@@ -31,7 +31,7 @@ const nextDir = join(root, ".next");
 const standalone = join(root, "standalone");
 const site = join(standalone, "barbearia-bonellos");
 const PAGES = { "/": "index.html", "/trabalhe-conosco": "trabalhe-conosco.html" };
-const WIDTHS = [480, 800, 1200];
+const WIDTHS = [480, 640, 800, 1200];
 
 rmSync(site, { recursive: true, force: true });
 for (const f of readdirSync(standalone, { withFileTypes: true })) if (f.isFile()) rmSync(join(standalone, f.name)); // versões antigas (arquivo único)
@@ -88,6 +88,7 @@ const js = await build({
     "process.env.NODE_ENV": '"production"',
     "process.env.NEXT_PUBLIC_SITE_URL": process.env.NEXT_PUBLIC_SITE_URL ? JSON.stringify(process.env.NEXT_PUBLIC_SITE_URL) : "undefined",
     "process.env.BUILD_DATE": JSON.stringify(new Date().toISOString().slice(0, 10)),
+    "process.env.STATIC_EXPORT": '""',
   },
   loader: { ".css": "empty" },
 });

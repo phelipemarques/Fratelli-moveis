@@ -8,7 +8,11 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:e2e": "node tests/e2e.mjs",
-    "build:html": "node scripts/build-html.mjs"
+    "build:html": "node scripts/build-html.mjs",
+    "export": "node scripts/export-static.mjs",
+    "test:audit": "node tests/audit.mjs",
+    "test:inp": "node tests/inp.mjs",
+    "test:contrast": "node tests/contrast.mjs"
   },
   "dependencies": {
     "@fontsource-variable/big-shoulders-display": "^5.3.0",
