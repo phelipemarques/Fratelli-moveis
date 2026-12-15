@@ -13,6 +13,12 @@ import { useIdleReady } from "@/hooks/useIdleReady";
  * /trabalhe-conosco, fora da jornada de agendamento).
  */
 export function Team() {
+  // Sem equipe cadastrada, nada é montado — nem as animações (antes elas rodavam
+  // sem a seção e geravam avisos do GSAP no console).
+  return team.length > 0 ? <TeamSection /> : null;
+}
+
+function TeamSection() {
   const root = useRef<HTMLElement>(null);
   const { setField } = useBooking();
 
@@ -27,8 +33,6 @@ export function Team() {
     },
     { scope: root, dependencies: [ready] },
   );
-
-  if (team.length === 0) return null;
 
   return (
     <section ref={root} id="equipe" data-nav="experiencia" aria-labelledby="equipe-title" className="relative border-t border-line bg-ink-2 py-24 md:py-36">

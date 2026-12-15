@@ -8,17 +8,19 @@
  *    divididos por seção, igual ao build de produção).
  * 2. Gera as fotos em todas as larguras usadas pelo site, em AVIF e WebP
  *    (out/assets/images/…-{largura}.avif|webp).
- * 3. Escreve os cabeçalhos de segurança e cache para Apache (.htaccess) e para
+ * 3. Põe no lugar as seções que o pré-render deixa no fim do <body> (<Suspense>).
+ * 4. Escreve os cabeçalhos de segurança e cache para Apache (.htaccess) e para
  *    Netlify/Cloudflare Pages (_headers).
- * 4. Confere: toda imagem, script e folha de estilo citada nos HTML existe em out/,
+ * 5. Confere: toda imagem, script e folha de estilo citada nos HTML existe em out/,
  *    nenhum endereço localhost, nenhum http:// sem TLS.
- * 5. Compacta em standalone/barbearia-bonellos-publicacao.zip.
+ * 6. Compacta em standalone/barbearia-bonellos-publicacao.zip.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { inlineSuspense } from "./inline-suspense.mjs";
 
 const require = createRequire(import.meta.url);
 const sharp = require("sharp");
@@ -142,6 +144,13 @@ for (const f of walk(join(out, "_next")).filter((f) => f.endsWith(".css"))) {
   const css = readFileSync(f, "utf8");
   const fixed = css.replace(/src:local\((["']?)Arial\1\)/g, 'src:local(Arial),local("Liberation Sans"),local(Arimo)');
   if (fixed !== css) writeFileSync(f, fixed);
+}
+
+// Seções em <Suspense> já no lugar no HTML (ver inline-suspense.mjs): a página
+// inteira aparece sem JavaScript e na ordem certa para leitores e robôs.
+for (const f of walk(out).filter((f) => f.endsWith(".html"))) {
+  const { html, moved } = inlineSuspense(readFileSync(f, "utf8"));
+  if (moved) writeFileSync(f, html);
 }
 
 // GitHub Pages ignora pastas iniciadas por "_" (como _next/) sem este arquivo.

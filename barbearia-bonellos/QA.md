@@ -566,4 +566,5 @@ Sem JavaScript, as seções abaixo da primeira tela ficam ocultas. O Next envia 
 - **WhatsApp**: verificado o link gerado e o texto; a abertura no app e a chegada da mensagem não foram testadas.
 - **Modo "lite"** (aparelhos modestos / economia de dados): lógica implementada em `lib/motion-env.ts`, não exercitada por teste automatizado.
 - **Pacote de publicação**: gerado sem domínio (nenhum foi inventado). Sem `NEXT_PUBLIC_SITE_URL`, não há canonical, `og:image` absoluta nem URLs no sitemap. Regerar com o domínio antes de publicar. A exportação foi testada num servidor local que imita uma hospedagem, não numa hospedagem real; os cabeçalhos de `.htaccess` dependem do Apache da hospedagem aceitar `mod_headers`.
-- **Sem JavaScript**: as seções abaixo do topo não aparecem (blocos `hidden` do Next, revelados por script). Sem efeito para visitantes e para o Google; robôs que não executam JS veem só o topo e os metadados.
+- **Sem JavaScript**: resolvido na V8. A página inteira aparece (as seções são colocadas no lugar na geração). Ficam sem efeito apenas os recursos que dependem de script: comanda, galeria ampliada, menu do celular e animações.
+- **Campo de data**: o formato exibido (dd/mm/aaaa ou mm/dd/yyyy) segue o idioma do navegador do visitante; o valor enviado é sempre convertido para "dia da semana, dd/mm/aaaa". Testado só no Chromium.

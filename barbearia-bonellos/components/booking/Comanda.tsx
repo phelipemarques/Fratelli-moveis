@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { X, CalendarCheck2 } from "lucide-react";
+import { X, CalendarCheck2, Check, ChevronDown } from "lucide-react";
 import { business, team, type Service } from "@/data/bonellos";
-import { useBooking } from "./BookingContext";
+import { useBooking, FIELD_MAX } from "./BookingContext";
 import { Monogram } from "@/components/brand/Logo";
 import { WhatsAppIcon } from "@/components/brand/Icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { onlineBooking, whatsappBookingUrl } from "@/lib/booking/channels";
+import { bookingMessage, onlineBooking, whatsappBookingUrl } from "@/lib/booking/channels";
+import { formatBookingDay, oneLine, todayISO } from "@/lib/whatsapp";
 import { brl, formatDuration } from "@/lib/format";
 import { gsap } from "@/animations/gsap";
 
@@ -68,36 +69,58 @@ function RollingCount({ n }: { n: number }) {
   );
 }
 
+type Errors = { services?: string; name?: string; day?: string };
+
 export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) {
-  const { selected, remove, form, setField } = useBooking();
+  const { selected, remove, clear, form, setField } = useBooking();
   const uid = useId();
-  const [errors, setErrors] = useState<{ services?: string; name?: string }>({});
-  const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const dayRef = useRef<HTMLInputElement>(null);
+  // Data mínima = hoje (data local). Só existe no navegador: a comanda não é pré-renderizada.
+  const [today] = useState(todayISO);
 
   const allPriced = selected.length > 0 && selected.every((s) => s.price !== null);
   const total = allPriced ? selected.reduce((sum, s) => sum + (s.price ?? 0), 0) : null;
   const totalMin = selected.length > 0 && selected.every((s) => s.durationMin !== null) ? selected.reduce((m, s) => m + (s.durationMin ?? 0), 0) : null;
+  const dayLabel = formatBookingDay(form.day);
 
+  // Mudou o pedido depois de enviar: o aviso de envio deixa de valer.
   useEffect(() => {
     if (selected.length && errors.services) setErrors((e) => ({ ...e, services: undefined }));
-    setSent(false);
+    setSentUrl(null);
   }, [selected.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
+    setField(key, value);
+    setSentUrl(null);
+    if (key in errors) setErrors((x) => ({ ...x, [key]: undefined }));
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const next: typeof errors = {};
+    const next: Errors = {};
     if (!selected.length) next.services = "Adicione pelo menos um serviço à comanda.";
-    if (!form.name.trim()) next.name = "Informe seu nome para a barbearia saber quem está agendando.";
+    const name = oneLine(form.name);
+    if (!name) next.name = "Informe seu nome para a barbearia saber quem está agendando.";
+    else if (name.length < 2) next.name = "O nome precisa ter pelo menos 2 letras.";
+    if (form.day && (!dayLabel || form.day < today)) next.day = "Escolha uma data a partir de hoje, ou deixe em branco para combinar.";
     setErrors(next);
     if (next.name) nameRef.current?.focus();
+    else if (next.day) dayRef.current?.focus();
     if (Object.keys(next).length) return;
-    window.open(whatsappBookingUrl(selected, form), "_blank", "noopener,noreferrer");
-    setSent(true);
+    const url = whatsappBookingUrl(selected, form);
+    window.open(url, "_blank", "noopener,noreferrer");
+    setSentUrl(url);
   };
 
-  const field = "mt-1.5 w-full rounded-md border border-paper-ink/20 bg-paper/60 px-3 py-2.5 text-[15px] text-paper-ink placeholder:text-paper-ink/40 transition-colors focus:border-paper-ink focus:bg-paper focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold-deep";
+  const field = "mt-1.5 w-full rounded-md border border-paper-ink/20 bg-paper/60 px-3 py-2.5 text-[15px] text-paper-ink placeholder:text-paper-ink/45 transition-colors focus:border-paper-ink focus:bg-paper focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-gold-deep";
   const label = "text-[12.5px] font-semibold text-paper-ink/80";
+  const optional = <span className="font-normal text-paper-ink/75">(opcional)</span>;
+  const errorText = "mt-1.5 text-[12.5px] font-semibold text-[#8a2c1b]";
+  const pill = (checked: boolean) =>
+    `inline-flex min-h-10 cursor-pointer items-center rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-deep ${checked ? "border-paper-ink bg-paper-ink text-paper" : "border-paper-ink/25 hover:border-paper-ink/60"}`;
 
   return (
     <div className={`relative ${variant === "aside" ? "" : "pb-2"}`}>
@@ -127,11 +150,18 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
             {errors.services ?? "Nenhum serviço ainda. Escolha no catálogo e toque em Adicionar."}
           </p>
         ) : (
-          <ul aria-label="Serviços na comanda" className="mb-2">
-            {selected.map((s) => (
-              <ComandaItem key={s.id} s={s} onRemove={() => remove(s.id)} />
-            ))}
-          </ul>
+          <>
+            <ul aria-label="Serviços na comanda" className="mb-1">
+              {selected.map((s) => (
+                <ComandaItem key={s.id} s={s} onRemove={() => remove(s.id)} />
+              ))}
+            </ul>
+            {selected.length > 1 && (
+              <button type="button" onClick={clear} className="-ml-1 inline-flex min-h-10 items-center px-1 text-[12.5px] font-semibold text-paper-ink/75 underline decoration-paper-ink/30 underline-offset-4 hover:text-paper-ink hover:decoration-paper-ink">
+                Esvaziar comanda
+              </button>
+            )}
+          </>
         )}
 
         <div className="mt-4 space-y-4">
@@ -144,49 +174,96 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
               id={`${uid}-name`}
               name="name"
               autoComplete="name"
+              autoCapitalize="words"
+              enterKeyHint="next"
               value={form.name}
-              onChange={(e) => {
-                setField("name", e.target.value);
-                if (errors.name) setErrors((x) => ({ ...x, name: undefined }));
-              }}
+              onChange={(e) => set("name", e.target.value)}
               aria-invalid={!!errors.name}
               aria-describedby={errors.name ? `${uid}-name-err` : undefined}
               className={`${field} ${errors.name ? "border-[#8a2c1b]" : ""}`}
               placeholder="Como devemos te chamar"
-              maxLength={60}
+              maxLength={FIELD_MAX.name}
             />
             {errors.name && (
-              <p id={`${uid}-name-err`} role="alert" className="mt-1.5 text-[12.5px] font-semibold text-[#8a2c1b]">
+              <p id={`${uid}-name-err`} role="alert" className={errorText}>
                 {errors.name}
               </p>
             )}
           </div>
 
-          <fieldset>
-            <legend className={label}>Profissional</legend>
-            <div className="mt-1.5 flex flex-wrap gap-2">
-              {[{ id: "", name: "Sem preferência" }, ...team].map((p) => {
-                const value = p.id ? p.name : null;
-                const checked = form.professional === value;
-                return (
-                  <label key={p.id || "any"} className={`cursor-pointer rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-deep ${checked ? "border-paper-ink bg-paper-ink text-paper" : "border-paper-ink/25 hover:border-paper-ink/60"}`}>
-                    <input type="radio" name={`${uid}-pro`} className="sr-only" checked={checked} onChange={() => setField("professional", value)} />
-                    {p.name}
-                  </label>
-                );
-              })}
+          {team.length > 0 ? (
+            <fieldset>
+              <legend className={label}>Profissional</legend>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {[{ id: "", name: "Sem preferência" }, ...team].map((p) => {
+                  const value = p.id ? p.name : null;
+                  const checked = form.professional === value;
+                  return (
+                    <label key={p.id || "any"} className={pill(checked)}>
+                      <input type="radio" name={`${uid}-pro`} className="sr-only" checked={checked} onChange={() => set("professional", value)} />
+                      {p.name}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ) : (
+            // Sem equipe cadastrada no site: o cliente pode citar um barbeiro que já conhece.
+            <div>
+              <label htmlFor={`${uid}-pro`} className={label}>
+                Profissional de preferência {optional}
+              </label>
+              <input
+                id={`${uid}-pro`}
+                value={form.professional ?? ""}
+                onChange={(e) => set("professional", e.target.value || null)}
+                className={field}
+                placeholder="Sem preferência"
+                aria-describedby={`${uid}-pro-hint`}
+                maxLength={FIELD_MAX.professional}
+                autoCapitalize="words"
+              />
+              <p id={`${uid}-pro-hint`} className="mt-1.5 text-[12px] text-paper-ink/75">
+                Em branco, a barbearia indica quem estiver disponível.
+              </p>
             </div>
-            {team.length === 0 && <p className="mt-1.5 text-[12px] text-paper-ink/75">A barbearia indica o profissional disponível no seu horário.</p>}
-          </fieldset>
+          )}
+
+          <div>
+            <label htmlFor={`${uid}-day`} className={label}>
+              Data desejada {optional}
+            </label>
+            <input
+              ref={dayRef}
+              id={`${uid}-day`}
+              type="date"
+              min={today}
+              value={form.day}
+              onChange={(e) => set("day", e.target.value)}
+              aria-invalid={!!errors.day}
+              aria-describedby={errors.day ? `${uid}-day-err` : `${uid}-day-hint`}
+              className={`${field} min-h-[46px] ${errors.day ? "border-[#8a2c1b]" : ""}`}
+            />
+            {errors.day ? (
+              <p id={`${uid}-day-err`} role="alert" className={errorText}>
+                {errors.day}
+              </p>
+            ) : (
+              <p id={`${uid}-day-hint`} className="mt-1.5 text-[12px] text-paper-ink/75">
+                {dayLabel ? <span className="font-semibold capitalize text-paper-ink">{dayLabel}. </span> : null}
+                A disponibilidade é confirmada pela barbearia.
+              </p>
+            )}
+          </div>
 
           <fieldset>
-            <legend className={label}>Preferência de horário</legend>
+            <legend className={label}>Período</legend>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {PERIODS.map((p) => {
                 const checked = form.period === p;
                 return (
-                  <label key={p} className={`cursor-pointer rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold-deep ${checked ? "border-paper-ink bg-paper-ink text-paper" : "border-paper-ink/25 hover:border-paper-ink/60"}`}>
-                    <input type="radio" name={`${uid}-period`} className="sr-only" checked={checked} onChange={() => setField("period", p)} />
+                  <label key={p} className={pill(checked)}>
+                    <input type="radio" name={`${uid}-period`} className="sr-only" checked={checked} onChange={() => set("period", p)} />
                     {p}
                   </label>
                 );
@@ -195,36 +272,42 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
           </fieldset>
 
           <div>
-            <label htmlFor={`${uid}-day`} className={label}>
-              Dia de preferência <span className="font-normal text-paper-ink/75">(opcional)</span>
-            </label>
-            <input id={`${uid}-day`} value={form.day} onChange={(e) => setField("day", e.target.value)} className={field} placeholder="Ex.: sexta-feira" maxLength={40} />
-          </div>
-
-          <div>
             <label htmlFor={`${uid}-notes`} className={label}>
-              Observações <span className="font-normal text-paper-ink/75">(opcional)</span>
+              Observações {optional}
             </label>
-            <textarea id={`${uid}-notes`} rows={2} value={form.notes} onChange={(e) => setField("notes", e.target.value)} className={`${field} resize-none`} placeholder="Algo que o barbeiro precisa saber" maxLength={300} />
+            <textarea id={`${uid}-notes`} rows={2} value={form.notes} onChange={(e) => set("notes", e.target.value)} className={`${field} resize-none`} placeholder="Algo que o barbeiro precisa saber" maxLength={FIELD_MAX.notes} />
           </div>
         </div>
 
         <dl className="mt-6 space-y-1.5 border-t-2 border-paper-ink pt-4 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-paper-ink/70">Serviços</dt>
+            <dt className="text-paper-ink/75">Serviços</dt>
             <dd className="font-semibold">{selected.length}</dd>
           </div>
           {totalMin !== null && (
             <div className="flex justify-between gap-4">
-              <dt className="text-paper-ink/70">Duração estimada</dt>
+              <dt className="text-paper-ink/75">Duração estimada</dt>
               <dd className="font-semibold">{formatDuration(totalMin)}</dd>
             </div>
           )}
           <div className="flex justify-between gap-4">
-            <dt className="text-paper-ink/70">Total</dt>
+            <dt className="text-paper-ink/75">Total</dt>
             <dd className="text-right font-semibold">{total !== null ? brl(total) : "Valores confirmados pela barbearia"}</dd>
           </div>
         </dl>
+
+        {/* Resumo: o texto exato que vai para o WhatsApp, antes de enviar. */}
+        {selected.length > 0 && (
+          <details className="group/msg mt-4 rounded-md border border-paper-ink/20">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 text-[13px] font-semibold text-paper-ink [&::-webkit-details-marker]:hidden">
+              Ver a mensagem que será enviada
+              <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-300 group-open/msg:rotate-180" aria-hidden="true" />
+            </summary>
+            <p className="whitespace-pre-wrap break-words border-t border-paper-ink/15 px-3 py-3 text-[13px] leading-relaxed text-paper-ink/85">
+              {bookingMessage(selected, form).replace(/\*/g, "")}
+            </p>
+          </details>
+        )}
 
         <div className="mt-6 flex flex-col gap-2.5">
           {onlineBooking ? (
@@ -243,13 +326,21 @@ export function Comanda({ variant = "aside" }: { variant?: "aside" | "sheet" }) 
           )}
         </div>
         <p id={`${uid}-note`} className="mt-3 text-[12px] leading-snug text-paper-ink/75">
-          O horário é confirmado pela barbearia na conversa do WhatsApp. Este site não reserva horários automaticamente.
+          Isto é um pedido: o horário só fica marcado depois que a equipe confirmar na conversa do WhatsApp. O site não reserva horários.
         </p>
-        {sent && (
-          <p role="status" className="mt-3 rounded-md bg-paper-ink px-3 py-2.5 text-[13px] text-paper">
-            Abrimos o WhatsApp com o seu pedido. Envie a mensagem para a Bonellos confirmar o horário.
-          </p>
-        )}
+        <div role="status" aria-live="polite">
+          {sentUrl && (
+            <div className="mt-3 rounded-md bg-paper-ink px-3 py-3 text-[13px] leading-snug text-paper">
+              <p className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold-light" aria-hidden="true" />
+                <span>Abrimos o WhatsApp com o seu pedido. Toque em enviar na conversa e aguarde a confirmação da equipe.</span>
+              </p>
+              <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="mt-2 ml-6 inline-flex min-h-10 items-center font-semibold text-gold-light underline underline-offset-4">
+                O WhatsApp não abriu? Abrir de novo
+              </a>
+            </div>
+          )}
+        </div>
       </form>
     </div>
   );

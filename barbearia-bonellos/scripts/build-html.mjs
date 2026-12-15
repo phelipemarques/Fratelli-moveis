@@ -25,6 +25,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve, basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { inlineSuspense } from "./inline-suspense.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const nextDir = join(root, ".next");
@@ -51,7 +52,8 @@ const fonts = new Set();
 const widenFontFallback = (css) => css.replace(/src:local\((["']?)Arial\1\)/g, 'src:local(Arial),local("Liberation Sans"),local(Arimo)');
 
 function shell(route, cssName) {
-  const html = readFileSync(join(nextDir, "server/app", route === "/" ? "index.html" : `${route.slice(1)}.html`), "utf8");
+  // Seções em <Suspense> já no lugar (ver inline-suspense.mjs).
+  const html = inlineSuspense(readFileSync(join(nextDir, "server/app", route === "/" ? "index.html" : `${route.slice(1)}.html`), "utf8")).html;
   const htmlOpen = html.match(/<html[^>]*>/)[0];
   let head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
   const cssHrefs = [...head.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);

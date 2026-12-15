@@ -56,7 +56,7 @@ for (let run = 0; run < RUNS; run++) {
     await sheet.getByLabel("Seu nome").focus();
     await page.keyboard.press("A");
   });
-  await measure("Escolher preferência de horário", () => sheet.getByText("Tarde", { exact: true }).tap());
+  await measure("Escolher período", () => sheet.getByText("Tarde", { exact: true }).tap());
   await measure("Enviar pelo WhatsApp", () => sheet.getByRole("button", { name: /Enviar pelo WhatsApp/ }).tap());
   await measure("Fechar painel", () => sheet.getByRole("button", { name: "Fechar comanda" }).tap());
   await page.locator("#galeria").scrollIntoViewIfNeeded();

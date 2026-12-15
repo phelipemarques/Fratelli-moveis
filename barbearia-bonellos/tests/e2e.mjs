@@ -143,7 +143,7 @@ async function newPage(opts = {}) {
   const comanda = page.locator('aside[aria-label="Sua comanda"]');
   check("Comanda lista 2 serviços", (await comanda.locator('ul[aria-label="Serviços na comanda"] > li').count()) === 2);
   check("Contador na navbar", (await page.locator('[data-site-header] [aria-label="2 na comanda"]').count()) === 1);
-  check("Anúncio para leitor de tela", ((await page.locator('[role="status"][aria-live="polite"]').first().textContent()) ?? "").includes("2 serviços"));
+  check("Anúncio para leitor de tela", (await page.locator('[role="status"][aria-live="polite"]').filter({ hasText: "2 serviços na comanda" }).count()) === 1);
 
   // Remove pela comanda.
   await page.locator("#agendar").scrollIntoViewIfNeeded();
@@ -168,22 +168,43 @@ async function newPage(opts = {}) {
   check("Erro do nome ligado ao campo (aria-invalid + aria-describedby)", (await comanda.getByLabel("Seu nome").getAttribute("aria-invalid")) === "true" && !!(await comanda.getByLabel("Seu nome").getAttribute("aria-describedby")));
   check("Foco vai para o campo com erro", await comanda.getByLabel("Seu nome").evaluate((el) => el === document.activeElement));
 
-  // Profissional: sem equipe cadastrada, só "Sem preferência" — marcada por padrão.
-  const pro = comanda.getByRole("group", { name: "Profissional" });
-  check("Profissional: 'Sem preferência' marcada por padrão", (await pro.getByRole("radio", { name: "Sem preferência" }).isChecked()) && (await pro.getByRole("radio").count()) >= 1);
+  // Profissional: sem equipe cadastrada no site, campo de texto opcional (em branco = sem preferência).
+  const proField = comanda.getByLabel(/Profissional de preferência/);
+  check("Profissional: campo opcional, vazio por padrão", (await proField.count()) === 1 && (await proField.inputValue()) === "");
 
-  // Preferência de horário: escolha exclusiva, operável por teclado.
-  const per = comanda.getByRole("group", { name: "Preferência de horário" });
+  // Período: escolha exclusiva, operável por teclado.
+  const per = comanda.getByRole("group", { name: "Período" });
   await per.getByText("Manhã", { exact: true }).click();
-  check("Preferência de horário: clique marca a opção", await per.getByRole("radio", { name: "Manhã" }).isChecked());
+  check("Período: clique marca a opção", await per.getByRole("radio", { name: "Manhã" }).isChecked());
   await per.getByRole("radio", { name: "Manhã" }).focus();
   await page.keyboard.press("ArrowRight");
-  check("Preferência de horário: setas trocam a opção (Manhã → Tarde)", await per.getByRole("radio", { name: "Tarde" }).isChecked());
+  check("Período: setas trocam a opção (Manhã → Tarde)", await per.getByRole("radio", { name: "Tarde" }).isChecked());
+
+  // Data: campo de data com mínimo = hoje; data passada é recusada com mensagem.
+  const dayField = comanda.getByLabel(/Data desejada/);
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const now = new Date();
+  check("Data: tipo date com mínimo = hoje", (await dayField.getAttribute("type")) === "date" && (await dayField.getAttribute("min")) === iso(now));
+  await comanda.getByLabel("Seu nome").fill("João D'Ávila & Cia #1");
+  await dayField.fill(iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 2)));
+  await comanda.getByRole("button", { name: /Enviar pelo WhatsApp/ }).click();
+  await page.waitForTimeout(300);
+  check(
+    "Data passada: não envia, mostra erro e foca o campo",
+    (await page.evaluate(() => window.__opened.length)) === 0 && (await comanda.getByText("Escolha uma data a partir de hoje").count()) === 1 && (await dayField.evaluate((el) => el === document.activeElement)) && (await dayField.getAttribute("aria-invalid")) === "true",
+  );
+  const future = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3);
+  const futureBR = `${String(future.getDate()).padStart(2, "0")}/${String(future.getMonth() + 1).padStart(2, "0")}/${future.getFullYear()}`;
+  const weekday = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"][future.getDay()];
+  await dayField.fill(iso(future));
+  check("Data: mostra o dia da semana escolhido", (await comanda.getByText(`${weekday}, ${futureBR}`, { exact: false }).count()) >= 1);
 
   // Fluxo completo até o WhatsApp (com caracteres especiais).
-  await comanda.getByLabel("Seu nome").fill("João D'Ávila & Cia #1");
-  await comanda.getByLabel(/Dia de preferência/).fill("sexta-feira");
   await comanda.getByLabel(/Observações/).fill("Primeira visita? 50% + toalha");
+  // Resumo: a mensagem exata aparece antes do envio.
+  await comanda.getByText("Ver a mensagem que será enviada").click();
+  const preview = (await comanda.locator("details p").textContent()) ?? "";
+  check("Resumo antes de enviar mostra a mensagem com os dados", ["Nome: João D'Ávila & Cia #1", "• Corte", `Data desejada: ${weekday}, ${futureBR}`, "Período: Tarde"].every((t) => preview.includes(t)), preview.slice(0, 80));
   await comanda.getByRole("button", { name: /Enviar pelo WhatsApp/ }).click();
   await page.waitForTimeout(300);
   const opened = await page.evaluate(() => window.__opened);
@@ -191,14 +212,51 @@ async function newPage(opts = {}) {
   const text = decodeURIComponent(url.split("text=")[1] ?? "");
   check("Abre WhatsApp oficial", url.startsWith("https://wa.me/5545988091053?text="), url.slice(0, 40));
   check(
-    "Mensagem: nome, serviços, profissional, dia, horário e observações",
-    ["*Nome:* João D'Ávila & Cia #1", "• Corte", "*Profissional:* Sem preferência", "*Dia desejado:* sexta-feira", "*Preferência de horário:* Tarde", "*Observações:* Primeira visita? 50% + toalha"].every((t) => text.includes(t)),
+    "Mensagem: nome, serviço, profissional, data com dia da semana, período e observações",
+    ["*Nome:* João D'Ávila & Cia #1", "*Serviço:*", "• Corte", "*Profissional:* Sem preferência", `*Data desejada:* ${weekday}, ${futureBR}`, "*Período:* Tarde", "*Observações:* Primeira visita? 50% + toalha"].every((t) => text.includes(t)),
+    text.replace(/\n/g, " / ").slice(0, 160),
   );
+  check("Resumo = mensagem enviada", preview === text.replace(/\*/g, ""));
   const parsed = new URL(url);
   check("URL do WhatsApp codifica acentos, &, #, ?, % e +", parsed.searchParams.get("text") === text && !/[ #&?](?=.*text=)/.test(url.slice(url.indexOf("text=") + 5)) && parsed.hash === "");
-  check("Mensagem não afirma horário reservado", !/reservad|confirmad[oa] para/i.test(text) && text.includes("Aguardo a confirmação"));
+  check("Mensagem não afirma horário reservado", !/reservad|confirmad[oa] para/i.test(text) && text.includes("aguardo da confirmação"));
   check("Barba removida não vai na mensagem", !text.includes("• Barba"));
   check("Confirmação honesta após envio", (await comanda.getByText("Abrimos o WhatsApp com o seu pedido").count()) === 1);
+  check("Link de reserva caso o WhatsApp não abra", (await comanda.getByRole("link", { name: /Abrir de novo/ }).getAttribute("href")) === url);
+
+  // Formulário sobrevive a recarregar (sessionStorage) junto com a comanda (localStorage).
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(1500);
+  await page.locator("#agendar").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  check(
+    "Recarregar: nome, data e observações continuam preenchidos",
+    (await comanda.getByLabel("Seu nome").inputValue()) === "João D'Ávila & Cia #1" && (await comanda.getByLabel(/Data desejada/).inputValue()) === iso(future) && (await comanda.getByLabel(/Observações/).inputValue()).startsWith("Primeira"),
+  );
+
+  // Dados salvos inválidos ou antigos: descartados sem quebrar a página.
+  await page.evaluate(() => {
+    localStorage.setItem("bonellos:comanda", JSON.stringify({ v: 2, ids: ["corte", "inexistente", "corte", 5, null] }));
+    sessionStorage.setItem("bonellos:pedido", "{isto não é json");
+  });
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(1500);
+  await page.locator("#agendar").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  check(
+    "Dados corrompidos: só ids válidos, sem duplicar; formulário vazio",
+    (await comanda.locator('ul[aria-label="Serviços na comanda"] > li').count()) === 1 && (await comanda.getByLabel("Seu nome").inputValue()) === "",
+  );
+  await page.evaluate(() => localStorage.setItem("bonellos:comanda", JSON.stringify(["barba", "corte"])));
+  await page.reload({ waitUntil: "load" });
+  await page.waitForTimeout(1500);
+  await page.locator("#agendar").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  check("Formato antigo (lista simples) é aproveitado", (await comanda.locator('ul[aria-label="Serviços na comanda"] > li').count()) === 2);
+  check("Salva no formato novo com versão", (await page.evaluate(() => localStorage.getItem("bonellos:comanda"))) === JSON.stringify({ v: 2, ids: ["barba", "corte"] }));
+  await comanda.getByRole("button", { name: "Esvaziar comanda" }).click();
+  await page.waitForTimeout(300);
+  check("Esvaziar comanda remove todos os serviços", (await comanda.locator('ul[aria-label="Serviços na comanda"] > li').count()) === 0);
 
   // Galeria + lightbox.
   await page.locator("#galeria").scrollIntoViewIfNeeded();

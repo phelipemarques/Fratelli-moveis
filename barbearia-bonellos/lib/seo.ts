@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { business } from "@/data/bonellos";
+import { business, services } from "@/data/bonellos";
 
 /**
  * URL pública do site — ÚNICA fonte para canonical, Open Graph, Twitter,
@@ -100,6 +100,16 @@ export function barberShopJsonLd() {
     geo: { "@type": "GeoCoordinates", latitude: business.geo.lat, longitude: business.geo.lng },
     hasMap: business.maps.shareUrl,
     sameAs: [business.instagram.url],
+    areaServed: { "@type": "City", name: business.address.city },
+    // Serviços confirmados, sem preço (não divulgado): só nome e descrição.
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Serviços da Barbearia Bonellos",
+      itemListElement: services.map((s) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: s.name, description: s.description },
+      })),
+    },
     ...(hours.length > 0 && {
       openingHoursSpecification: hours.map((h) => ({
         "@type": "OpeningHoursSpecification",

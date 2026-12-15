@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { services, type Service } from "@/data/bonellos";
+import { todayISO } from "@/lib/whatsapp";
 
 type BookingState = {
   selected: Service[];
@@ -21,15 +22,64 @@ type BookingState = {
 
 export type BookingForm = {
   name: string;
+  /** Profissional escolhido (ou digitado, sem equipe cadastrada); null = sem preferência. */
   professional: string | null;
   period: string;
+  /** Data desejada, AAAA-MM-DD; "" = a combinar. */
   day: string;
   notes: string;
 };
 const emptyForm: BookingForm = { name: "", professional: null, period: "", day: "", notes: "" };
+export const FIELD_MAX = { name: 60, professional: 40, notes: 300 } as const;
 
 const Ctx = createContext<BookingState | null>(null);
+
+/*
+ * Armazenamento:
+ *  - comanda (serviços) em localStorage, para durar entre visitas;
+ *  - formulário (nome, data, observações) em sessionStorage: sobrevive a
+ *    recarregar a página, mas some ao fechar a aba (dado pessoal não fica
+ *    guardado num aparelho compartilhado).
+ * Tudo com versão: um formato antigo ou corrompido é convertido ou descartado.
+ */
 const STORAGE_KEY = "bonellos:comanda";
+const FORM_KEY = "bonellos:pedido";
+const VERSION = 2;
+
+/** Lê a comanda salva: formato atual { v: 2, ids } ou o antigo (lista de ids). */
+export function parseSavedIds(raw: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const data = JSON.parse(raw);
+    const list = Array.isArray(data) ? data : data && data.v === VERSION && Array.isArray(data.ids) ? data.ids : [];
+    // Sem duplicados e só ids que ainda existem no catálogo.
+    return [...new Set(list)].filter((id): id is string => typeof id === "string" && services.some((s) => s.id === id));
+  } catch {
+    return [];
+  }
+}
+
+const PERIOD_VALUES = ["Manhã", "Tarde", "Qualquer horário"];
+
+/** Lê o formulário salvo, aceitando só tipos e tamanhos válidos; data passada é descartada. */
+export function parseSavedForm(raw: string | null, today: string): BookingForm {
+  if (!raw) return emptyForm;
+  try {
+    const d = JSON.parse(raw);
+    if (!d || d.v !== 1) return emptyForm;
+    const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+    const day = typeof d.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && d.day >= today ? d.day : "";
+    return {
+      name: str(d.name, FIELD_MAX.name),
+      professional: typeof d.professional === "string" && d.professional.trim() ? d.professional.slice(0, FIELD_MAX.professional) : null,
+      period: PERIOD_VALUES.includes(d.period) ? d.period : "",
+      day,
+      notes: str(d.notes, FIELD_MAX.notes),
+    };
+  } catch {
+    return emptyForm;
+  }
+}
 
 export function BookingProvider({ children }: { children: ReactNode }) {
   const [ids, setIds] = useState<string[]>([]);
@@ -42,19 +92,30 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     setForm((f) => ({ ...f, [key]: value }));
   }, []);
 
-  // Restaura a comanda salva (mesma aba / visita anterior).
+  // Restaura a comanda e o formulário salvos (depois da hidratação: o HTML do
+  // servidor é sempre a comanda vazia, sem divergência).
+  const [restored, setRestored] = useState(false);
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-      // Sem duplicados e só ids que ainda existem no catálogo.
-      if (Array.isArray(saved)) setIds([...new Set(saved)].filter((id): id is string => services.some((s) => s.id === id)));
+      setIds(parseSavedIds(localStorage.getItem(STORAGE_KEY)));
     } catch {}
+    try {
+      setForm(parseSavedForm(sessionStorage.getItem(FORM_KEY), todayISO()));
+    } catch {}
+    setRestored(true);
   }, []);
   useEffect(() => {
+    if (!restored) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: VERSION, ids }));
     } catch {}
-  }, [ids]);
+  }, [ids, restored]);
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      sessionStorage.setItem(FORM_KEY, JSON.stringify({ v: 1, ...form }));
+    } catch {}
+  }, [form, restored]);
 
   const add = useCallback((id: string) => {
     setIds((cur) => (cur.includes(id) ? cur : [...cur, id]));

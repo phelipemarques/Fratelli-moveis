@@ -38,7 +38,12 @@ export function Hero() {
         return;
       }
 
-      const seen = sessionStorage.getItem(INTRO_KEY) === "1";
+      // Armazenamento bloqueado (cookies desativados) lança erro: trata como "já visto"
+      // para a cortina de abertura nunca ficar parada sobre a página.
+      let seen = true;
+      try {
+        seen = sessionStorage.getItem(INTRO_KEY) === "1";
+      } catch {}
       const tl = gsap.timeline({ defaults: { ease: ease.signature } });
 
       // 1 — Símbolo Bonellos: o monograma se desenha e a cortina sobe.
@@ -54,7 +59,9 @@ export function Hero() {
           .to(intro.querySelector("svg"), { scale: 0.86, autoAlpha: 0, duration: 0.5, ease: ease.exit }, "+=0.15")
           .to(intro, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9, ease: "expo.inOut" }, "-=0.2")
           .set(intro, { display: "none" });
-        sessionStorage.setItem(INTRO_KEY, "1");
+        try {
+          sessionStorage.setItem(INTRO_KEY, "1");
+        } catch {}
       } else if (intro) {
         gsap.set(intro, { display: "none" });
       }
@@ -160,7 +167,7 @@ export function Hero() {
       />
 
       <h1 id="hero-title" className="sr-only">
-        Barbearia Bonellos — especialista em imagem masculina em Cascavel, Paraná
+        Barbearia Bonellos: barbearia em Cascavel, Paraná, especialista em imagem masculina
       </h1>
 
       {/* Tipografia gigante */}

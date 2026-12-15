@@ -21,9 +21,10 @@ const sans = localFont({
   display: "swap",
 });
 
-const title = "Barbearia Bonellos — Especialista em imagem masculina | Cascavel-PR";
+// Termos de busca locais ("barbearia em Cascavel", corte, barba, prótese capilar) no título e na descrição, sem repetição.
+const title = "Barbearia Bonellos em Cascavel-PR | Corte, barba e prótese capilar";
 const description =
-  "Corte, barba com toalha quente, consultoria de imagem e prótese capilar na Vila Tolentino, em Cascavel-PR. Monte sua comanda e agende pelo WhatsApp.";
+  "Barbearia na Vila Tolentino, em Cascavel-PR: corte masculino, barba com toalha quente, consultoria de imagem e prótese capilar. Peça seu horário pelo WhatsApp.";
 
 export const metadata: Metadata = {
   ...pageMetadata({ path: "/", title, description }),

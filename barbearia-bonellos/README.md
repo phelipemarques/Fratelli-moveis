@@ -93,11 +93,13 @@ scripts/build-html.mjs  gerador dos HTML avulsos
 
 ## Como o agendamento funciona
 
-1. O cliente adiciona serviços (na faixa de Serviços ou no catálogo) → a comanda atualiza (desktop: lateral fixa; mobile: barra inferior + painel).
-2. Preenche nome, profissional (ou "Sem preferência"), período, dia e observações.
-3. A comanda não envia vazia nem sem nome, e o mesmo serviço nunca entra duas vezes.
-4. **Enviar pelo WhatsApp** abre `wa.me` com a mensagem pré-preenchida. O horário é confirmado pela barbearia na conversa — o site **não** simula agenda nem disponibilidade.
-5. Se `business.booking.onlineUrl` for preenchido, aparece também o botão **Agendar on-line**.
+1. O cliente adiciona serviços (na faixa de Serviços ou no catálogo) → a comanda atualiza (desktop: lateral fixa; mobile: barra inferior + painel). Cada serviço entra uma vez; "Esvaziar comanda" remove todos.
+2. Preenche nome, profissional de preferência (texto livre enquanto a equipe não estiver cadastrada; com `team` preenchido, vira escolha), data desejada (calendário, a partir de hoje, com o dia da semana), período e observações.
+3. Validação: comanda vazia, nome com menos de 2 letras e data passada não enviam; a mensagem de erro fica ligada ao campo e o foco vai até ele.
+4. "Ver a mensagem que será enviada" mostra o texto exato antes do envio.
+5. **Enviar pelo WhatsApp** abre `wa.me` com a mensagem organizada. Depois do clique, a comanda confirma e oferece "Abrir de novo" (caso o navegador bloqueie a janela). O texto deixa claro que é um **pedido**: o horário só vale depois que a equipe confirmar na conversa. O site **não** simula agenda nem disponibilidade.
+6. Se `business.booking.onlineUrl` for preenchido, aparece também o botão **Agendar on-line**.
+7. Armazenamento: os serviços ficam em `localStorage` (`bonellos:comanda`, formato `{ v: 2, ids }`; o formato antigo é convertido). O formulário fica em `sessionStorage` (`bonellos:pedido`): sobrevive a recarregar, some ao fechar a aba. Dados corrompidos, ids que saíram do catálogo e datas passadas são descartados.
 
 ## Movimento e acessibilidade
 
@@ -105,7 +107,7 @@ scripts/build-html.mjs  gerador dos HTML avulsos
 - Aparelhos modestos / economia de dados: scroll nativo e scrubs simplificados (`lib/motion-env.ts`).
 - Todos os ScrollTriggers vivem dentro de `useGSAP` (limpeza automática ao desmontar).
 - As animações das seções abaixo da dobra são criadas depois da carga, quando a seção chega a uma tela de distância e o navegador fica ocioso (`hooks/useIdleReady.ts`). A linha do tempo fixada (desktop) monta logo após a carga, porque muda a altura da página.
-- Cada seção fica num `<Suspense>` próprio em `app/page.tsx`: o React hidrata a página em partes, sem uma tarefa longa única.
+- Cada seção fica num `<Suspense>` próprio em `app/page.tsx`: o React hidrata a página em partes, sem uma tarefa longa única. O pré-render do Next envia essas seções no fim do `<body>`, escondidas, para um script reposicionar; `scripts/inline-suspense.mjs` as coloca no lugar já na geração (pacote e arquivo único). Resultado: a página inteira aparece sem JavaScript e na ordem certa para leitores e robôs.
 - Abaixo de 1024 px o hero não espera o JavaScript: textos visíveis na primeira pintura (LCP) e entrada da palavra, cadeira e luz em CSS (`globals.css`). A intro do símbolo é só do desktop.
 - Navegação por teclado, foco visível, "Pular para o conteúdo", diálogos com focus trap e ESC, faixa animada com botão de pausa.
 

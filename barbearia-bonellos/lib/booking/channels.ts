@@ -29,15 +29,20 @@ function publicLinkProvider(): OnlineBookingProvider | null {
 
 export const onlineBooking: OnlineBookingProvider | null = publicLinkProvider();
 
+/** Pedido montado a partir da comanda e do formulário. */
+export const bookingRequest = (selection: Service[], form: BookingForm) => ({
+  name: form.name,
+  services: selection,
+  professional: form.professional,
+  period: form.period,
+  day: form.day,
+  notes: form.notes,
+});
+
+/** Texto exato que vai para o WhatsApp (também mostrado na prévia da comanda). */
+export const bookingMessage = (selection: Service[], form: BookingForm) => buildBookingMessage(bookingRequest(selection, form));
+
 /** Link do WhatsApp com a mensagem organizada da comanda. */
 export function whatsappBookingUrl(selection: Service[], form: BookingForm): string {
-  const message = buildBookingMessage({
-    name: form.name.trim(),
-    services: selection,
-    professional: form.professional,
-    period: form.period,
-    day: form.day.trim(),
-    notes: form.notes.trim(),
-  });
-  return waLink(business.phone.whatsapp, message);
+  return waLink(business.phone.whatsapp, bookingMessage(selection, form));
 }
