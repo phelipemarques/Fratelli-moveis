@@ -551,6 +551,66 @@ A nota no celular variou de 90 a 98: 3 das 6 execuções ficaram abaixo de 95. A
 
 Sem JavaScript, as seções abaixo da primeira tela ficam ocultas. O Next envia essas seções carregadas sob demanda em blocos `<div hidden>`, que um script curto revela. Visitantes e o Google executam JavaScript, então não há efeito prático. Leitores que não executam JS (alguns robôs de pré-visualização de links) só veem o topo e os metadados.
 
+## Rodada V8 — Reestruturação e otimização profissional (15/12/2026)
+
+Pedido: auditoria completa em 15 frentes, preservando a identidade. O que já estava resolvido nas rodadas anteriores foi conferido de novo pelos testes; abaixo, só o que foi encontrado e mudado agora.
+
+### Problemas encontrados
+
+| Problema | Como foi encontrado | Impacto |
+|---|---|---|
+| 10 das 12 seções (Marquee até o rodapé) chegavam no fim do HTML, dentro de `<div hidden>`, e um script do React as movia para o lugar, com atraso proposital de até 2,3 s | Leitura do `out/index.html`: 11 marcadores `<!--$?-->` e 11 blocos `hidden id="S:…"` | Sem JavaScript, só a primeira tela aparecia; a ordem do código não era a ordem da página |
+| 19 avisos do GSAP no console a cada carga ("Invalid scope", "GSAP target not found") | Console no navegador; rastreado no servidor de desenvolvimento até `Team` | A seção Equipe, vazia, criava animações sem elemento |
+| `sessionStorage` sem proteção no hero | Revisão de código | Com cookies/armazenamento bloqueados, o erro podia travar a cortina de abertura sobre a página |
+| Agendamento: dia em texto livre, "Profissional" com uma única opção, nenhum resumo antes de enviar, formulário perdido ao recarregar, sem saída se o navegador bloqueasse a janela do WhatsApp, nome de 1 letra aceito | Revisão do fluxo contra o pedido (seção 6) | Pedido menos claro para a barbearia e mais atrito para o cliente |
+| Comanda salva sem versão | Revisão de código | Um formato futuro ou corrompido não teria como ser identificado |
+| Título e descrição sem "barbearia em Cascavel" | Revisão de SEO local | Termo principal de busca ausente do título |
+
+### O que mudou
+
+| Mudança | Arquivos |
+|---|---|
+| Seções colocadas no lugar já na geração (pacote e arquivo único); o React continua hidratando em partes. Sem JS: 11 seções + rodapé visíveis (antes: só o topo). Com JS: nenhum erro de hidratação | `scripts/inline-suspense.mjs` (novo), `scripts/export-static.mjs`, `scripts/build-html.mjs` |
+| Comanda: data com calendário (mínimo hoje; mostra o dia da semana), profissional de preferência em texto livre (vira escolha quando houver equipe), período, observações, "Ver a mensagem que será enviada", validação de nome (≥ 2 letras) e de data passada, "Esvaziar comanda", confirmação após o envio com link "Abrir de novo" | `components/booking/Comanda.tsx`, `lib/whatsapp.ts`, `lib/booking/channels.ts` |
+| Mensagem do WhatsApp: "pedir um horário", data como "sábado, 19/12/2026", período, e fecho "Fico no aguardo da confirmação do horário pela equipe" | `lib/whatsapp.ts` |
+| Armazenamento: comanda `{ v: 2, ids }` em localStorage (lista antiga convertida), formulário em sessionStorage; ids inexistentes, duplicados, tipos errados, JSON corrompido e datas passadas descartados; nada é gravado antes de restaurar | `components/booking/BookingContext.tsx` |
+| Hero: leitura/escrita do sessionStorage protegidas | `components/sections/Hero.tsx` |
+| Equipe: sem profissionais cadastrados, nada é montado (zero avisos no console) | `components/sections/Team.tsx` |
+| SEO local: título "Barbearia Bonellos em Cascavel-PR \| Corte, barba e prótese capilar"; descrição com "barbearia", "corte masculino", "barba", "prótese capilar" e "Vila Tolentino"; H1 com "barbearia em Cascavel"; Schema `BarberShop` com `areaServed` e `hasOfferCatalog` (4 serviços, sem preço). "Melhor barbearia" não foi usado: é afirmação que o site não pode comprovar | `app/layout.tsx`, `components/sections/Hero.tsx`, `lib/seo.ts` |
+| Testes: e2e de 167 para 178 verificações (data, resumo = mensagem enviada, link de reserva, persistência do formulário, dados corrompidos, formato antigo, esvaziar) | `tests/e2e.mjs`, `tests/inp.mjs` |
+
+### Resultados (pacote `npm run export`, servidor HTTP local com gzip)
+
+| Teste | Resultado |
+|---|---|
+| e2e no pacote | 178/178 |
+| e2e no arquivo único | 178/178 |
+| Imagens (`tests/images.mjs`): 126 arquivos, estrutura dos `<picture>`, AVIF no celular e desktop, WebP sem AVIF | aprovado |
+| Auditoria (links, IDs, títulos, alt, console, requisições externas) | 0 erros |
+| Contraste (`tests/contrast.mjs`) | aprovado |
+| axe (6 estados) | 0 violações |
+| Console ao carregar a página | 0 avisos (antes: 19) |
+| Sem JavaScript | 11 seções + rodapé visíveis |
+| Ultrawide 2560×1440 e 3440×1440 | sem rolagem horizontal; conteúdo limitado a 1600 px e centralizado; a palavra "BONELLOS" do hero ocupa a largura toda de propósito |
+| INP de laboratório (celular, CPU 4×), 5 execuções isoladas | pior toque 160 ms. Uma execução anterior, com outro teste de navegador rodando ao mesmo tempo, deu 240 ms (adicionar serviço) e 232 ms (abrir painel): descartada como medição contaminada, registrada aqui |
+| Peso | primeira tela 346 KB (13 req.); página inteira 728 KB (fotos 382 KB, todas AVIF); 4G lento: LCP 1,0 s; 3G: LCP 1,9 s |
+
+Lighthouse 13 (nenhuma execução descartada):
+
+| Página | Desempenho | Acessib. | Boas práticas | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| Início, celular ×3 | 93 / 96 / 95 | 100 | 100 | 100 | 0,9 s | 250–320 ms | 0 |
+| Início, desktop ×3 | 100 / 100 / 100 | 97 / 100 / 100 | 100 | 100 | 0,7 s | 0–10 ms | 0 |
+| Trabalhe conosco, celular / desktop | 96 / 100 | 100 | 100 | 100 | 0,8 / 0,2 s | 210 / 0 ms | 0 |
+| Arquivo único, celular / desktop | 73 / 99 | 100 | 100 | 100 | 4,1 / 0,8 s | 230 / 0 ms | 0,007 / 0,044 |
+
+O 97 de acessibilidade (1 de 3 execuções no desktop) é o botão dourado "Agendar horário" do topo medido durante a animação de entrada (contraste 3,97 com o fundo ainda semitransparente). Em repouso ele passa; nas outras duas execuções, 100.
+
+### Não verificado
+
+- Safari/iOS e Firefox reais, leitores de tela reais, abertura do app do WhatsApp e chegada da mensagem.
+- O mapa do Google não carrega neste ambiente (rede bloqueia `www.google.com`); o teste confere que ele só é pedido após o clique.
+
 ## Limitações conhecidas / não verificado
 
 - **Fotos**: os 8 retratos recebidos são ilustrações por IA. No site aparecem como "Inspirações" com selo e aviso; o "antes e depois" foi retirado. Pendência 🔴 em `PENDENCIAS.md`.
