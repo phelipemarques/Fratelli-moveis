@@ -35,7 +35,9 @@ const PAGES = { "/": "index.html", "/trabalhe-conosco": "trabalhe-conosco.html" 
 const WIDTHS = [480, 640, 800, 1200];
 
 rmSync(site, { recursive: true, force: true });
-for (const f of readdirSync(standalone, { withFileTypes: true })) if (f.isFile()) rmSync(join(standalone, f.name)); // versões antigas (arquivo único)
+// Versões antigas da prévia e do arquivo único. O pacote de publicação
+// (npm run export) fica: antes, rodar este script depois do export o apagava.
+for (const f of readdirSync(standalone, { withFileTypes: true })) if (f.isFile() && f.name !== "barbearia-bonellos-publicacao.zip") rmSync(join(standalone, f.name));
 mkdirSync(join(site, "assets/fonts"), { recursive: true });
 
 /** Reescreve links internos ("/", "/#secao", "/trabalhe-conosco") para os arquivos locais. */
